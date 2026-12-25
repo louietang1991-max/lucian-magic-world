@@ -1,481 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant-HK">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#2a1b4a" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="format-detection" content="telephone=no" />
-<meta name="description" content="Lucian 的魔法世界 v3.0 — 為 3 歲半至 4 歲小朋友而設的離線中英普學習樂園：161 隻 3D 動物、恐龍世界、奇趣農場、魔法動物島、互動餵食料理機、量詞小火車、戳泡泡翻翻卡吹氣球、家庭字卡工坊。" />
-<title>Lucian 的魔法世界 · Magic World</title>
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="assets/img/icon-180.png" />
-<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/css/theme.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/layout.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/games.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/feed.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/report.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/island.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/v2-extras.css?v=39i4lk" />
-<link rel="stylesheet" href="assets/css/v3-visuals.css?v=39i4lk" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#7c5cf5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Lucian 的魔法世界 · Magic World</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/img/icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="src/styles/app.css?v=3blqdn" />
 </head>
 <body>
-<div id="app">
+  <div id="app">
+    <main id="stage" aria-live="polite"></main>
+    <div id="modal-root"></div>
+    <div id="toast-root"></div>
+    <div id="sleep-root"></div>
+  </div>
 
-  <!-- =============================== 開機載入 =============================== -->
-  <section class="screen active" id="screen-boot">
-    <div class="boot">
-      <div class="boot-sun"></div>
-      <img class="boot-logo" src="assets/img/logo.svg" alt="Lucian 的魔法世界" />
-      <div class="boot-text">Lucian 的魔法世界</div>
-      <div class="boot-bar"><i></i></div>
-      <button class="boot-go" id="btn-boot-start" hidden>開始遊戲 ▸</button>
-    </div>
-  </section>
+  <!-- Core compat & reusable v3 data/media engines (zero legacy CSS / zero screen-*.js) -->
+  <script src="src/core/compat.js?v=3blqdn"></script>
+  <script src="assets/js/zhs-map.js?v=3blqdn"></script>
+  <script src="assets/js/audio-manifest.js?v=3blqdn"></script>
+  <script src="assets/js/ai-index.js?v=3blqdn"></script>
+  <script src="assets/js/data-animals.js?v=3blqdn"></script>
+  <script src="assets/js/animals-beach.js?v=3blqdn"></script>
+  <script src="assets/js/animals-sea.js?v=3blqdn"></script>
+  <script src="assets/js/animals-underwater.js?v=3blqdn"></script>
+  <script src="assets/js/animals-river.js?v=3blqdn"></script>
+  <script src="assets/js/animals-forest.js?v=3blqdn"></script>
+  <script src="assets/js/animals-grass.js?v=3blqdn"></script>
+  <script src="assets/js/animals-desert.js?v=3blqdn"></script>
+  <script src="assets/js/animals-snow.js?v=3blqdn"></script>
+  <script src="assets/js/animals-dino.js?v=3blqdn"></script>
+  <script src="assets/js/animals-farm.js?v=3blqdn"></script>
+  <script src="assets/js/data-vocab.js?v=3blqdn"></script>
+  <script src="assets/js/data-diet.js?v=3blqdn"></script>
+  <script src="assets/js/artwork.js?v=3blqdn"></script>
+  <script src="assets/js/audio.js?v=3blqdn"></script>
+  <script src="assets/js/music.js?v=3blqdn"></script>
+  <script src="assets/js/family-db.js?v=3blqdn"></script>
 
-  <!-- ============================ 主頁（繪本感視覺地圖） ============================ -->
-  <section class="screen home-v2" id="screen-home">
-    <div class="home-bg">
-      <div class="home-rainbow"></div>
-      <div class="home-cloud c1">☁️</div>
-      <div class="home-cloud c2">☁️</div>
-      <div class="home-cloud c3">☁️</div>
-      <div class="biome-fx biome-fx-home">
-        <span class="fx-spark" style="left:12%;top:18%;animation-delay:0s"></span>
-        <span class="fx-spark" style="left:82%;top:14%;animation-delay:0.8s"></span>
-        <span class="fx-spark" style="left:28%;top:42%;animation-delay:1.6s"></span>
-        <span class="fx-spark" style="left:74%;top:36%;animation-delay:2.2s"></span>
-        <span class="fx-spark" style="left:50%;top:9%;animation-delay:1.2s"></span>
-        <span class="fx-leaf" style="left:18%;animation-duration:7.5s;animation-delay:0.4s">🍃</span>
-        <span class="fx-leaf" style="left:84%;animation-duration:9s;animation-delay:2.1s">🌸</span>
-      </div>
-    </div>
+  <!-- v4.0 clean ES-Module entry -->
+  <script type="module" src="src/main.js?v=3blqdn"></script>
 
-    <div class="home-top">
-      <div class="home-pills">
-        <div class="fruit-pill" id="home-fruits" title="魔法生果">
-          <span class="fruit-ico">🍎</span><span class="fruit-val" id="home-fruit-val">0</span>
-        </div>
-        <div class="coin-pill" id="home-coins" title="島嶼金幣">
-          <span class="coin-ico">🪙</span><span class="coin-val" id="home-coin-val">0</span>
-        </div>
-        <div class="home-sleep-badge" id="home-sleep-badge" hidden>🌙 15:00</div>
-      </div>
-      <button class="icon-btn gear" id="btn-settings" aria-label="設定（長按 1 秒）">⚙️</button>
-    </div>
-
-    <div class="home-hero home-hero-v2">
-      <img class="home-logo home-logo-v2" src="assets/img/logo.svg" alt="" />
-      <div class="home-hero-copy">
-        <h1 class="home-title home-title-v2">Lucian 的魔法世界</h1>
-        <p class="home-sub home-sub-v2" id="home-greeting">一齊學中英普，餵動物食魔法生果！</p>
-      </div>
-    </div>
-
-    <div class="home-island-grid">
-      <button class="big-card card-island" data-go="island">
-        <span class="bc-sparkle">✨</span>
-        <span class="bc-ico">🏝️</span>
-        <span class="bc-title">動物島樂園</span>
-        <span class="bc-sub" id="island-badge">0 隻朋友</span>
-      </button>
-      <button class="big-card card-explore" data-go="explore">
-        <span class="bc-ico">🗺️</span>
-        <span class="bc-title">探險地圖</span>
-        <span class="bc-sub">10 大生態尋寶</span>
-      </button>
-      <button class="big-card card-learn" data-go="learn">
-        <span class="bc-ico">📚</span>
-        <span class="bc-title">學習小遊戲</span>
-        <span class="bc-sub">A–I + 🚂 小火車</span>
-      </button>
-      <button class="big-card card-album" data-go="album">
-        <span class="bc-ico">📖</span>
-        <span class="bc-title">動物圖鑑</span>
-        <span class="bc-sub" id="album-badge">0/161</span>
-        <div class="mini-prog"><i id="album-mini-bar" style="width:0%"></i></div>
-      </button>
-    </div>
-
-    <div class="home-biome-wrap">
-      <div class="home-biome-title">一撳直飛 10 大生態</div>
-      <div class="home-biome-strip" id="home-biome-strip"></div>
-    </div>
-  </section>
-
-  <!-- ============================= A. 我的動物島 ============================= -->
-  <section class="screen" id="screen-island">
-    <header class="topbar island-top">
-      <button class="icon-btn back" data-back="home" aria-label="返去">◀</button>
-      <h2 class="topbar-title">我的動物島</h2>
-      <div class="coin-pill small"><span class="coin-ico">🪙</span><span class="coin-val" data-coin-val>0</span></div>
-    </header>
-    <div class="island-tabs" id="island-tabs"></div>
-    <div class="island-stage" id="island-stage">
-      <div class="island-bg" id="island-bg"></div>
-      <div class="island-lights-layer" id="island-lights-layer"></div>
-      <div class="island-toys-layer" id="island-toys-layer"></div>
-      <div class="island-animals-layer" id="island-animals-layer"></div>
-      <div class="island-fx-layer" id="island-fx-layer"></div>
-      <div class="island-empty" id="island-empty" hidden></div>
-    </div>
-    <div class="island-bottom-bar" id="island-bottom-bar">
-      <button class="island-act" id="btn-island-shop"><span>🛍️</span><b>玩具店</b></button>
-      <button class="island-act kitchen" id="btn-island-kitchen"><span>🍳</span><b>料理機</b><i class="act-badge" id="island-meal-badge" hidden>0</i></button>
-      <button class="island-act" id="btn-island-shuffle"><span>🔄</span><b>換一批</b></button>
-    </div>
-  </section>
-
-  <!-- ============================== 學習：選單 ============================== -->
-  <section class="screen" id="screen-learn">
-    <header class="topbar">
-      <button class="icon-btn back" data-back="home" aria-label="返去">◀</button>
-      <h2 class="topbar-title">學習小遊戲</h2>
-      <div class="fruit-pill small"><span class="fruit-ico">🍎</span><span class="fruit-val" data-fruit-val>0</span></div>
-    </header>
-    <div class="learn-body">
-      <p class="learn-hint">揀一個遊戲玩啦！</p>
-      <div class="game-list">
-        <button class="game-row game-row-g" data-quiz="G">
-          <span class="gr-icon gr-g">🫧</span>
-          <span class="gr-txt"><b>戳泡泡認字</b><small>聽到邊個字就戳爆邊粒彩虹泡泡！</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row game-row-h" data-quiz="H">
-          <span class="gr-icon gr-h">🃏</span>
-          <span class="gr-txt"><b>翻翻配對卡</b><small>3D 翻牌配對圖案同字詞，練觀察記憶力！</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row game-row-i" data-quiz="I">
-          <span class="gr-icon gr-i">🎙️</span>
-          <span class="gr-txt"><b>開口吹氣球</b><small>大聲讀出字詞（或撳掣）將氣球吹爆出星星！</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row game-row-f" data-quiz="F">
-          <span class="gr-icon gr-f">🚂</span>
-          <span class="gr-txt"><b>量詞小火車</b><small>拖拉正確量詞（輛、隻、朵、本…），火車鳴笛開走！</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row" data-quiz="A">
-          <span class="gr-icon gr-a">🔊</span>
-          <span class="gr-txt"><b>聽聲音，揀圖案</b><small>聽粵語 / 英語 / 普通話，揀正確圖片</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row" data-quiz="B">
-          <span class="gr-icon gr-b">🖼️</span>
-          <span class="gr-txt"><b>睇圖案，揀字詞</b><small>睇圖片，揀正確嘅中文字 / 英文字</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row" data-quiz="C">
-          <span class="gr-icon gr-c">🔤</span>
-          <span class="gr-txt"><b>睇字詞，揀圖案</b><small>睇中文字 / 英文字，揀正確圖片</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-        <button class="game-row" data-quiz="D">
-          <span class="gr-icon gr-d">👂</span>
-          <span class="gr-txt"><b>聽粵語，揀字詞</b><small>聽把聲，揀正確嘅中文字（量詞、動詞、形容詞都喺度）</small></span>
-          <span class="gr-play">▶</span>
-        </button>
-      </div>
-      <div class="topic-preview" id="learn-topics"></div>
-    </div>
-  </section>
-
-  <!-- ========================== Mode G/H/I: 互動小遊戲 ========================== -->
-  <section class="screen" id="screen-minigame">
-    <header class="topbar quiz-top">
-      <button class="icon-btn back" id="mg-quit" aria-label="離開">✕</button>
-      <div class="quiz-progress"><div class="qp-dots" id="mg-dots"></div></div>
-      <div class="coin-pill small"><span class="coin-ico">🪙</span><span class="coin-val" data-coin-val>0</span></div>
-    </header>
-    <div class="mg-stage" id="mg-stage"></div>
-  </section>
-
-  <!-- ========================== Mode F: 量詞小火車 ========================== -->
-  <section class="screen" id="screen-train">
-    <header class="topbar quiz-top">
-      <button class="icon-btn back" id="train-quit" aria-label="離開">✕</button>
-      <div class="quiz-progress"><div class="qp-dots" id="train-dots"></div></div>
-      <div class="coin-pill small"><span class="coin-ico">🪙</span><span class="coin-val" data-coin-val>0</span></div>
-    </header>
-    <div class="train-stage" id="train-stage">
-      <div class="train-sky-hint">幫小火車裝上正確嘅量詞車廂！</div>
-      <div class="train-track" id="train-track">
-        <div class="train-consist" id="train-consist"></div>
-        <div class="train-rails"></div>
-      </div>
-      <button class="train-speaker" id="train-speaker" aria-label="再聽一次">🔊 <span>聽一次</span></button>
-      <div class="train-choices" id="train-choices"></div>
-      <div class="train-feedback" id="train-feedback" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <!-- =============================== 答題畫面 =============================== -->
-  <section class="screen" id="screen-quiz">
-    <header class="topbar quiz-top">
-      <button class="icon-btn back" data-quiz-quit aria-label="離開">✕</button>
-      <div class="quiz-progress"><div class="qp-dots" id="quiz-dots"></div></div>
-      <div class="fruit-pill small"><span class="fruit-ico">🍎</span><span class="fruit-val" data-fruit-val>0</span></div>
-    </header>
-    <div class="quiz-stage">
-      <div class="quiz-prompt" id="quiz-prompt">
-        <button class="speaker-btn" id="quiz-speaker" aria-label="再聽一次">
-          <span class="sp-ico">🔊</span><span class="sp-ring"></span><span class="sp-ring d2"></span>
-        </button>
-        <div class="prompt-text" id="quiz-prompt-text"></div>
-        <div class="prompt-sub" id="quiz-prompt-sub"></div>
-      </div>
-      <div class="answers" id="quiz-answers"></div>
-    </div>
-    <div class="quiz-feedback" id="quiz-feedback" aria-live="polite"></div>
-  </section>
-
-  <!-- ============================ 學習：小結算 ============================ -->
-  <section class="screen" id="screen-result">
-    <header class="topbar result-top">
-      <button class="icon-btn back" data-back="home" aria-label="返主頁">◀</button>
-      <h2 class="topbar-title">完成啦！</h2>
-      <div style="width:44px"></div>
-    </header>
-    <div class="result-wrap">
-      <div class="result-stars" id="result-stars"></div>
-      <h2 class="result-title" id="result-title">好叻呀！</h2>
-      <p class="result-sub" id="result-sub"></p>
-      <div class="fruit-haul" id="result-fruits"></div>
-      <button class="btn primary big" id="result-again">再玩一次</button>
-      <button class="btn ghost big" data-go="learn">揀第二個遊戲</button>
-      <button class="btn ghost big" data-go="explore">去搵動物 🔭</button>
-      <button class="btn text big" data-back="home">返主頁</button>
-    </div>
-  </section>
-
-  <!-- ============================== 探索：地圖 ============================== -->
-  <section class="screen" id="screen-explore">
-    <header class="topbar">
-      <button class="icon-btn back" data-back="home" aria-label="返去">◀</button>
-      <h2 class="topbar-title">去邊度探險？</h2>
-      <div class="fruit-pill small"><span class="fruit-ico">🍎</span><span class="fruit-val" data-fruit-val>0</span></div>
-    </header>
-    <div class="map-body">
-      <p class="map-hint">沿住小徑撳一個地方，搵動物影子！</p>
-      <div class="map-grid" id="map-grid"></div>
-    </div>
-  </section>
-
-  <!-- ============================= 探索：地點場景 ============================= -->
-  <section class="screen" id="screen-place">
-    <div class="scene" id="place-scene">
-      <div class="scene-deco" id="place-deco"></div>
-      <div class="scene-shadows" id="place-shadows"></div>
-      <div class="scene-hint" id="place-hint">用手指掃一掃，撥開啲沙⋯</div>
-    </div>
-    <header class="floating-bar">
-      <button class="icon-btn back" data-back="explore" aria-label="返去">◀</button>
-      <div class="place-name" id="place-name">沙灘</div>
-      <div class="place-count" id="place-count">0/4</div>
-    </header>
-  </section>
-
-  <!-- ============================= 餵食動物 ============================= -->
-  <section class="screen" id="screen-feed">
-    <canvas id="feed-canvas"></canvas>
-    <div class="feed-animal" id="feed-animal">
-      <div class="fa-art living-breath" id="feed-animal-art"></div>
-      <div class="animal-shadow-ground soft" aria-hidden="true"></div>
-      <div class="fa-name" id="feed-animal-name"></div>
-    </div>
-    <button class="feed-circle" id="feed-circle" aria-label="圈圈"><span class="fc-shine"></span><span class="fc-label" id="fc-label"></span></button>
-    <header class="floating-bar">
-      <button class="icon-btn back" id="feed-quit" aria-label="返去">◀</button>
-      <div class="feed-title" id="feed-title">餵動物啦！</div>
-      <div class="fruit-pill small"><span class="fruit-ico">🍎</span><span class="fruit-val" data-fruit-val>0</span></div>
-    </header>
-    <div class="feed-tip" id="feed-tip"></div>
-    <div class="basket" id="feed-basket">
-      <div class="basket-fruits" id="basket-fruits"></div>
-      <div class="basket-count"><span id="basket-num">3</span><small>剩低</small></div>
-    </div>
-    <div class="feed-foot" id="feed-foot">
-      <div class="feed-hint" id="feed-hint">揀動物至愛嘅嘢食啦！</div>
-    </div>
-  </section>
-
-  <!-- =============================== 獎勵卡 =============================== -->
-  <section class="screen" id="screen-reveal">
-    <div class="reveal-bg" id="reveal-bg"></div>
-    <div class="reveal-card">
-      <div class="reveal-rarity" id="reveal-rarity"></div>
-      <div class="reveal-art" id="reveal-art"></div>
-      <div class="reveal-name" id="reveal-name"></div>
-      <div class="reveal-en" id="reveal-en"></div>
-      <div class="reveal-stars" id="reveal-stars"></div>
-      <div class="reveal-score" id="reveal-score"></div>
-      <div class="reveal-facts" id="reveal-facts"></div>
-      <div class="reveal-actions">
-        <button class="btn primary" id="reveal-next">繼續</button>
-        <button class="btn ghost" id="reveal-again">再餵一次</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- =============================== 圖鑑 =============================== -->
-  <section class="screen" id="screen-album">
-    <header class="topbar">
-      <button class="icon-btn back" data-back="home" aria-label="返去">◀</button>
-      <h2 class="topbar-title">動物圖鑑</h2>
-      <div class="album-progress" id="album-progress">0/161</div>
-    </header>
-    <div class="album-tabs" id="album-tabs"></div>
-    <div class="album-grid" id="album-grid"></div>
-  </section>
-
-  <!-- =============================== 設定 =============================== -->
-  <section class="screen" id="screen-settings">
-    <header class="topbar">
-      <button class="icon-btn back" data-back="home" aria-label="返去">◀</button>
-      <h2 class="topbar-title">設定（家長用）</h2>
-      <div style="width:44px"></div>
-    </header>
-    <div class="settings-body" id="settings-body">
-      <div class="set-lock" id="set-lock">
-        <div class="lock-emoji">🔒</div>
-        <p>呢度俾家長用，請先答啱：</p>
-        <div class="lock-q" id="lock-q"></div>
-        <div class="lock-options" id="lock-options"></div>
-      </div>
-      <div class="set-content" id="set-content" hidden>
-        <div class="set-group">
-          <h3>家長工具</h3>
-          <button class="btn ghost" id="set-report">📊 家長報告</button>
-          <button class="btn ghost" id="set-family">🏠 家庭字卡工坊</button>
-          <button class="btn ghost" id="set-cards">🖨️ 列印字卡</button>
-          <button class="btn ghost" id="set-clearcache">🧹 清除快取並重新載入</button>
-          <p class="set-note" id="set-cache-note">見到舊圖片／舊版面就撳呢個；撳完會自動重新載入（唔會影響進度）。</p>
-        </div>
-        <div class="set-group">
-          <h3>動物瞓覺啦（溫柔防沉迷計時器）</h3>
-          <div class="seg" id="set-sleep">
-            <button data-v="0">關閉</button><button data-v="10">10分鐘</button><button data-v="15">15分鐘</button><button data-v="20">20分鐘</button>
-          </div>
-          <p class="set-note">夠鐘會柔和變暗進入星空晚安畫面，由動物仔同 Lucian 講晚安 🌙。</p>
-        </div>
-        <div class="set-group">
-          <h3>題目庫（學習遊戲用）</h3>
-          <div class="chips" id="set-topics"></div>
-          <p class="set-note">可以揀多個主題；「動物」會用第二部分嘅動物。</p>
-        </div>
-        <div class="set-group">
-          <h3>發音語言</h3>
-          <div class="seg" id="set-speak">
-            <button data-v="yue">粵語</button><button data-v="man">普通話</button><button data-v="en">English</button>
-          </div>
-        </div>
-        <div class="set-group">
-          <h3>文字語言</h3>
-          <div class="seg" id="set-text">
-            <button data-v="zh">繁體</button><button data-v="zhs">简体</button><button data-v="en">English</button>
-          </div>
-        </div>
-        <div class="set-group">
-          <h3>語速 <span class="set-val" id="set-rate-val">0.9x</span></h3>
-          <input type="range" id="set-rate" min="0.6" max="1.2" step="0.05" />
-        </div>
-        <div class="set-group">
-          <h3>節奏速度 <span class="set-val" id="set-tempo-val">90 BPM</span></h3>
-          <input type="range" id="set-tempo" min="60" max="120" step="5" />
-        </div>
-        <div class="set-group">
-          <h3>背景音樂 <span class="set-val" id="set-music-vol-val">35%</span></h3>
-          <label class="switch-row"><span>播放背景音樂</span><input type="checkbox" id="set-music" /></label>
-          <input type="range" id="set-music-vol" min="0" max="100" step="5" />
-        </div>
-        <div class="set-group">
-          <h3>開關</h3>
-          <label class="switch-row"><span>音效</span><input type="checkbox" id="set-sfx" /></label>
-          <label class="switch-row"><span>開飯慶祝舞（食飽拍手賺金幣）</span><input type="checkbox" id="set-dance" /></label>
-          <label class="switch-row"><span>顯示「屋企專屬主題」</span><input type="checkbox" id="set-family-topic" /></label>
-          <label class="switch-row"><span>答啱自動去下一題</span><input type="checkbox" id="set-autonext" /></label>
-          <label class="switch-row"><span>輕鬆模式（答錯可以再試）</span><input type="checkbox" id="set-easy" /></label>
-        </div>
-        <div class="set-group">
-          <h3>進度</h3>
-          <p class="set-note" id="set-progress-note"></p>
-          <button class="btn danger" id="set-reset">清除所有進度</button>
-        </div>
-        <div class="set-group">
-          <h3>關於</h3>
-          <p class="set-note">Lucian 的魔法世界 v3.0 · 為 3 歲半至 4 歲小朋友而設<br>100% 離線 PWA · 零追蹤零上傳 · 自訂字卡完全存於本機 IndexedDB · 161 隻 3D 動物。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============================ 家庭字卡工坊 ============================ -->
-  <section class="screen" id="screen-family">
-    <header class="topbar">
-      <button class="icon-btn back" data-back="settings" aria-label="返去">◀</button>
-      <h2 class="topbar-title">家庭字卡工坊</h2>
-      <div style="width:44px"></div>
-    </header>
-    <div class="family-body" id="family-body"></div>
-  </section>
-
-  <!-- =============================== 家長報告 =============================== -->
-  <section class="screen" id="screen-report">
-    <header class="topbar">
-      <button class="icon-btn back" data-back="settings" aria-label="返去">◀</button>
-      <div class="topbar-title">家長報告</div>
-      <div class="report-spacer"></div>
-    </header>
-    <div class="report-body" id="report-body"></div>
-  </section>
-
-  <div id="layer-popup" class="layer"></div>
-  <div id="layer-toast" class="layer"></div>
-  <div id="rotate-hint"><div class="rh-inner"><span>📱</span><p>請將手機打直玩</p></div></div>
-</div>
-
-<script src="assets/js/debug-trap.js?v=39i4lk"></script>
-<script src="assets/js/data-animals.js?v=39i4lk"></script>
-<script src="assets/js/animals-beach.js?v=39i4lk"></script>
-<script src="assets/js/animals-sea.js?v=39i4lk"></script>
-<script src="assets/js/animals-underwater.js?v=39i4lk"></script>
-<script src="assets/js/animals-river.js?v=39i4lk"></script>
-<script src="assets/js/animals-forest.js?v=39i4lk"></script>
-<script src="assets/js/animals-grass.js?v=39i4lk"></script>
-<script src="assets/js/animals-desert.js?v=39i4lk"></script>
-<script src="assets/js/animals-snow.js?v=39i4lk"></script>
-<script src="assets/js/animals-dino.js?v=39i4lk"></script>
-<script src="assets/js/animals-farm.js?v=39i4lk"></script>
-<script src="assets/js/data-vocab.js?v=39i4lk"></script>
-<script src="assets/js/data-diet.js?v=39i4lk"></script>
-<script src="assets/js/zhs-map.js?v=39i4lk"></script>
-<script src="assets/js/ai-index.js?v=39i4lk"></script>
-<script src="assets/js/core.js?v=39i4lk"></script>
-<script src="assets/js/artwork.js?v=39i4lk"></script>
-<script src="assets/js/audio-manifest.js?v=39i4lk"></script>
-<script src="assets/js/audio.js?v=39i4lk"></script>
-<script src="assets/js/rhythm.js?v=39i4lk"></script>
-<script src="assets/js/family-db.js?v=39i4lk"></script>
-<script src="assets/js/sleep-timer.js?v=39i4lk"></script>
-<script src="assets/js/kitchen-modal.js?v=39i4lk"></script>
-<script src="assets/js/screen-home.js?v=39i4lk"></script>
-<script src="assets/js/screen-settings.js?v=39i4lk"></script>
-<script src="assets/js/screen-learn.js?v=39i4lk"></script>
-<script src="assets/js/screen-minigames.js?v=39i4lk"></script>
-<script src="assets/js/screen-train.js?v=39i4lk"></script>
-<script src="assets/js/screen-explore.js?v=39i4lk"></script>
-<script src="assets/js/screen-feed.js?v=39i4lk"></script>
-<script src="assets/js/screen-island.js?v=39i4lk"></script>
-<script src="assets/js/screen-album.js?v=39i4lk"></script>
-<script src="assets/js/screen-family.js?v=39i4lk"></script>
-<script src="assets/js/app.js?v=39i4lk"></script>
-<script src="assets/js/i18n.js?v=39i4lk"></script>
-<script src="assets/js/music.js?v=39i4lk"></script>
-<script src="assets/js/screen-report.js?v=39i4lk"></script>
-<script src="assets/js/screen-boot.js?v=39i4lk"></script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('[sw]', e));
+      });
+    }
+  </script>
 </body>
 </html>
