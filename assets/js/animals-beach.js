@@ -14,7 +14,7 @@ window.ANIMAL_DATA.push(
   },
   {
     id: 'clam', emoji: '🦪', loc: 'beach', rarity: 2, size: 0.75,
-    zh: '蜆', py: 'xiǎn', yue: '蜆', en: 'Clam',
+    zh: '蛤蜊', py: 'gé lí', yue: '蜆', en: 'Clam',
     facts: [
       '蜆住喺沙入面。',
       '佢會打開殼吸海水食微生物。',
@@ -94,7 +94,7 @@ window.ANIMAL_DATA.push(
   },
   {
     id: 'mussel', emoji: '🦪', loc: 'beach', rarity: 2, size: 0.7,
-    zh: '青口', py: 'qīng kǒu', yue: '青口', en: 'Mussel',
+    zh: '貽貝', py: 'yí bèi', yue: '青口', en: 'Mussel',
     facts: [
       '青口會黏住石頭。',
       '佢哋鍾意一大堆住埋一齊。',

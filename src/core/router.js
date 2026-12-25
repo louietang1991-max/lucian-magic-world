@@ -131,7 +131,7 @@ export function openParentGate(onPass) {
   });
 }
 
-export function bindParentLock(btn, onUnlock, holdMs = 1000) {
+export function bindParentLock(btn, onUnlock, holdMs = 1000, holdHint = '長按 1 秒進入家長專區 🔒') {
   if (!btn) return () => {};
   let timer = null;
   let fired = false;
@@ -157,7 +157,7 @@ export function bindParentLock(btn, onUnlock, holdMs = 1000) {
   const onUp = () => {
     const wasHeld = !!timer;
     clear();
-    if (wasHeld && !fired) toast('長按 1 秒進入家長專區 🔒', 1800);
+    if (wasHeld && !fired) toast(holdHint, 1800);
   };
   btn.addEventListener('pointerdown', onDown);
   btn.addEventListener('pointerup', onUp);

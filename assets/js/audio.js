@@ -68,7 +68,9 @@
     },
 
     preloadCommon() {
-      const keys = Object.keys(this.manifest).filter((k) => k.startsWith('p/zh-HK/'));
+      const l = (C.state && C.state.settings && C.state.settings.speakLang) || 'yue';
+      const prefix = l === 'man' ? 'p/zh-CN/' : l === 'en' ? 'p/en/' : 'p/zh-HK/';
+      const keys = Object.keys(this.manifest).filter((k) => k.startsWith(prefix));
       this.preload(keys, 2);
     },
 

@@ -150,10 +150,10 @@ export function mount(el, params = {}) {
       </div>
 
       <div class="par-card">
-        <h3>🌙 動物瞓覺啦計時器</h3>
-        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">時間到會自動顯示晚安畫面，提醒 Lucian 休息。</p>
+        <h3>🌙 ${clean(Data.ui('動物瞓覺啦計時器', '動物睡覺啦計時器'))}</h3>
+        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">${clean(Data.ui('時間到會自動顯示晚安畫面，提醒 Lucian 休息。', '時間到會自動顯示晚安畫面，提醒 Lucian 休息。'))}</p>
         ${segHtml('sleep', sleepOpts, sleepMin)}
-        <button type="button" class="candy-btn purple" data-act="try-sleep">🌙 立即試睇晚安畫面</button>
+        <button type="button" class="candy-btn purple" data-act="try-sleep">🌙 ${clean(Data.ui('立即試睇晚安畫面', '立即預覽晚安畫面'))}</button>
       </div>
 
       <div class="par-card">
@@ -174,7 +174,10 @@ export function mount(el, params = {}) {
         const g = btn.dataset.group;
         const v = btn.dataset.v;
         Data.sfx('tick');
-        if (g === 'speakLang') Store.updateSettings({ speakLang: v });
+        if (g === 'speakLang') {
+          Store.updateSettings({ speakLang: v });
+          try { window.AudioKit?.preloadCommon?.(); } catch {}
+        }
         else if (g === 'textLang') Store.updateSettings({ textLang: v });
         else if (g === 'sleep') Store.updateSettings({ sleepTimerMin: Number(v) || 0 });
         render();

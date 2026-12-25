@@ -186,6 +186,31 @@ export function pickWeightedVocab(items, count = 1, excludeKeys = new Set()) {
 }
 
 /* ----------------------------------------------------- 純淨語言顯示（零漏拼音！） */
+export function lang() {
+  return C.state.settings.speakLang || 'yue';
+}
+
+export function ui(yueText, manText, enText) {
+  const tl = C.state.settings.textLang || 'zh';
+  if (tl === 'en' && enText) return enText;
+  if (lang() === 'man') return C.zh(manText != null ? manText : yueText);
+  return C.zh(yueText);
+}
+
+export function getAnimalFacts(animal) {
+  if (!animal) return [];
+  if (lang() === 'man') {
+    const man = window.ANIMAL_FACTS_MAN?.[animal.id];
+    if (Array.isArray(man) && man.length) return man;
+  }
+  return Array.isArray(animal.facts) ? animal.facts : [];
+}
+
+export function animalPinyin(animal) {
+  if (!animal || lang() !== 'man') return '';
+  return animal.py || '';
+}
+
 export function formatWord(item, settings = C.state.settings) {
   if (!item) return { main: '', sub: '' };
   const speakLang = settings.speakLang || 'yue';
@@ -217,39 +242,73 @@ export function sfx(name, arg) {
   } catch {}
 }
 
-export function speakAnimal(id, lang) {
+export function speakAnimal(id, forceLang) {
   const a = getAnimal(id);
   if (!a || !window.AudioKit) return Promise.resolve();
-  const l = lang || C.state.settings.speakLang || 'yue';
+  const l = forceLang || lang();
   const fb = l === 'en' ? a.en : (l === 'yue' ? (a.yue || a.zh) : a.zh);
   const ttsLang = l === 'en' ? 'en-US' : l === 'man' ? 'zh-CN' : 'zh-HK';
   return window.AudioKit.play(`a/${id}/${l}`, { fallbackText: fb, lang: ttsLang });
 }
 
-export function speakFact(id, idx = 0) {
+export function speakFact(id, idx = 0, forceLang) {
   const a = getAnimal(id);
   if (!a || !window.AudioKit) return Promise.resolve();
+  const l = forceLang || lang();
+  if (l === 'man') {
+    const manFacts = window.ANIMAL_FACTS_MAN?.[id];
+    const text = (Array.isArray(manFacts) && manFacts[idx]) || (a.facts && a.facts[idx]) || '';
+    return window.AudioKit.play(`f/${id}/${idx}/man`, { fallbackText: text, lang: 'zh-CN' });
+  }
   const text = (a.facts && a.facts[idx]) || '';
   return window.AudioKit.play(`f/${id}/${idx}`, { fallbackText: text, lang: 'zh-HK' });
 }
 
-export function speakVocab(item, lang) {
+export function speakFood(food, forceLang) {
+  if (!food || !window.AudioKit) return Promise.resolve();
+  const l = forceLang || lang();
+  const fb = l === 'en' ? (food.en || food.zh) : (l === 'yue' ? (food.yue || food.zh) : (food.zh || food.yue));
+  const ttsLang = l === 'en' ? 'en-US' : l === 'man' ? 'zh-CN' : 'zh-HK';
+  if (food.id && food.id !== 'rainbow') {
+    return window.AudioKit.play(`food/${food.id}/${l}`, { fallbackText: fb, lang: ttsLang });
+  }
+  return window.AudioKit.say(fb, { lang: ttsLang });
+}
+
+export function speakTrainPair(pair, pairIndex, forceLang) {
+  if (!pair || !window.AudioKit) return Promise.resolve();
+  const l = forceLang || lang();
+  const mw = l === 'yue' ? (pair.yueMw || pair.mw) : pair.mw;
+  const noun = l === 'man' ? (pair.manNoun || pair.noun) : pair.noun;
+  const fb = l === 'en' ? (pair.en || `${pair.num || '一'}${mw}${noun}`) : `${pair.num || '一'}${mw}${noun}`;
+  const ttsLang = l === 'en' ? 'en-US' : l === 'man' ? 'zh-CN' : 'zh-HK';
+  if (pairIndex != null && pairIndex >= 0) {
+    return window.AudioKit.play(`train/${pairIndex}/${l}`, { fallbackText: fb, lang: ttsLang });
+  }
+  return window.AudioKit.say(fb, { lang: ttsLang });
+}
+
+export function speakVocab(item, forceLang) {
   if (!item || !window.AudioKit) return Promise.resolve();
-  const l = lang || C.state.settings.speakLang || 'yue';
+  const l = forceLang || lang();
   if (item.audioKey) {
-    return window.AudioKit.play(item.audioKey, { fallbackText: item.yue || item.zh, lang: 'zh-HK' });
+    return window.AudioKit.play(item.audioKey, { fallbackText: item.yue || item.zh, lang: l === 'man' ? 'zh-CN' : l === 'en' ? 'en-US' : 'zh-HK' });
   }
   const fb = l === 'en' ? item.en : (l === 'yue' ? (item.yue || item.zh) : item.zh);
   const ttsLang = l === 'en' ? 'en-US' : l === 'man' ? 'zh-CN' : 'zh-HK';
   return window.AudioKit.play(`v/${item.topicId}/${item.index}/${l}`, { fallbackText: fb, lang: ttsLang });
 }
 
-export function speakPhrase(key, fallbackText) {
+export function speakPhrase(key, fallbackText, forceLang) {
   if (!window.AudioKit) return Promise.resolve();
-  return window.AudioKit.play(`p/zh-HK/${key}`, { fallbackText: fallbackText || '', lang: 'zh-HK' });
+  const l = forceLang || lang();
+  const prefix = l === 'man' ? 'p/zh-CN' : l === 'en' ? 'p/en' : 'p/zh-HK';
+  const ttsLang = l === 'man' ? 'zh-CN' : l === 'en' ? 'en-US' : 'zh-HK';
+  return window.AudioKit.play(`${prefix}/${key}`, { fallbackText: fallbackText || '', lang: ttsLang });
 }
 
-export function speakText(text, lang = 'zh-HK') {
+export function speakText(text, ttsLang) {
   if (!window.AudioKit || !text) return Promise.resolve();
-  return window.AudioKit.say(text, { lang });
+  const resolved = ttsLang || (lang() === 'man' ? 'zh-CN' : lang() === 'en' ? 'en-US' : 'zh-HK');
+  return window.AudioKit.say(text, { lang: resolved });
 }

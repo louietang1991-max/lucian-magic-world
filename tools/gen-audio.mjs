@@ -20,16 +20,20 @@ const ONLY_ARG = (process.argv.find((a) => a.startsWith('--only=')) || '').split
 const ONLY = ONLY_ARG ? new Set(ONLY_ARG.split(',')) : null;
 const CONC_ARG = (process.argv.find((a) => a.startsWith('--conc=')) || '').split('=')[1];
 const CONC = Number(CONC_ARG || 3);
+const FORCE_KEYS_ARG = (process.argv.find((a) => a.startsWith('--force-keys=')) || '').split('=')[1];
+const FORCE_KEYS = FORCE_KEYS_ARG ? new Set(FORCE_KEYS_ARG.split(',')) : new Set();
 
 fs.mkdirSync(OUT, { recursive: true });
 
 /* ---------- 載入資料檔 ---------- */
 const ctx = { window: {}, console };
 vm.createContext(ctx);
-for (const f of [...["assets/js/data-animals.js","assets/js/animals-beach.js","assets/js/animals-sea.js","assets/js/animals-underwater.js","assets/js/animals-river.js","assets/js/animals-forest.js","assets/js/animals-grass.js","assets/js/animals-desert.js","assets/js/animals-snow.js","assets/js/animals-dino.js","assets/js/animals-farm.js"], 'assets/js/data-vocab.js']) {
+for (const f of [...["assets/js/data-animals.js","assets/js/animals-beach.js","assets/js/animals-sea.js","assets/js/animals-underwater.js","assets/js/animals-river.js","assets/js/animals-forest.js","assets/js/animals-grass.js","assets/js/animals-desert.js","assets/js/animals-snow.js","assets/js/animals-dino.js","assets/js/animals-farm.js","assets/js/animals-facts-man.js"], 'assets/js/data-vocab.js', 'assets/js/data-diet.js']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
 }
 const ANIMALS = ctx.window.ANIMAL_DATA;
+const FACTS_MAN = ctx.window.ANIMAL_FACTS_MAN || {};
+const DIET = ctx.window.DietData || {};
 const VOCAB = ctx.window.VOCAB;
 const ANIMAL_TOPIC = ctx.window.buildAnimalTopic();
 const ALL_TOPICS = { ...VOCAB, zoo: ANIMAL_TOPIC };
@@ -151,6 +155,64 @@ const EN_PHRASES = {
   'rest-beat': 'This beat is a rest. Wait for the next one!',
 };
 
+const MAN_PHRASES = {
+  'hi': '哈囉！我是魔法精靈，一起玩吧！',
+  'tap-start': '點一下按鈕開始吧！',
+  'game-a-title': '聽聲音，選圖片！',
+  'game-b-title': '看圖片，選字詞！',
+  'game-c-title': '看字詞，選圖片！',
+  'game-d-title': '聽普通話，選字詞！',
+  'listen': '聽聽是什麼字？',
+  'listen-replay': '再聽一次！',
+  'choose': '選一個吧！',
+  'good': '好棒呀！',
+  'great': '哇！太厲害了！',
+  'try-again': '沒關係，再試一次吧！',
+  'wrong-gentle': '這個不是喔，再試一次吧。',
+  'all-done': '好棒呀！你完成啦！',
+  'you-got': '你拿到魔法水果啦！',
+  'well-done': '做得好！',
+  'back': '回去啦。',
+  'lets-go': '我們出發吧！',
+  'fruits-earned': '你贏得魔法水果啦！',
+  'play-again': '再玩一次！',
+  'meet-animals': '一起去找小動物吧！',
+  'find-shadow': '你看到小動物的影子了嗎？',
+  'wipe-sand': '用手指撥開沙子，看看是誰？',
+  'found-animal': '你找到小動物啦！',
+  'feed-it': '餵牠吃魔法水果吧！',
+  'throw-fruit': '用手指把魔法水果丟進圈圈裡面！',
+  'throw-more': '再丟一個！',
+  'nice-throw': '丟得好準呀！',
+  'drum-time': '跟著圈圈，一起數拍子！',
+  'ready-count': '準備，一、二、三、四！',
+  'tap-now': '跟著拍子，點圈圈！',
+  'good-beat': '拍得好準呀！',
+  'animal-happy': '牠吃得好開心呀！',
+  'reveal': '是什麼動物呢？',
+  'now-you-know': '現在你認識牠啦！',
+  'new-animal': '新的動物朋友呀！',
+  'rare-animal': '哇！好稀有的動物呀！',
+  'fact': '小知識時間！',
+  'done': '完成啦！',
+  'next-place': '去下一個地方吧！',
+  'visit-again': '再來這裡玩！',
+  'no-more': '我們下次再來吧！',
+  'great-score': '好高分呀！',
+  'close': '關閉。',
+  'settings-locked': '這裡是大人用的。',
+  'peek-grass': '小動物躲在草叢和樹後面，搖一搖看誰跳出來吧！',
+  'peek-water': '拖動小手電筒照照海底，找出海洋朋友吧！',
+  'wait-peek': '等牠出來再點吧！',
+  'dig-hint': '用手指撥開沙子，看到小動物就點牠！',
+  'count-123': '準備……一、二、三！',
+  'start': '開始！',
+  'listen-beat': '先聽聽節拍吧！',
+  'ready-rhythm': '準備好了嗎？一起拍手慶祝吧！',
+  'hands': '跟著節拍，一起拍手！',
+  'rest-beat': '這一拍休息，等下一拍吧！',
+};
+
 /* ---------- 聲音設定 ---------- */
 const VOICE = {
   yue: { voice: 'zh-HK-HiuMaanNeural', rate: '-8%', pitch: '+2Hz' },
@@ -174,9 +236,28 @@ for (const a of ANIMALS) {
   add(`a/${a.id}/man`, a.zh, 'man');
   add(`a/${a.id}/en`, a.en, 'en');
 }
-for (const a of ANIMALS) a.facts.forEach((f, i) => add(`f/${a.id}/${i}`, f, 'yue'));
+for (const a of ANIMALS) {
+  a.facts.forEach((f, i) => add(`f/${a.id}/${i}`, f, 'yue'));
+  const mf = FACTS_MAN[a.id] || [];
+  mf.forEach((f, i) => add(`f/${a.id}/${i}/man`, f, 'man'));
+}
 for (const [k, t] of Object.entries(PHRASES)) add(`p/zh-HK/${k}`, t, 'yue');
+for (const [k, t] of Object.entries(MAN_PHRASES)) add(`p/zh-CN/${k}`, t, 'man');
 for (const [k, t] of Object.entries(EN_PHRASES)) add(`p/en/${k}`, t, 'en');
+
+// 28 foods (yue / man / en)
+for (const food of Object.values(DIET.FOODS || {})) {
+  add(`food/${food.id}/yue`, food.yue || food.zh, 'yue');
+  add(`food/${food.id}/man`, food.zh || food.yue, 'man');
+  add(`food/${food.id}/en`, food.en, 'en');
+}
+// 23 Mode F Measure Train full phrases (yue / man / en)
+(DIET.MEASURE_TRAIN_PAIRS || []).forEach((pair, idx) => {
+  const num = pair.num || '一';
+  add(`train/${idx}/yue`, `${num}${pair.yueMw || pair.mw}${pair.noun}`, 'yue');
+  add(`train/${idx}/man`, `${num}${pair.mw}${pair.manNoun || pair.noun}`, 'man');
+  add(`train/${idx}/en`, pair.en, 'en');
+});
 
 if (ONLY) {
   const keep = jobs.filter((j) => ONLY.has(j.key.split('/')[0]));
@@ -186,8 +267,9 @@ if (ONLY) {
 
 const fileOf = (key) => path.join(OUT, key.replace(/\//g, '_') + '.mp3');
 const pending = jobs.filter((j) => {
+  if (FORCE || FORCE_KEYS.has(j.key)) return true;
   const p = fileOf(j.key);
-  if (!FORCE && fs.existsSync(p) && fs.statSync(p).size > 2000) return false;
+  if (fs.existsSync(p) && fs.statSync(p).size > 2000) return false;
   return true;
 });
 

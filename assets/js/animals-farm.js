@@ -124,11 +124,11 @@ window.ANIMAL_DATA.push(
   },
   {
     id: 'alpaca', emoji: '🦙', loc: 'farm', family: 'camel', rarity: 2, size: 1.35,
-    zh: '草泥馬', py: 'cǎo ní mǎ', yue: '羊駝', en: 'Alpaca',
+    zh: '羊駝', py: 'yáng tuó', yue: '羊駝', en: 'Alpaca',
     facts: [
-      '草泥馬（羊駝）有一條長頸同埋超蓬鬆嘅毛，似公仔！',
+      '羊駝有一條長頸同埋超蓬鬆嘅毛，似公仔！',
       '佢嘅毛非常柔軟保暖，唔會吉肉。',
-      '草泥馬開心嗰陣會輕輕發出「嗯嗯」哼唱聲。',
+      '羊駝開心嗰陣會輕輕發出「嗯嗯」哼唱聲。',
       '佢性格溫和，好多時成雙成對企埋一齊。',
     ],
   },

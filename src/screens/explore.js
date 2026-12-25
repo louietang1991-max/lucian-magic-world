@@ -35,12 +35,12 @@ const MODE = {
 };
 
 const MODE_HINT = {
-  dig: '用手指撥開沙，見到動物就撳佢！',
-  egg: '輕輕敲恐龍蛋 3 下，孵出恐龍朋友！',
-  ice: '敲冰塊 3 下，救出冰入面嘅朋友！❄️',
-  shake: '搖一搖草叢／草堆，睇下邊個匿埋咗！',
-  flashlight: '拖動小手電筒照住海底，搵出海洋朋友！🔦',
-  float: '戳破泡泡，叫動物朋友浮上嚟！🫧',
+  dig: () => Data.ui('用手指撥開沙，見到動物就撳佢！', '用手指撥開沙子，看到小動物就點牠！'),
+  egg: () => Data.ui('輕輕敲恐龍蛋 3 下，孵出恐龍朋友！', '輕輕敲恐龍蛋 3 下，孵出恐龍朋友！'),
+  ice: () => Data.ui('敲冰塊 3 下，救出冰入面嘅朋友！❄️', '敲冰塊 3 下，救出冰裡面的朋友！❄️'),
+  shake: () => Data.ui('搖一搖草叢／草堆，睇下邊個匿埋咗！', '搖一搖草叢／草堆，看看誰躲在裡面！'),
+  flashlight: () => Data.ui('拖動小手電筒照住海底，搵出海洋朋友！🔦', '拖動小手電筒照照海底，找出海洋朋友！🔦'),
+  float: () => Data.ui('戳破泡泡，叫動物朋友浮上嚟！🫧', '戳破泡泡，叫動物朋友浮上來！🫧'),
 };
 
 const MODE_VOICE_KEY = {
@@ -53,10 +53,10 @@ const MODE_VOICE_KEY = {
 };
 
 const VOICE_TEXT = {
-  'dig-hint': '用手指撥開沙，見到動物就撳佢！',
-  'peek-grass': '搖一搖草叢，睇下邊個匿埋咗！',
-  'peek-water': '拖動小手電筒，搵出海洋朋友！',
-  'found-animal': '搵到啦！撳佢餵嘢食！',
+  'dig-hint': () => Data.ui('用手指撥開沙，見到動物就撳佢！', '用手指撥開沙子，看到小動物就點牠！'),
+  'peek-grass': () => Data.ui('搖一搖草叢，睇下邊個匿埋咗！', '搖一搖草叢，看看誰躲在裡面！'),
+  'peek-water': () => Data.ui('拖動小手電筒，搵出海洋朋友！', '拖動小手電筒，找出海洋朋友！'),
+  'found-animal': () => Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！'),
 };
 
 /* 三下撳開（蛋／冰）共用設定 */
@@ -67,7 +67,7 @@ const TAP_CONFIG = {
     labels: ['敲 3 下', '再敲 2 下', '最後 1 下！'],
     cracks: ['⚡', '💥', '✨'],
     bursts: [['🥚', '✨'], ['💥', '🥚'], ['🥚', '✨', '🎉']],
-    hintDone: '孵出嚟啦！撳佢餵嘢食！',
+    hintDone: () => Data.ui('孵出嚟啦！撳佢餵嘢食！', '孵出來啦！點牠餵東西吃！'),
   },
   ice: {
     prop: 'ice-block',
@@ -75,7 +75,7 @@ const TAP_CONFIG = {
     labels: ['破冰 3 下', '再敲 2 下', '最後 1 下！'],
     cracks: ['❄️', '💥', '✨'],
     bursts: [['🧊', '❄️'], ['💥', '🧊'], ['🧊', '❄️', '✨']],
-    hintDone: '敲碎咗啦！撳佢餵嘢食！',
+    hintDone: () => Data.ui('敲碎咗啦！撳佢餵嘢食！', '敲碎啦！點牠餵東西吃！'),
   },
 };
 
@@ -164,7 +164,8 @@ export function mount(el, params = {}) {
   }
 
   function setHint(text) {
-    if (hintPill) hintPill.textContent = zh(text);
+    const val = typeof text === 'function' ? text() : text;
+    if (hintPill) hintPill.textContent = zh(val);
   }
 
   function updateCount() {
@@ -172,9 +173,10 @@ export function mount(el, params = {}) {
   }
 
   function speakPhrase(key) {
-    if (!window.AudioKit || !key) return;
+    if (!key) return;
     try {
-      window.AudioKit.play(`p/zh-HK/${key}`, { fallbackText: VOICE_TEXT[key] || '', lang: 'zh-HK' });
+      const fb = typeof VOICE_TEXT[key] === 'function' ? VOICE_TEXT[key]() : (VOICE_TEXT[key] || '');
+      Data.speakPhrase(key, fb);
     } catch (e) {}
   }
 
@@ -283,7 +285,7 @@ export function mount(el, params = {}) {
     </div>
 
     <div class="hint-bar">
-      <div class="hint-pill" id="explore-hint">${esc(zh(MODE_HINT[mode] || '搵下動物朋友啦！'))}</div>
+      <div class="hint-pill" id="explore-hint">${esc(MODE_HINT[mode] ? MODE_HINT[mode]() : Data.ui('搵下動物朋友啦！', '找找動物朋友吧！'))}</div>
     </div>
   `;
 
@@ -414,7 +416,7 @@ export function mount(el, params = {}) {
     burstEmoji(spot, opts.burst || ['✨', '⭐']);
     burstAt(spot, opts.confetti == null ? 14 : opts.confetti);
     sfx(opts.sfx || 'star');
-    if (!opts.silentHint) setHint('搵到啦！撳佢餵嘢食！');
+    if (!opts.silentHint) setHint(Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！'));
   }
 
   function onAnimalTap(spot) {
@@ -422,7 +424,7 @@ export function mount(el, params = {}) {
     if (!spot.revealed) {
       /* 未揭開：俾個溫柔提示（例如盲撳） */
       sfx('tick');
-      setHint(MODE_HINT[mode] || '搵下動物朋友啦！');
+      setHint(MODE_HINT[mode] ? MODE_HINT[mode]() : Data.ui('搵下動物朋友啦！', '找找動物朋友吧！'));
       return;
     }
     spot.found = true;
@@ -434,7 +436,7 @@ export function mount(el, params = {}) {
     sfx('star');
     try { Data.speakAnimal(spot.animal.id); } catch (e) {}
     burstAt(spot, 18);
-    setHint('餵飽佢啦！');
+    setHint(Data.ui('餵飽佢啦！', '餵飽牠吧！'));
 
     if (pendingFeed) clearTimeout(pendingFeed);
     pendingFeed = timers.later(() => {
@@ -599,7 +601,7 @@ export function mount(el, params = {}) {
           const cov = coverageOf(spot);
           if (cov >= 0.36) {
             revealSpot(spot, { burst: ['✨', '⭐', '🐚'], sfx: 'pop', silentHint: true });
-            setHint('搵到啦！撳佢餵嘢食！');
+            setHint(Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！'));
           }
         }
         if (!spot.revealed && !spot.found) all = false;
@@ -672,6 +674,7 @@ export function mount(el, params = {}) {
       cv.removeEventListener('pointercancel', onUp);
       if (checkRaf) { cancelAnimationFrame(checkRaf); checkRaf = 0; }
       if (cv.parentNode) cv.parentNode.removeChild(cv);
+      if (hintsLayer.parentNode) hintsLayer.parentNode.removeChild(hintsLayer);
     });
   }
 
@@ -713,7 +716,9 @@ export function mount(el, params = {}) {
       if (spot.tapLabel) spot.tapLabel.textContent = zh(cfg.labels[spot.taps]);
       sfx('crunch');
       burstEmoji(spot, cfg.bursts[spot.taps - 1] || ['✨']);
-      setHint(spot.taps === 1 ? '好叻呀！再撳多兩下！' : '差少少咋！最後一下！');
+      setHint(spot.taps === 1
+        ? Data.ui('好叻呀！再撳多兩下！', '好棒呀！再點兩下！')
+        : Data.ui('差少少咋！最後一下！', '差一點點！最後一下！'));
       return;
     }
 
@@ -794,11 +799,11 @@ export function mount(el, params = {}) {
     }
 
     if (spot.taps < 2) {
-      setHint('再搖多一下，睇下有咩彈出嚟！');
+      setHint(Data.ui('再搖多一下，睇下有咩彈出嚟！', '再搖一下，看看有什麼跳出來！'));
       return;
     }
     revealSpot(spot, { burst: SHAKE_BURST[loc.id] || ['🍃', '✨'], sfx: 'pop', silentHint: true });
-    setHint('彈出嚟啦！撳佢餵嘢食！');
+    setHint(Data.ui('彈出嚟啦！撳佢餵嘢食！', '跳出來啦！點牠餵東西吃！'));
   }
 
   /* ============================================================ 5. FLASHLIGHT（underwater） ============================================================ */
@@ -891,7 +896,7 @@ export function mount(el, params = {}) {
             spot.lightMs += dt;
             if (spot.lightMs >= HOLD_MS) {
               revealSpot(spot, { burst: ['🔦', '✨', '🐠'], sfx: 'star', silentHint: true });
-              setHint('照到啦！撳佢餵嘢食！');
+              setHint(Data.ui('照到啦！撳佢餵嘢食！', '照到啦！點牠餵東西吃！'));
               changed = true;
             }
           }
@@ -987,7 +992,7 @@ export function mount(el, params = {}) {
         burstEmoji(spot, ['🫧', '✨', '💦']);
         burstAt(spot, 12);
         revealSpot(spot, { burst: ['✨', '💦'], sfx: 'pop', silentHint: true });
-        setHint('佢浮上嚟啦！撳佢餵嘢食！');
+        setHint(Data.ui('佢浮上嚟啦！撳佢餵嘢食！', '牠浮上來啦！點牠餵東西吃！'));
       });
       spot.el.appendChild(bub);
       spot.propBtn = bub;

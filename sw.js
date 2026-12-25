@@ -1,7 +1,7 @@
 /* =========================================================================
  *  sw.js — 《Lucian 的魔法世界》v4.0 100% 離線 PWA Service Worker
  * ========================================================================= */
-const VERSION = 'lucian-magic-v4.0.0-r3blqdn';
+const VERSION = 'lucian-magic-v4.0.0-r3cmrv4';
 
 const PRECACHE = [
   './',
@@ -40,6 +40,7 @@ const PRECACHE = [
   './assets/js/animals-snow.js',
   './assets/js/animals-dino.js',
   './assets/js/animals-farm.js',
+  './assets/js/animals-facts-man.js',
   './assets/js/data-vocab.js',
   './assets/js/data-diet.js',
   './assets/js/artwork.js',
@@ -68,7 +69,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 導航請求：先用快取（離線秒開），否則上網
+  // 導航請求：Network-First（確保更新即時生效，離線仍秒開）
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((res) => {
@@ -82,7 +83,21 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 圖片、音檔、核心 JS/CSS：Cache-first（ignoreSearch 配合版本戳記）
+  // 程式碼與資料檔（HTML/JS/CSS/JSON/webmanifest）：Network-First，離線退回快取
+  if (/\.(?:html|js|mjs|css|json|webmanifest)$/i.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const cp = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, cp)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // 圖片與音檔（不可變媒體）：Cache-First（ignoreSearch 配合版本戳記）
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {
       if (hit) return hit;

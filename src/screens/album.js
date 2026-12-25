@@ -164,7 +164,7 @@ export function mount(el, params = {}) {
         card.classList.add('wobble');
         setTimeout(() => card.classList.remove('wobble'), 440);
       }
-      Router.toast('去探險餵飽佢就會解鎖啦 🔒');
+      Router.toast(Data.ui('去探險餵飽佢就會解鎖啦 🔒', '去探險餵飽牠就會解鎖啦 🔒'));
       return;
     }
     Data.sfx('tap');
@@ -176,10 +176,13 @@ export function mount(el, params = {}) {
     const rar = Data.getRarity(a.rarity);
     const stars = rar.stars || Number(a.rarity) || 1;
     const bond = Store.calcBond(rec);
-    const factIdx = Math.max(0, Math.min((a.facts || []).length - 1, (rec.facts || 0) % Math.max(1, (a.facts || []).length)));
-    const factRaw = (a.facts && a.facts[factIdx]) || '呢隻動物好有趣呀！';
+    const facts = Data.getAnimalFacts(a);
+    const factIdx = Math.max(0, Math.min(facts.length - 1, (rec.facts || 0) % Math.max(1, facts.length)));
+    const factRaw = facts[factIdx] || Data.ui('呢隻動物好有趣呀！', '這隻動物好有趣呀！');
     const loc = Data.getLocation(a.loc);
     const name = animalZh(a);
+    const py = Data.animalPinyin(a);
+    const activeLang = Data.lang();
 
     Router.openModal((card, close) => {
       card.innerHTML = `
@@ -197,17 +200,18 @@ export function mount(el, params = {}) {
             <div style="height:100%;width:${Math.max(0, Math.min(100, bond.pct || 0))}%;border-radius:999px;background:linear-gradient(90deg,#ff7eb3,#ffc93c,#49d89c)"></div>
           </div>
           <h3 class="ad-name">${clean(name)}</h3>
+          ${py ? `<p class="ad-py">${cleanRaw(py)}</p>` : ''}
           <p class="ad-en">${cleanRaw(a.en || '')}</p>
-          <button type="button" class="ad-fact" style="border:0;cursor:pointer;color:var(--ink)" data-act="fact" aria-label="聽小知識">
-            🍬 ${clean(factRaw)} <span style="white-space:nowrap">🔊 聽一聽</span>
+          <button type="button" class="ad-fact" style="border:0;cursor:pointer;color:var(--ink)" data-act="fact" aria-label="${Data.ui('聽小知識', '聽小知識')}">
+            🍬 ${clean(factRaw)} <span style="white-space:nowrap">🔊 ${Data.ui('聽一聽', '聽一聽')}</span>
           </button>
           <div class="ad-voices">
-            <button type="button" class="candy-btn ghost" data-voice="yue">粵語</button>
-            <button type="button" class="candy-btn ghost" data-voice="man">普通話</button>
-            <button type="button" class="candy-btn ghost" data-voice="en">English</button>
+            <button type="button" class="candy-btn ghost${activeLang === 'yue' ? ' on' : ''}" data-voice="yue">粵語</button>
+            <button type="button" class="candy-btn ghost${activeLang === 'man' ? ' on' : ''}" data-voice="man">普通話</button>
+            <button type="button" class="candy-btn ghost${activeLang === 'en' ? ' on' : ''}" data-voice="en">English</button>
           </div>
           <div class="ad-actions">
-            <button type="button" class="candy-btn primary" data-act="feed">🍎 去餵佢</button>
+            <button type="button" class="candy-btn primary" data-act="feed">🍎 ${Data.ui('去餵佢', '去餵牠')}</button>
             <button type="button" class="candy-btn sky" data-act="island">🏝️ 動物島</button>
             <button type="button" class="candy-btn soft" data-act="close">關閉</button>
           </div>

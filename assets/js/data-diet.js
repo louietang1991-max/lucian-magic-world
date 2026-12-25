@@ -25,7 +25,7 @@
     berry:      { id: 'berry',      emoji: '🍓', img: 'assets/img/foods/berry.webp',      zh: '草莓',   en: 'Strawberry',   yue: '士多啤梨' },
     honey:      { id: 'honey',      emoji: '🍯', img: 'assets/img/foods/honey.webp',      zh: '蜂蜜',   en: 'Honey',        yue: '蜂蜜' },
     acorn:      { id: 'acorn',      emoji: '🌰', img: 'assets/img/foods/acorn.webp',      zh: '堅果',   en: 'Acorn',        yue: '堅果' },
-    corn:       { id: 'corn',       emoji: '🌽', img: 'assets/img/foods/corn.webp',       zh: '粟米',   en: 'Corn',         yue: '粟米' },
+    corn:       { id: 'corn',       emoji: '🌽', img: 'assets/img/foods/corn.webp',       zh: '玉米',   en: 'Corn',         yue: '粟米' },
     bug:        { id: 'bug',        emoji: '🐛', img: 'assets/img/foods/bug.webp',        zh: '小蟲',   en: 'Bug',          yue: '蟲仔' },
     cricket:    { id: 'cricket',    emoji: '🦗', img: 'assets/img/foods/cricket.webp',    zh: '蟋蟀',   en: 'Cricket',      yue: '蟋蟀' },
     flower:     { id: 'flower',     emoji: '🌸', img: 'assets/img/foods/flower.webp',     zh: '花蜜',   en: 'Nectar',       yue: '花蜜' },
@@ -35,7 +35,7 @@
     lemon:      { id: 'lemon',      emoji: '🍋', img: 'assets/img/foods/lemon.webp',      zh: '酸檸檬', en: 'Sour Lemon',   yue: '酸檸檬' },
     chili:      { id: 'chili',      emoji: '🌶️', img: 'assets/img/foods/chili.webp',      zh: '辣椒',   en: 'Chili',        yue: '辣椒' },
     onion:      { id: 'onion',      emoji: '🧅', img: 'assets/img/foods/onion.webp',      zh: '洋蔥',   en: 'Onion',        yue: '洋蔥' },
-    ice:        { id: 'ice',        emoji: '🧊', img: 'assets/img/foods/ice.webp',        zh: '冰粒',   en: 'Ice Cube',     yue: '冰粒' },
+    ice:        { id: 'ice',        emoji: '🧊', img: 'assets/img/foods/ice.webp',        zh: '冰塊',   en: 'Ice Cube',     yue: '冰粒' },
   };
 
   /* 10 種食性範本（ok / dislike / 預設餵食手感 / 預設絕技） */
@@ -295,71 +295,71 @@
 
   /* ---------------- 小小魔法料理機 ---------------- */
   const KITCHEN_INGREDIENTS = [
-    { id: 'strawberry', emoji: '🍓', zh: '士多啤梨', en: 'Strawberry' },
-    { id: 'milk',       emoji: '🥛', zh: '牛奶',     en: 'Milk' },
-    { id: 'fish',       emoji: '🐟', zh: '鮮魚',     en: 'Fish' },
-    { id: 'rice',       emoji: '🍚', zh: '白飯',     en: 'Rice' },
-    { id: 'banana',     emoji: '🍌', zh: '香蕉',     en: 'Banana' },
-    { id: 'honey',      emoji: '🍯', zh: '蜂蜜',     en: 'Honey' },
-    { id: 'watermelon', emoji: '🍉', zh: '西瓜',     en: 'Watermelon' },
-    { id: 'ice',        emoji: '🧊', zh: '冰塊',     en: 'Ice' },
+    { id: 'strawberry', emoji: '🍓', zh: '草莓',     yue: '士多啤梨', en: 'Strawberry' },
+    { id: 'milk',       emoji: '🥛', zh: '牛奶',     yue: '牛奶',     en: 'Milk' },
+    { id: 'fish',       emoji: '🐟', zh: '鮮魚',     yue: '魚仔',     en: 'Fish' },
+    { id: 'rice',       emoji: '🍚', zh: '白飯',     yue: '白飯',     en: 'Rice' },
+    { id: 'banana',     emoji: '🍌', zh: '香蕉',     yue: '香蕉',     en: 'Banana' },
+    { id: 'honey',      emoji: '🍯', zh: '蜂蜜',     yue: '蜂蜜',     en: 'Honey' },
+    { id: 'watermelon', emoji: '🍉', zh: '西瓜',     yue: '西瓜',     en: 'Watermelon' },
+    { id: 'ice',        emoji: '🧊', zh: '冰塊',     yue: '冰粒',     en: 'Ice' },
   ];
 
   const KITCHEN_RECIPES = {
-    'milk+strawberry':  { emoji: '🥤', zh: '士多啤梨奶昔', en: 'Strawberry Milkshake' },
-    'fish+rice':        { emoji: '🍙', zh: '貓咪飯糰',     en: 'Kitty Onigiri' },
-    'banana+honey':     { emoji: '🥞', zh: '蜂蜜香蕉班戟', en: 'Honey Banana Pancake' },
-    'ice+watermelon':   { emoji: '🍧', zh: '西瓜沙冰',     en: 'Watermelon Slushie' },
-    'honey+strawberry': { emoji: '🧇', zh: '莓果蜜糖窩夫', en: 'Berry Honey Waffle' },
-    'banana+milk':      { emoji: '🍮', zh: '香蕉牛奶布甸', en: 'Banana Milk Pudding' },
-    'fish+honey':       { emoji: '🍣', zh: '魔法蜜魚壽司', en: 'Magic Honey Sushi' },
-    'milk+watermelon':  { emoji: '🍡', zh: '粉紅西瓜波波', en: 'Pink Melon Mochi' },
-    'banana+ice':       { emoji: '🍦', zh: '香蕉雪糕筒',   en: 'Banana Ice Cream' },
-    'honey+ice':        { emoji: '🍭', zh: '彩虹蜂蜜雪條', en: 'Honey Popsicle' },
-    'rice+strawberry':  { emoji: '🧁', zh: '甜心莓果大福', en: 'Berry Mochi Cake' },
-    'fish+ice':         { emoji: '🍱', zh: '企鵝鮮魚便當', en: 'Penguin Bento' },
+    'milk+strawberry':  { emoji: '🥤', zh: '草莓奶昔',     yue: '士多啤梨奶昔', en: 'Strawberry Milkshake' },
+    'fish+rice':        { emoji: '🍙', zh: '貓咪飯糰',     yue: '貓咪飯糰',     en: 'Kitty Onigiri' },
+    'banana+honey':     { emoji: '🥞', zh: '蜂蜜香蕉鬆餅', yue: '蜂蜜香蕉班戟', en: 'Honey Banana Pancake' },
+    'ice+watermelon':   { emoji: '🍧', zh: '西瓜沙冰',     yue: '西瓜沙冰',     en: 'Watermelon Slushie' },
+    'honey+strawberry': { emoji: '🧇', zh: '莓果蜂蜜華夫餅', yue: '莓果蜜糖窩夫', en: 'Berry Honey Waffle' },
+    'banana+milk':      { emoji: '🍮', zh: '香蕉牛奶布丁', yue: '香蕉牛奶布甸', en: 'Banana Milk Pudding' },
+    'fish+honey':       { emoji: '🍣', zh: '魔法蜜魚壽司', yue: '魔法蜜魚壽司', en: 'Magic Honey Sushi' },
+    'milk+watermelon':  { emoji: '🍡', zh: '粉紅西瓜麻糬', yue: '粉紅西瓜波波', en: 'Pink Melon Mochi' },
+    'banana+ice':       { emoji: '🍦', zh: '香蕉冰淇淋',   yue: '香蕉雪糕筒',   en: 'Banana Ice Cream' },
+    'honey+ice':        { emoji: '🍭', zh: '彩虹蜂蜜冰棒', yue: '彩虹蜂蜜雪條', en: 'Honey Popsicle' },
+    'rice+strawberry':  { emoji: '🧁', zh: '甜心莓果大福', yue: '甜心莓果大福', en: 'Berry Mochi Cake' },
+    'fish+ice':         { emoji: '🍱', zh: '企鵝鮮魚便當', yue: '企鵝鮮魚便當', en: 'Penguin Bento' },
   };
 
   function cookRecipe(idA, idB) {
     const key = [idA, idB].sort().join('+');
-    return KITCHEN_RECIPES[key] || { emoji: '🌈', zh: '超級彩虹大餐', en: 'Super Rainbow Feast' };
+    return KITCHEN_RECIPES[key] || { emoji: '🌈', zh: '超級彩虹大餐', yue: '超級彩虹大餐', en: 'Super Rainbow Feast' };
   }
 
   /* ---------------- 動物島 6 款互動玩具商店 ---------------- */
   const ISLAND_TOYS = [
-    { id: 'picnic',   emoji: '🧺', img: 'assets/img/toys/picnic.webp',   zh: '野餐墊',   en: 'Picnic Mat',       cost: 10, desc: '請動物過嚟一齊開茶會！', defaultPos: { x: 24, y: 74 } },
-    { id: 'slide',    emoji: '🛝', img: 'assets/img/toys/slide.webp',    zh: '彩虹滑梯', en: 'Rainbow Slide',    cost: 15, desc: '瀡滑梯啦，動物開心跳起！', defaultPos: { x: 76, y: 54 } },
-    { id: 'bubbles',  emoji: '🫧', img: 'assets/img/toys/bubbles.webp',  zh: '泡泡機',   en: 'Bubble Machine',   cost: 15, desc: '噴滿屏可戳破嘅彩虹泡泡！', defaultPos: { x: 22, y: 48 } },
-    { id: 'lights',   emoji: '✨', img: 'assets/img/toys/lights.webp',   zh: '星星燈串', en: 'Starry Lights',    cost: 20, desc: '點亮成座島嘅閃閃星星燈！', defaultPos: { x: 50, y: 30 } },
-    { id: 'train',    emoji: '🚂', img: 'assets/img/toys/train.webp',    zh: '小火車',   en: 'Mini Train',       cost: 25, desc: '嘟嘟！小火車繞住動物島開！', defaultPos: { x: 74, y: 76 } },
-    { id: 'fountain', emoji: '⛲', img: 'assets/img/toys/fountain.webp', zh: '彩虹噴泉', en: 'Rainbow Fountain', cost: 25, desc: '噴出閃亮亮嘅七彩水花！', defaultPos: { x: 50, y: 58 } },
+    { id: 'picnic',   emoji: '🧺', img: 'assets/img/toys/picnic.webp',   zh: '野餐墊',   en: 'Picnic Mat',       cost: 10, desc: '請動物過嚟一齊開茶會！', descMan: '請小動物過來一起開茶會！', defaultPos: { x: 24, y: 74 } },
+    { id: 'slide',    emoji: '🛝', img: 'assets/img/toys/slide.webp',    zh: '彩虹滑梯', en: 'Rainbow Slide',    cost: 15, desc: '瀡滑梯啦，動物開心跳起！', descMan: '滑滑梯囉，小動物開心跳起！', defaultPos: { x: 76, y: 54 } },
+    { id: 'bubbles',  emoji: '🫧', img: 'assets/img/toys/bubbles.webp',  zh: '泡泡機',   en: 'Bubble Machine',   cost: 15, desc: '噴成個畫面都係嘅彩虹泡泡！', descMan: '噴滿屏可以戳破的彩虹泡泡！', defaultPos: { x: 22, y: 48 } },
+    { id: 'lights',   emoji: '✨', img: 'assets/img/toys/lights.webp',   zh: '星星燈串', en: 'Starry Lights',    cost: 20, desc: '點亮成座島嘅閃閃星星燈！', descMan: '點亮整座島的閃閃星星燈！', defaultPos: { x: 50, y: 30 } },
+    { id: 'train',    emoji: '🚂', img: 'assets/img/toys/train.webp',    zh: '小火車',   en: 'Mini Train',       cost: 25, desc: '嘟嘟！小火車繞住動物島開！', descMan: '嘟嘟！小火車繞著動物島開！', defaultPos: { x: 74, y: 76 } },
+    { id: 'fountain', emoji: '⛲', img: 'assets/img/toys/fountain.webp', zh: '彩虹噴泉', en: 'Rainbow Fountain', cost: 25, desc: '噴出閃亮亮嘅七彩水花！', descMan: '噴出閃亮亮的七彩水花！', defaultPos: { x: 50, y: 58 } },
   ];
 
   /* ---------------- Mode F 量詞／短句小火車題庫 ---------------- */
   const MEASURE_TRAIN_PAIRS = [
-    { num: '一', mw: '輛', yueMw: '架', noun: '巴士',   en: 'a bus',        topicId: 'vehicle', index: 1, distract: ['隻', '朵'] },
-    { num: '一', mw: '輛', yueMw: '架', noun: '火車',   en: 'a train',      topicId: 'vehicle', index: 0, distract: ['本', '片'] },
-    { num: '一', mw: '輛', yueMw: '架', noun: '單車',   en: 'a bicycle',    topicId: 'vehicle', index: 2, distract: ['隻', '顆'] },
-    { num: '一', mw: '輛', yueMw: '架', noun: '的士',   en: 'a taxi',       topicId: 'vehicle', index: 7, distract: ['位', '朵'] },
-    { num: '一', mw: '隻', yueMw: '隻', noun: '貓咪',   en: 'a cat',        topicId: 'animal',  index: 5, distract: ['輛', '本'] },
-    { num: '一', mw: '隻', yueMw: '隻', noun: '小狗',   en: 'a dog',        topicId: 'animal',  index: 6, distract: ['朵', '輛'] },
-    { num: '一', mw: '隻', yueMw: '隻', noun: '兔仔',   en: 'a rabbit',     topicId: 'animal',  index: 4, distract: ['片', '本'] },
-    { num: '一', mw: '隻', yueMw: '隻', noun: '小魚',   en: 'a fish',       topicId: 'animal',  index: 2, distract: ['輛', '位'] },
-    { num: '一', mw: '隻', yueMw: '隻', noun: '青蛙',   en: 'a frog',       topicId: 'animal',  index: 9, distract: ['朵', '本'] },
-    { num: '一', mw: '隻', yueMw: '隻', noun: '雀仔',   en: 'a bird',       topicId: 'animal',  index: 7, distract: ['顆', '輛'] },
-    { num: '一', mw: '朵', yueMw: '朵', noun: '花',     en: 'a flower',     topicId: 'nature',  index: 10, distract: ['隻', '輛'] },
-    { num: '一', mw: '朵', yueMw: '朵', noun: '雲',     en: 'a cloud',      topicId: 'nature',  index: 4, distract: ['本', '位'] },
-    { num: '一', mw: '本', yueMw: '本', noun: '書',     en: 'a book',       topicId: 'item',    index: 2, distract: ['隻', '朵'] },
-    { num: '一', mw: '顆', yueMw: '粒', noun: '星星',   en: 'a star',       topicId: 'nature',  index: 3, distract: ['輛', '本'] },
-    { num: '一', mw: '顆', yueMw: '粒', noun: '士多啤梨', en: 'a strawberry', topicId: 'fruit', index: 6, distract: ['位', '輛'] },
-    { num: '一', mw: '個', yueMw: '個', noun: '蘋果',   en: 'an apple',     topicId: 'fruit',   index: 0, distract: ['輛', '位'] },
-    { num: '一', mw: '個', yueMw: '個', noun: '橙',     en: 'an orange',    topicId: 'fruit',   index: 2, distract: ['本', '朵'] },
-    { num: '一', mw: '個', yueMw: '個', noun: '波',     en: 'a ball',       topicId: 'item',    index: 5, distract: ['位', '隻'] },
-    { num: '一', mw: '個', yueMw: '個', noun: '蛋糕',   en: 'a cake',       topicId: 'food',    index: 8, distract: ['輛', '朵'] },
-    { num: '一', mw: '片', yueMw: '塊', noun: '西瓜',   en: 'a slice of watermelon', topicId: 'fruit', index: 4, distract: ['位', '輛'] },
-    { num: '一', mw: '位', yueMw: '位', noun: '媽媽',   en: 'a mum',        topicId: 'people',  index: 1, distract: ['隻', '輛'] },
-    { num: '一', mw: '位', yueMw: '位', noun: '爸爸',   en: 'a dad',        topicId: 'people',  index: 0, distract: ['朵', '本'] },
-    { num: '一', mw: '位', yueMw: '位', noun: '小朋友', en: 'a child',      topicId: 'people',  index: 9, distract: ['輛', '片'] },
+    { num: '一', mw: '輛', yueMw: '架', noun: '巴士',   manNoun: '巴士',   en: 'a bus',        topicId: 'vehicle', index: 1, distract: ['隻', '朵'], yueDistract: ['隻', '朵'] },
+    { num: '一', mw: '列', yueMw: '架', noun: '火車',   manNoun: '火車',   en: 'a train',      topicId: 'vehicle', index: 0, distract: ['本', '片'], yueDistract: ['本', '塊'] },
+    { num: '一', mw: '輛', yueMw: '架', noun: '單車',   manNoun: '自行車', en: 'a bicycle',    topicId: 'vehicle', index: 2, distract: ['隻', '顆'], yueDistract: ['隻', '粒'] },
+    { num: '一', mw: '輛', yueMw: '架', noun: '的士',   manNoun: '出租車', en: 'a taxi',       topicId: 'vehicle', index: 7, distract: ['位', '朵'], yueDistract: ['位', '朵'] },
+    { num: '一', mw: '隻', yueMw: '隻', noun: '貓咪',   manNoun: '貓咪',   en: 'a cat',        topicId: 'animal',  index: 5, distract: ['輛', '本'], yueDistract: ['架', '本'] },
+    { num: '一', mw: '隻', yueMw: '隻', noun: '小狗',   manNoun: '小狗',   en: 'a dog',        topicId: 'animal',  index: 6, distract: ['朵', '輛'], yueDistract: ['朵', '架'] },
+    { num: '一', mw: '隻', yueMw: '隻', noun: '兔仔',   manNoun: '兔子',   en: 'a rabbit',     topicId: 'animal',  index: 4, distract: ['片', '本'], yueDistract: ['塊', '本'] },
+    { num: '一', mw: '條', yueMw: '條', noun: '小魚',   manNoun: '小魚',   en: 'a fish',       topicId: 'animal',  index: 2, distract: ['輛', '位'], yueDistract: ['架', '位'] },
+    { num: '一', mw: '隻', yueMw: '隻', noun: '青蛙',   manNoun: '青蛙',   en: 'a frog',       topicId: 'animal',  index: 9, distract: ['朵', '本'], yueDistract: ['朵', '本'] },
+    { num: '一', mw: '隻', yueMw: '隻', noun: '雀仔',   manNoun: '小鳥',   en: 'a bird',       topicId: 'animal',  index: 7, distract: ['顆', '輛'], yueDistract: ['粒', '架'] },
+    { num: '一', mw: '朵', yueMw: '朵', noun: '花',     manNoun: '花',     en: 'a flower',     topicId: 'nature',  index: 10, distract: ['隻', '輛'], yueDistract: ['隻', '架'] },
+    { num: '一', mw: '朵', yueMw: '朵', noun: '雲',     manNoun: '雲',     en: 'a cloud',      topicId: 'nature',  index: 4, distract: ['本', '位'], yueDistract: ['本', '位'] },
+    { num: '一', mw: '本', yueMw: '本', noun: '書',     manNoun: '書',     en: 'a book',       topicId: 'item',    index: 2, distract: ['隻', '朵'], yueDistract: ['隻', '朵'] },
+    { num: '一', mw: '顆', yueMw: '粒', noun: '星星',   manNoun: '星星',   en: 'a star',       topicId: 'nature',  index: 3, distract: ['輛', '本'], yueDistract: ['架', '本'] },
+    { num: '一', mw: '顆', yueMw: '粒', noun: '士多啤梨', manNoun: '草莓', en: 'a strawberry', topicId: 'fruit',   index: 6, distract: ['位', '輛'], yueDistract: ['位', '架'] },
+    { num: '一', mw: '個', yueMw: '個', noun: '蘋果',   manNoun: '蘋果',   en: 'an apple',     topicId: 'fruit',   index: 0, distract: ['輛', '位'], yueDistract: ['架', '位'] },
+    { num: '一', mw: '個', yueMw: '個', noun: '橙',     manNoun: '橙子',   en: 'an orange',    topicId: 'fruit',   index: 2, distract: ['本', '朵'], yueDistract: ['本', '朵'] },
+    { num: '一', mw: '個', yueMw: '個', noun: '波',     manNoun: '皮球',   en: 'a ball',       topicId: 'item',    index: 5, distract: ['位', '隻'], yueDistract: ['位', '隻'] },
+    { num: '一', mw: '個', yueMw: '個', noun: '蛋糕',   manNoun: '蛋糕',   en: 'a cake',       topicId: 'food',    index: 8, distract: ['輛', '朵'], yueDistract: ['架', '朵'] },
+    { num: '一', mw: '片', yueMw: '塊', noun: '西瓜',   manNoun: '西瓜',   en: 'a slice of watermelon', topicId: 'fruit', index: 4, distract: ['位', '輛'], yueDistract: ['位', '架'] },
+    { num: '一', mw: '位', yueMw: '位', noun: '媽媽',   manNoun: '媽媽',   en: 'a mum',        topicId: 'people',  index: 1, distract: ['隻', '輛'], yueDistract: ['隻', '架'] },
+    { num: '一', mw: '位', yueMw: '位', noun: '爸爸',   manNoun: '爸爸',   en: 'a dad',        topicId: 'people',  index: 0, distract: ['朵', '本'], yueDistract: ['朵', '本'] },
+    { num: '一', mw: '位', yueMw: '位', noun: '小朋友', manNoun: '小朋友', en: 'a child',      topicId: 'people',  index: 9, distract: ['輛', '片'], yueDistract: ['架', '塊'] },
   ];
 
   /* 親密度等級設定 */

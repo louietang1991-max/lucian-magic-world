@@ -19,9 +19,9 @@ window.ANIMAL_DATA = [
     id: 'starfish', emoji: '⭐', loc: 'beach', rarity: 2, size: 0.95, clip: 'star',
     zh: '海星', py: 'hǎi xīng', yue: '海星', en: 'Starfish',
     facts: [
-      '海星有五行，好似星星咁。',
+      '海星有五隻腕足，好似星星咁。',
       '如果海星斷咗一隻腳，佢會慢慢再生出嚟。',
-      '海星冇腦，但係識得分昼同夜晚。',
+      '海星冇腦，但係識得分晝同夜晚。',
       '海星鍾意食蜆同埋海螺。',
     ],
   },
@@ -101,7 +101,7 @@ window.ANIMAL_DATA = [
   /* ---------------- 海底 underwater ---------------- */
   {
     id: 'octopus', emoji: '🐙', loc: 'underwater', rarity: 2, size: 1.2, clip: 'octopus',
-    zh: '八爪魚', py: 'bā zhuǎ yú', yue: '八爪魚', en: 'Octopus',
+    zh: '章魚', py: 'zhāng yú', yue: '八爪魚', en: 'Octopus',
     facts: [
       '八爪魚有八隻手。',
       '佢識得變色，可以同周圍環境一樣。',
@@ -183,7 +183,7 @@ window.ANIMAL_DATA = [
   },
   {
     id: 'salmon', emoji: '🐟', loc: 'river', family: 'fish', rarity: 2, size: 1.0, clip: 'fish',
-    zh: '三文魚', py: 'sān wén yú', yue: '三文魚', en: 'Salmon',
+    zh: '鮭魚', py: 'guī yú', yue: '三文魚', en: 'Salmon',
     facts: [
       '三文魚會由大海游返河流生蛋。',
       '佢要跳出瀑布先游到上游。',
@@ -287,7 +287,7 @@ window.ANIMAL_DATA = [
   },
   {
     id: 'monkey', emoji: '🐒', loc: 'grass', rarity: 1, size: 0.95, clip: 'monkey',
-    zh: '馬騮', py: 'mǎ liū', yue: '馬騮', en: 'Monkey',
+    zh: '猴子', py: 'hóu zi', yue: '馬騮', en: 'Monkey',
     facts: [
       '馬騮好叻爬樹。',
       '馬騮有隻長尾巴，可以抓住樹枝。',

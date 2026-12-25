@@ -285,7 +285,7 @@ export function mount(el, params = {}) {
     card.className = 'island-empty-card';
     card.innerHTML = `
       <div style="font-size:52px;line-height:1" aria-hidden="true">🏝️</div>
-      <div style="font-size:17px;font-weight:900">${esc(zh('仲未有動物住喺呢度呀～'))}</div>
+      <div style="font-size:17px;font-weight:900">${esc(Data.ui('仲未有動物住喺呢度呀～', '還沒有小動物住在這裡喔～'))}</div>
       <button type="button" class="candy-btn primary" id="btn-find-animals">🔍 ${esc(zh('去尋找動物'))}</button>`;
     worldEl.appendChild(card);
     const go = card.querySelector('#btn-find-animals');
@@ -714,7 +714,7 @@ export function mount(el, params = {}) {
                 <div class="shop-card">
                   <img src="${esc(Data.toyUrl(t.id))}" alt="${esc(zh(t.zh || t.id))}" draggable="false" />
                   <div class="sc-name">${esc(zh(t.zh || t.id))}</div>
-                  <div class="sc-desc">${esc(zh(t.desc || ''))}</div>
+                  <div class="sc-desc">${esc(Data.ui(t.desc || '', t.descMan || t.desc || ''))}</div>
                   ${btnHtml}
                 </div>`;
             }).join('')}
@@ -775,8 +775,9 @@ export function mount(el, params = {}) {
       let cooking = false;
 
       const render = (result) => {
+        const nameOf = (it) => Data.ui(it.yue || it.zh || '', it.zh || it.yue || '');
         const potEmoji = result
-          ? `${result.emoji || '🌈'} ${zh(result.zh || '')}`
+          ? `${result.emoji || '🌈'} ${nameOf(result)}`
           : (picked.size
             ? Array.from(picked).map((id) => {
               const it = ings.find((x) => x.id === id);
@@ -789,11 +790,12 @@ export function mount(el, params = {}) {
             <button type="button" class="icon-circle-btn" data-kitchen-close aria-label="${esc(zh('閂'))}">✕</button>
           </div>
           <div class="kit-pot" id="kit-pot" aria-live="polite">${esc(potEmoji)}</div>
+          <p style="margin:0 0 6px;text-align:center;font-size:13px;font-weight:800;color:var(--ink-soft)">${esc(Data.ui('揀 2 樣食材一齊攪拌！', '選 2 種食材一起攪拌！'))}</p>
           <div class="kitchen-grid">
             ${ings.map((it) => `
               <button type="button" class="kit-ing${picked.has(it.id) ? ' sel' : ''}" data-ing="${esc(it.id)}">
                 <span class="ki-em" aria-hidden="true">${esc(it.emoji)}</span>
-                <span>${esc(zh(it.zh || ''))}</span>
+                <span>${esc(nameOf(it))}</span>
               </button>`).join('')}
           </div>
           <div class="choice-row">
@@ -835,13 +837,14 @@ export function mount(el, params = {}) {
           cooking = false;
           if (pot) pot.classList.remove('shake');
           if (st.done) return;
-          const recipe = Data.cookRecipe(a, b) || { emoji: '🌈', zh: '超級彩虹大餐', en: 'Super Rainbow Feast' };
-          Store.cookRainbowMeal(recipe.zh);
+          const recipe = Data.cookRecipe(a, b) || { emoji: '🌈', zh: '超級彩虹大餐', yue: '超級彩虹大餐', en: 'Super Rainbow Feast' };
+          const rName = Data.ui(recipe.yue || recipe.zh, recipe.zh || recipe.yue);
+          Store.cookRainbowMeal(rName);
           const total = num(Store.getState().progress.rainbowMeals, 0);
           Data.sfx('fanfare');
           render(recipe);
           refreshCoins();
-          Router.toast(`煮好咗 ${zh(recipe.zh)} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`, 2000);
+          Router.toast(Data.ui(`煮好咗 ${rName} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`, `做好了 ${rName} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`), 2000);
         }, 900);
       };
 

@@ -240,7 +240,7 @@ export function mount(el, params = {}) {
     later(() => { try { Data.speakAnimal(animal.id); } catch (e) { /* no-op */ } }, 280);
     bodyRef().innerHTML = `
       <div class="feed-thought">
-        <span>${esc(zh('想食：'))}</span>
+        <span>${esc(Data.ui('想食：', '想吃：'))}</span>
         ${fav && fav.img
           ? `<img src="${esc(Data.foodUrl(fav.id))}" alt="${esc(localized(fav))}" draggable="false" />`
           : `<span aria-hidden="true">${esc((fav && fav.emoji) || '🍎')}</span>`}
@@ -252,7 +252,7 @@ export function mount(el, params = {}) {
         <div class="bite-hearts" id="bite-hearts">
           ${Array.from({ length: BITE_GOAL }, () => '<span>🤍</span>').join('')}
         </div>
-        <div class="hint-pill" id="feed-hint">${esc(zh('拖去佢嘴邊，或者輕輕撳一下！'))}</div>
+        <div class="hint-pill" id="feed-hint">${esc(Data.ui('拖去佢嘴邊，或者輕輕撳一下！', '拖到牠嘴邊，或者輕輕點一下！'))}</div>
       </div>
       <div class="feed-tray" id="feed-tray"></div>`;
     renderHearts();
@@ -369,7 +369,7 @@ export function mount(el, params = {}) {
       feed(food);
     } else {
       // 放唔啱位：保留食物，溫柔提示
-      setHint('拖去佢身邊，或者輕輕撳一下～');
+      setHint(Data.ui('拖去佢身邊，或者輕輕撳一下～', '拖到牠身邊，或者輕輕點一下～'));
       if (btn) {
         btn.classList.add('wobble');
         later(() => btn.classList.remove('wobble'), 460);
@@ -453,15 +453,15 @@ export function mount(el, params = {}) {
       Data.sfx('sneeze');
       if (img) playAnim(img, 'funny', 620);
       setBubble(pickOne(['😝', '🤧']));
-      Router.toast(`${animalName(animal)}：阿啾！我唔食${localized(food)}㗎～哈哈！`);
-      setHint('試下佢至愛嗰樣啦！');
+      Router.toast(Data.ui(`${animalName(animal)}：阿啾！我唔食${localized(food)}㗎～哈哈！`, `${animalName(animal)}：阿嚏！我不吃${localized(food)}呀～哈哈！`));
+      setHint(Data.ui('試下佢至愛嗰樣啦！', '試試牠最愛的那樣吧！'));
       later(() => { if (st.stage === 'feed' && !st.busy) clearBubble(); }, 1500);
       return;
     }
 
     if (kind === 'rainbow') {
       if (!Store.useRainbowMeal()) {
-        Router.toast('彩虹大餐食晒啦～');
+        Router.toast(Data.ui('彩虹大餐食晒啦～', '彩虹大餐吃光啦～'));
         renderTray();
         return;
       }
@@ -476,7 +476,7 @@ export function mount(el, params = {}) {
       burstConfetti(cx, cy - rect.height * 0.2, 26);
       later(() => burstConfetti(cx - 64, cy - rect.height * 0.35, 16), 180);
       later(() => burstConfetti(cx + 64, cy - rect.height * 0.35, 16), 340);
-      setHint('超級彩虹大餐！食飽晒啦！');
+      setHint(Data.ui('超級彩虹大餐！食飽晒啦！', '超級彩虹大餐！吃飽飽啦！'));
       later(() => goPet(), 900);
       return;
     }
@@ -492,16 +492,16 @@ export function mount(el, params = {}) {
       if (img) playAnim(img, 'happy', 660);
       setBubble('💖');
       burstConfetti(cx, cy - rect.height * 0.25, 22);
-      setHint('佢好鍾意呀！');
+      setHint(Data.ui('佢好鍾意呀！', '牠好喜歡呀！'));
     } else {
       Data.sfx('crunch');
       if (img) playAnim(img, 'happy', 660);
       setBubble('😋');
-      setHint('佢食得好開心！');
+      setHint(Data.ui('佢食得好開心！', '牠吃得好開心！'));
     }
 
-    // 講出食物名
-    sayTts(localized(food), S().speakLang || 'yue');
+    // 講出食物名（預錄三語 MP3）
+    try { Data.speakFood(food); } catch (e) {}
 
     if (st.bites >= BITE_GOAL) {
       // 等 happy 彈完（660ms）先轉 Stage 2
@@ -530,7 +530,7 @@ export function mount(el, params = {}) {
     stopAudio();
     Data.sfx('burp');
     setBubble('😊');
-    setHint('捽下佢個肚仔，摸下佢啦～');
+    setHint(Data.ui('捽下佢個肚仔，摸下佢啦～', '揉揉牠的小肚子，摸摸牠吧～'));
     const wrap = animalWrap();
     if (wrap) wrap.classList.remove('busy');
 
@@ -542,10 +542,10 @@ export function mount(el, params = {}) {
     const panel = document.createElement('div');
     panel.className = 'pet-panel';
     panel.innerHTML = `
-      <div class="pet-title" style="font-size:17px;font-weight:900;line-height:1.35">${esc(zh('飽飽啦！捽下佢個肚仔摸摸佢～'))}</div>
+      <div class="pet-title" style="font-size:17px;font-weight:900;line-height:1.35">${esc(Data.ui('飽飽啦！捽下佢個肚仔摸摸佢～', '吃飽啦！摸摸牠的小肚子～'))}</div>
       <div class="meter-bar"><div class="meter-fill" id="pet-fill" style="width:0%"></div></div>
       <div class="choice-row">
-        <button type="button" class="candy-btn pink" id="btn-pet">${esc(zh('摸摸肚仔 🤚'))}</button>
+        <button type="button" class="candy-btn pink" id="btn-pet">${esc(Data.ui('摸摸肚仔 🤚', '摸摸小肚子 🤚'))}</button>
       </div>`;
     const body = bodyRef();
     if (body) body.appendChild(panel);
@@ -692,7 +692,7 @@ export function mount(el, params = {}) {
 
     const panel = el.querySelector('.pet-panel');
     if (panel) {
-      panel.innerHTML = `<div class="pet-title" style="font-size:17px;font-weight:900">${esc(zh('食飽飽啦！好開心呀～'))}</div>
+      panel.innerHTML = `<div class="pet-title" style="font-size:17px;font-weight:900">${esc(Data.ui('食飽飽啦！好開心呀～', '吃飽飽啦！好開心呀～'))}</div>
         <div class="meter-bar"><div class="meter-fill" style="width:100%"></div></div>`;
     }
 
@@ -727,11 +727,11 @@ export function mount(el, params = {}) {
     const panel = document.createElement('div');
     panel.className = 'clap-choice-panel';
     panel.innerHTML = `
-      <div class="pet-title" style="font-size:19px;font-weight:900">${esc(zh(`${animalName(animal)}好開心呀！`))}</div>
+      <div class="pet-title" style="font-size:19px;font-weight:900">${esc(Data.ui(`${animalName(animal)}好開心呀！`, `${animalName(animal)}好開心呀！`))}</div>
       <div class="hint-pill">${esc(zh(`Lv.${c.lvAfter || 1} ${c.bond ? c.bond.title : ''}`))}</div>
       <div class="choice-row">
-        <button type="button" class="candy-btn primary" id="btn-go-clap">👏 ${esc(zh('一齊拍手慶祝！（+15 金幣）'))}</button>
-        <button type="button" class="candy-btn mint" id="btn-skip-clap">🎉 ${esc(zh('直接收落圖鑑'))}</button>
+        <button type="button" class="candy-btn primary" id="btn-go-clap">👏 ${esc(Data.ui('一齊拍手慶祝！（+15 金幣）', '一起拍手慶祝！（+15 金幣）'))}</button>
+        <button type="button" class="candy-btn mint" id="btn-skip-clap">🎉 ${esc(Data.ui('直接收落圖鑑', '直接收進圖鑑'))}</button>
       </div>`;
     const body = bodyRef();
     if (body) body.appendChild(panel);
@@ -770,10 +770,10 @@ export function mount(el, params = {}) {
     const panel = document.createElement('div');
     panel.className = 'clap-panel';
     panel.innerHTML = `
-      <div class="pet-title" id="clap-title" style="font-size:18px;font-weight:900">${esc(zh('準備好未？'))}</div>
+      <div class="pet-title" id="clap-title" style="font-size:18px;font-weight:900">${esc(Data.ui('準備好未？', '準備好了嗎？'))}</div>
       <div class="clap-countdown" id="clap-countdown">3</div>
       <div class="clap-dots" id="clap-dots">${Array.from({ length: BEATS }, () => '<span class="clap-dot"></span>').join('')}</div>
-      <button type="button" class="clap-big-btn" id="clap-big-btn" disabled>👏<span>${esc(zh('拍！'))}</span></button>`;
+      <button type="button" class="clap-big-btn" id="clap-big-btn" disabled>👏<span>${esc(Data.ui('拍！', '拍！'))}</span></button>`;
     const body = bodyRef();
     if (body) body.appendChild(panel);
 
@@ -818,7 +818,7 @@ export function mount(el, params = {}) {
     const bigBtn = el.querySelector('#clap-big-btn');
     const cd = el.querySelector('#clap-countdown');
     if (cd) cd.remove();
-    if (title) title.textContent = zh('跟住拍子一齊拍手！');
+    if (title) title.textContent = Data.ui('跟住拍子一齊拍手！', '跟著節拍一起拍手！');
     if (bigBtn) bigBtn.disabled = false;
 
     let idx = 0;
@@ -891,13 +891,13 @@ export function mount(el, params = {}) {
       Data.sfx('firework');
       Store.addCoins(15);
       if (r) burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 26);
-      Router.toast('拍得好好！額外獎 +15 金幣 🎉', 2400);
-      if (title) title.textContent = zh('拍得好好！');
+      Router.toast(Data.ui('拍得好好！額外獎 +15 金幣 🎉', '拍得好棒！額外獎 +15 金幣 🎉'), 2400);
+      if (title) title.textContent = Data.ui('拍得好好！', '拍得好棒！');
     } else {
       Data.sfx('correct');
       Store.addCoins(5);
-      Router.toast('跳得好開心！+5 金幣', 2000);
-      if (title) title.textContent = zh('跳得好開心！');
+      Router.toast(Data.ui('跳得好開心！+5 金幣', '跳得好開心！+5 金幣'), 2000);
+      if (title) title.textContent = Data.ui('跳得好開心！', '跳得好開心！');
     }
     setBubble('🎉');
     refreshStats();
@@ -927,9 +927,11 @@ export function mount(el, params = {}) {
     if (!card) return;
     const c = st.committed || { isNew: false, lvAfter: 1, bond: { lv: 1, title: '新朋友' } };
     const rar = rarityInfo(animal);
-    const facts = Array.isArray(animal.facts) ? animal.facts : [];
+    const facts = Data.getAnimalFacts(animal);
     if (st.factIdx >= facts.length) st.factIdx = 0;
     const fact = facts[st.factIdx] || '';
+    const activeLang = Data.lang();
+    const py = Data.animalPinyin(animal);
     card.innerHTML = `
       <div class="reveal-hero">
         <img src="${esc(Data.animalHeroUrl(animal.id))}" alt="${esc(animalName(animal))}" draggable="false" />
@@ -939,20 +941,21 @@ export function mount(el, params = {}) {
         <span class="stat-pill">${esc(zh(`Lv.${c.lvAfter || 1} ${c.bond ? c.bond.title : ''}`))}</span>
         ${c.isNew ? `<span class="stat-pill gold">NEW!</span>` : ''}
       </div>
-      <h2 class="reveal-name">${esc(zh(animal.yue || animal.zh || ''))}</h2>
+      <h2 class="reveal-name">${esc(animalName(animal))}</h2>
+      ${py ? `<p class="reveal-py">${esc(py)}</p>` : ''}
       <p class="reveal-en">${esc(animal.en || '')}</p>
       <div class="reveal-langs">
-        <button type="button" class="candy-btn purple" data-lang="yue">${esc(zh('粵語'))}</button>
-        <button type="button" class="candy-btn sky" data-lang="man">${esc(zh('普通話'))}</button>
-        <button type="button" class="candy-btn mint" data-lang="en">English</button>
+        <button type="button" class="candy-btn purple${activeLang === 'yue' ? ' on' : ''}" data-lang="yue">${esc(zh('粵語'))}</button>
+        <button type="button" class="candy-btn sky${activeLang === 'man' ? ' on' : ''}" data-lang="man">${esc(zh('普通話'))}</button>
+        <button type="button" class="candy-btn mint${activeLang === 'en' ? ' on' : ''}" data-lang="en">English</button>
       </div>
       <div class="reveal-fact">
         <div id="reveal-fact-text">${esc(zh(fact))}</div>
-        <button type="button" class="candy-btn soft" id="btn-fact">🔊 ${esc(zh('聽冷知識'))}</button>
+        <button type="button" class="candy-btn soft" id="btn-fact">🔊 ${esc(Data.ui('聽冷知識', '聽小知識'))}</button>
       </div>
       <div class="reveal-actions">
-        <button type="button" class="candy-btn primary" id="btn-to-island">🏝️ ${esc(zh('去動物島'))}</button>
-        <button type="button" class="candy-btn mint" id="btn-to-explore">🔍 ${esc(zh('繼續尋寶'))}</button>
+        <button type="button" class="candy-btn primary" id="btn-to-island">🏝️ ${esc(Data.ui('去動物島', '去動物島'))}</button>
+        <button type="button" class="candy-btn mint" id="btn-to-explore">🔍 ${esc(Data.ui('繼續尋寶', '繼續尋寶'))}</button>
       </div>`;
 
     card.querySelectorAll('[data-lang]').forEach((btn) => {
@@ -967,7 +970,7 @@ export function mount(el, params = {}) {
     const factBtn = card.querySelector('#btn-fact');
     if (factBtn) {
       factBtn.addEventListener('click', () => {
-        if (!facts.length) { Router.toast('呢隻動物仲未有冷知識～'); return; }
+        if (!facts.length) { Router.toast(Data.ui('呢隻動物仲未有冷知識～', '這隻動物還沒有小知識～')); return; }
         st.factIdx = (st.factIdx + 1) % facts.length;
         const textEl = card.querySelector('#reveal-fact-text');
         if (textEl) textEl.textContent = zh(facts[st.factIdx]);

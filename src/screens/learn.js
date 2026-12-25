@@ -9,16 +9,19 @@ import * as Store from '../core/store.js';
 const C = window.Core;
 
 const MODES = [
-  { id: 'A', emoji: '🖼️', title: '睇圖揀字', sub: '睇圖認詞彙' },
-  { id: 'B', emoji: '👂', title: '聽聲搵圖', sub: '聽讀音揀圖' },
-  { id: 'C', emoji: '🔤', title: '聽聲揀字', sub: '聽讀音認字' },
-  { id: 'D', emoji: '📖', title: '睇字揀圖', sub: '睇字搵啱圖' },
-  { id: 'E', emoji: '🐾', title: '認識動物', sub: '161 隻動物大挑戰' },
-  { id: 'F', emoji: '🚂', title: '量詞小火車', sub: '一架巴士・一隻貓' },
-  { id: 'G', emoji: '🫧', title: '戳泡泡認字', sub: '戳中目標彩虹泡' },
-  { id: 'H', emoji: '🃏', title: '記憶翻牌', sub: '搵出一樣嘅一對' },
-  { id: 'I', emoji: '🎈', title: '開口吹氣球', sub: '讀出字詞吹大氣球' },
+  { id: 'A', emoji: '🖼️', title: '睇圖揀字', titleMan: '看圖選字', sub: '睇圖認詞彙', subMan: '看圖認詞彙' },
+  { id: 'B', emoji: '👂', title: '聽聲搵圖', titleMan: '聽聲找圖', sub: '聽讀音揀圖', subMan: '聽讀音選圖' },
+  { id: 'C', emoji: '🔤', title: '聽聲揀字', titleMan: '聽聲選字', sub: '聽讀音認字', subMan: '聽讀音認字' },
+  { id: 'D', emoji: '📖', title: '睇字揀圖', titleMan: '看字找圖', sub: '睇字搵啱圖', subMan: '看字找對圖' },
+  { id: 'E', emoji: '🐾', title: '認識動物', titleMan: '認識動物', sub: '161 隻動物大挑戰', subMan: '161 種動物大挑戰' },
+  { id: 'F', emoji: '🚂', title: '量詞小火車', titleMan: '量詞小火車', sub: '一架巴士・一隻貓', subMan: '一輛巴士・一隻貓' },
+  { id: 'G', emoji: '🫧', title: '戳泡泡認字', titleMan: '戳泡泡認字', sub: '戳中目標彩虹泡', subMan: '戳中目標彩虹泡' },
+  { id: 'H', emoji: '🃏', title: '記憶翻牌', titleMan: '記憶翻牌', sub: '搵出一樣嘅一對', subMan: '找出一樣的一對' },
+  { id: 'I', emoji: '🎈', title: '開口吹氣球', titleMan: '開口吹氣球', sub: '讀出字詞吹大氣球', subMan: '讀出字詞吹大氣球' },
 ];
+
+const modeTitle = (m) => Data.ui(m.title, m.titleMan || m.title);
+const modeSub = (m) => Data.ui(m.sub, m.subMan || m.sub);
 
 const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m]));
 const ROUNDS = 5;
@@ -32,7 +35,7 @@ export function mount(el, params = {}) {
     timers: [],
     mic: null,
     micCtx: null,
-    micOsc: null,
+    micTimer: null,
     current: null,
   };
 
@@ -50,11 +53,9 @@ export function mount(el, params = {}) {
   const stopMic = () => {
     const m = S.mic;
     S.mic = null;
-    if (S.micOsc) {
-      try { S.micOsc.disconnect(); } catch (e) {}
-      delete S.micOsc.ondataavailable;
-      try { S.micOsc.stop(); } catch (e) {}
-      S.micOsc = null;
+    if (S.micTimer) {
+      clearTimeout(S.micTimer);
+      S.micTimer = null;
     }
     if (S.micCtx) {
       try { S.micCtx.close(); } catch (e) {}
@@ -85,14 +86,21 @@ export function mount(el, params = {}) {
   const coins = () => Number(C.state.progress.coins) || 0;
 
   /* ------------------------------------------------------------------ topbar */
-  function topbarHtml(title) {
+  function topbarHtml(title, { showLang = false } = {}) {
+    const curLang = Data.lang();
+    const langHtml = showLang ? `
+      <div class="lang-switch" role="group" aria-label="切換語言">
+        <button type="button" class="lang-pill${curLang === 'yue' ? ' on' : ''}" data-set-lang="yue" aria-pressed="${curLang === 'yue'}">粵</button>
+        <button type="button" class="lang-pill${curLang === 'man' ? ' on' : ''}" data-set-lang="man" aria-pressed="${curLang === 'man'}">普</button>
+        <button type="button" class="lang-pill${curLang === 'en' ? ' on' : ''}" data-set-lang="en" aria-pressed="${curLang === 'en'}">EN</button>
+      </div>` : '';
     return `
       <div class="topbar">
         <div class="topbar-left">
           <button type="button" class="icon-circle-btn" data-act="back" aria-label="返回">⬅️</button>
         </div>
         <div class="topbar-center"><span class="pill-title">${clean(title)}</span></div>
-        <div class="topbar-right"><span class="stat-pill gold" data-role="coins">🪙 ${coins()}</span></div>
+        <div class="topbar-right">${langHtml}<span class="stat-pill gold" data-role="coins">🪙 ${coins()}</span></div>
       </div>
     `;
   }
@@ -204,14 +212,14 @@ export function mount(el, params = {}) {
     const isOn = (t) => t.isFamily || enabled.has(t.id);
 
     el.innerHTML = `
-      ${topbarHtml('🎮 學習小遊戲')}
+      ${topbarHtml('🎮 學習小遊戲', { showLang: true })}
       <div class="learn-scroll">
         <div class="mode-grid">
           ${MODES.map((m) => `
-            <button type="button" class="mode-card" data-mode="${m.id}" aria-label="${clean(m.title)}">
+            <button type="button" class="mode-card" data-mode="${m.id}" aria-label="${clean(modeTitle(m))}">
               <span class="mc-em">${m.emoji}</span>
-              <span class="mc-t">${clean(m.title)}</span>
-              <span class="mc-s">${clean(m.sub)}</span>
+              <span class="mc-t">${clean(modeTitle(m))}</span>
+              <span class="mc-s">${clean(modeSub(m))}</span>
             </button>
           `).join('')}
         </div>
@@ -227,6 +235,20 @@ export function mount(el, params = {}) {
 
     const backBtn = el.querySelector('[data-act="back"]');
     backBtn?.addEventListener('click', () => Router.go('home'));
+
+    el.querySelectorAll('[data-set-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.setLang;
+        if (next && next !== Data.lang()) {
+          Data.sfx('tick');
+          Store.updateSettings({ speakLang: next });
+          try { window.AudioKit?.preloadCommon?.(); } catch {}
+          renderHub();
+          const msg = next === 'man' ? '已切換為普通話 🎙️' : next === 'en' ? 'Switched to English 🎙️' : '已切換為粵語 🎙️';
+          Router.toast(msg, 1400);
+        }
+      });
+    });
 
     el.querySelectorAll('.mode-card').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -260,9 +282,12 @@ export function mount(el, params = {}) {
     S.locked = false;
     S.current = null;
     clearLater();
-    if (id === 'F') renderTrainRound();
+    if (id === 'F') {
+      S.trainDeck = null;
+      renderTrainRound();
+    }
     else if (id === 'G') renderBubbleRound();
-    else if (id === 'H') renderMemoryRound(1);
+    else if (id === 'H') renderMemoryRound(0);
     else if (id === 'I') renderBalloonRound();
     else {
       S.sessionSeen = new Set();
@@ -389,8 +414,8 @@ export function mount(el, params = {}) {
     const optHtml = choices.map((ch, idx) => {
       const face = cfg.answer === 'image'
         ? vocabArt(ch.item)
-        : wordHtml(ch.item, { showSub: false });
-      const aria = cfg.answer === 'image' ? '揀圖' : cleanRaw(Data.formatWord(ch.item).main);
+        : wordHtml(ch.item, { showSub: Data.lang() === 'man' });
+      const aria = cfg.answer === 'image' ? Data.ui('揀圖', '選圖') : cleanRaw(Data.formatWord(ch.item).main);
       return `
         <button type="button" class="opt-card" data-idx="${idx}" aria-label="${aria}">
           ${face}
@@ -399,7 +424,7 @@ export function mount(el, params = {}) {
     }).join('');
 
     el.innerHTML = `
-      ${topbarHtml(MODE_BY_ID[S.mode].emoji + ' ' + MODE_BY_ID[S.mode].title)}
+      ${topbarHtml(MODE_BY_ID[S.mode].emoji + ' ' + modeTitle(MODE_BY_ID[S.mode]))}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
         <div class="prompt-card" role="group" aria-label="題目">
@@ -476,17 +501,17 @@ export function mount(el, params = {}) {
     confetti(null, null, 26);
 
     el.innerHTML = `
-      ${topbarHtml(MODE_BY_ID[S.mode].emoji + ' ' + MODE_BY_ID[S.mode].title)}
+      ${topbarHtml(MODE_BY_ID[S.mode].emoji + ' ' + modeTitle(MODE_BY_ID[S.mode]))}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
         <div class="prompt-card" role="group" aria-label="完成">
           <div class="art-frame"><span class="vocab-emoji">🎉</span></div>
-          <div class="word-big">好叻呀！完成咗一局！</div>
-          <div class="word-sub">${clean(MODE_BY_ID[S.mode].title)} · 5 / 5</div>
+          <div class="word-big">${clean(Data.ui('好叻呀！完成咗一局！', '好棒呀！完成了一局！'))}</div>
+          <div class="word-sub">${clean(modeTitle(MODE_BY_ID[S.mode]))} · 5 / 5</div>
           <div class="word-sub">🍎 +${fruitGain} 水果　🪙 +${coinGain} 金幣</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%">
             <button type="button" class="candy-btn primary" data-act="again">🔁 再玩一局</button>
-            <button type="button" class="candy-btn soft" data-act="hub">🏠 返去揀遊戲</button>
+            <button type="button" class="candy-btn soft" data-act="hub">🏠 ${clean(Data.ui('返去揀遊戲', '回去選遊戲'))}</button>
           </div>
         </div>
       </div>
@@ -500,10 +525,11 @@ export function mount(el, params = {}) {
    *  MODE F — 量詞小火車
    * ================================================================== */
   function measureInfo(pair) {
-    const lang = C.state.settings.speakLang || 'yue';
+    const lang = Data.lang();
     const mw = lang === 'yue' ? (pair.yueMw || pair.mw) : pair.mw;
-    const shown = lang === 'yue' ? (pair.yueMw || pair.mw) : pair.mw;
-    return { lang, mw, shown };
+    const noun = lang === 'man' ? (pair.manNoun || pair.noun) : pair.noun;
+    const distractPool = lang === 'yue' ? (pair.yueDistract || pair.distract || []) : (pair.distract || []);
+    return { lang, mw, shown: mw, noun, distractPool };
   }
 
   function trainNounItem(pair) {
@@ -513,31 +539,19 @@ export function mount(el, params = {}) {
   }
 
   function speakTrainPhrase(pair) {
-    const info = measureInfo(pair);
-    const text = `${pair.num || '一'}${info.shown}${pair.noun}`;
-    const key = `train/${pair.topicId}/${pair.index}/${info.mw}/${info.lang}`;
     try {
-      if (window.AudioKit?.play) {
-        window.AudioKit.play(key, {
-          fallbackText: info.lang === 'en' ? (pair.en || text) : text,
-          lang: info.lang === 'en' ? 'en-US' : (info.lang === 'man' ? 'zh-CN' : 'zh-HK'),
-        });
-      } else if (info.lang === 'en') {
-        Data.speakText(pair.en || text, 'en-US');
-      } else {
-        Data.speakText(text, info.lang === 'man' ? 'zh-CN' : 'zh-HK');
-      }
+      Data.speakTrainPair(pair, pair._idx);
     } catch (e) {}
   }
 
   function renderTrainRound() {
     if (!S.trainDeck || !S.trainDeck.length) {
-      const pairs = Data.getMeasureTrainPairs();
+      const pairs = Data.getMeasureTrainPairs().map((p, idx) => ({ ...p, _idx: idx }));
       S.trainDeck = C.shuffle(pairs).slice(0, ROUNDS);
       S.round = 0;
     }
     if (!S.trainDeck.length) {
-      Router.toast('量詞題目暫時準備緊…');
+      Router.toast(Data.ui('量詞題目暫時準備緊…', '量詞題目準備中…'));
       renderHub();
       return;
     }
@@ -546,21 +560,21 @@ export function mount(el, params = {}) {
 
     const info = measureInfo(pair);
     const nounItem = trainNounItem(pair);
-    const distract = (pair.distract || []).filter((d) => d && d !== info.mw).slice(0, 2);
+    const distract = info.distractPool.filter((d) => d && d !== info.mw).slice(0, 2);
     const opts = C.shuffle([info.mw, ...distract]);
 
     S.current = { pair, info, nounItem, opts };
     S.locked = false;
 
     const thumb = nounItem ? inlineArt(nounItem) : '';
-    const nounLabel = pair.noun;
+    const nounLabel = info.noun;
 
     el.innerHTML = `
       ${topbarHtml('🚂 量詞小火車')}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
         <div class="prompt-card" role="group" aria-label="火車題目">
-          <div class="word-big" style="font-size:20px">幫小火車揀啱量詞！</div>
+          <div class="word-big" style="font-size:20px">${clean(Data.ui('幫小火車揀啱量詞！', '幫小火車選對量詞！'))}</div>
           <div class="train-track">
             <div class="train-row" data-role="train-row">
               <div class="train-car loco">🚂</div>
@@ -677,7 +691,7 @@ export function mount(el, params = {}) {
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
         <div class="prompt-card" role="group" aria-label="戳泡泡題目">
-          <div class="word-big" style="font-size:20px">戳中「${cleanRaw(Data.formatWord(target).main)}」嘅泡泡！</div>
+          <div class="word-big" style="font-size:20px">${clean(Data.ui(`戳中「${Data.formatWord(target).main}」嘅泡泡！`, `戳中「${Data.formatWord(target).main}」的泡泡！`))}</div>
           <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">🔊 再聽一次</button>
         </div>
         <div class="bubble-field">
@@ -776,7 +790,7 @@ export function mount(el, params = {}) {
       <div class="learn-scroll">
         ${progDotsHtml(MEM_PAIRS.length)}
         <div class="prompt-card" role="group" aria-label="記憶翻牌">
-          <div class="word-big" style="font-size:19px">第 ${round + 1} 關 · 搵出一樣嘅一對！</div>
+          <div class="word-big" style="font-size:19px">${clean(Data.ui(`第 ${round + 1} 關 · 搵出一樣嘅一對！`, `第 ${round + 1} 關 · 找出一樣的一對！`))}</div>
           <div class="word-sub">配對 ${0} / ${pairCount}</div>
         </div>
         <div class="mem-grid cols-${Math.min(3, Math.max(2, pairCount))}" data-role="mem-grid">
@@ -861,12 +875,12 @@ export function mount(el, params = {}) {
           ${progDotsHtml(MEM_PAIRS.length)}
           <div class="prompt-card" role="group" aria-label="完成">
             <div class="art-frame"><span class="vocab-emoji">🎉</span></div>
-            <div class="word-big">記憶力好叻呀！</div>
+            <div class="word-big">${clean(Data.ui('記憶力好叻呀！', '記憶力好棒呀！'))}</div>
             <div class="word-sub">全部配對成功！</div>
             <div class="word-sub">🍎 +${MEM_REWARD_FRUIT} 水果　🪙 +${MEM_REWARD_COINS} 金幣</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%">
               <button type="button" class="candy-btn primary" data-act="again">🔁 再玩一局</button>
-              <button type="button" class="candy-btn soft" data-act="hub">🏠 返去揀遊戲</button>
+              <button type="button" class="candy-btn soft" data-act="hub">🏠 ${clean(Data.ui('返去揀遊戲', '回去選遊戲'))}</button>
             </div>
           </div>
         </div>
@@ -918,7 +932,7 @@ export function mount(el, params = {}) {
             <div class="air-fill" data-role="fill" style="width:0%"></div>
             <div class="air-pct" data-role="pct">0%</div>
           </div>
-          <button type="button" class="candy-btn sky" data-act="blow" style="margin-top:12px;min-height:58px;padding:10px 30px;font-size:19px">💨 幫手吹！</button>
+          <button type="button" class="candy-btn sky" data-act="blow" style="margin-top:12px;min-height:58px;padding:10px 30px;font-size:19px">💨 ${clean(Data.ui('幫手吹！', '幫忙吹！'))}</button>
         </div>
       </div>
     `;
@@ -1004,14 +1018,14 @@ export function mount(el, params = {}) {
             } else {
               loudTicks = 0;
             }
-            S.micOsc = rafId;
+            S.micTimer = rafId;
           };
           let rafId = null;
           const loop = () => {
             if (!S.mic || S.dead) return;
             tick();
             rafId = setTimeout(loop, 110);
-            S.micOsc = rafId;
+            S.micTimer = rafId;
           };
           loop();
         } catch (e) {}

@@ -12,6 +12,7 @@ import * as Island from './screens/island.js';
 import * as Learn from './screens/learn.js';
 import * as Album from './screens/album.js';
 import * as Parent from './screens/parent.js';
+import * as Data from './core/data.js';
 
 function renderSleepOverlay() {
   const root = document.getElementById('sleep-root');
@@ -21,7 +22,7 @@ function renderSleepOverlay() {
   try { window.AudioKit?.lullaby?.(); } catch {}
 
   root.innerHTML = `
-    <div class="sc-sleep" role="dialog" aria-modal="true" aria-label="晚安時間">
+    <div class="sc-sleep" role="dialog" aria-modal="true" aria-label="${Data.ui('晚安時間', '晚安時間')}">
       <div class="sleep-stars" aria-hidden="true"></div>
       <div class="sleep-moon">🌙</div>
       <div class="sleep-animals" aria-hidden="true">
@@ -29,11 +30,11 @@ function renderSleepOverlay() {
         <span class="sleep-z">💤</span>
         <span class="sleep-z">🛌</span>
       </div>
-      <h2 class="sleep-title">天黑啦，動物仔要瞓覺覺！</h2>
-      <p class="sleep-sub">Lucian 講拜拜，聽日再一齊玩呀 🌙</p>
+      <h2 class="sleep-title">${Data.ui('天黑啦，動物仔要瞓覺覺！', '天黑了，小動物要睡覺啦！')}</h2>
+      <p class="sleep-sub">${Data.ui('Lucian 講拜拜，聽日再一齊玩呀 🌙', 'Lucian 說拜拜，明天再一起玩喔 🌙')}</p>
       <div class="sleep-actions">
         <button type="button" class="candy-btn soft sleep-unlock" id="btn-sleep-unlock">
-          🔒 家長解鎖（再玩 10 分鐘）
+          🔒 ${Data.ui('家長解鎖（再玩 10 分鐘）', '家長解鎖（再玩 10 分鐘）')}
         </button>
       </div>
     </div>
@@ -43,11 +44,11 @@ function renderSleepOverlay() {
   Router.bindParentLock(unlockBtn, () => {
     Store.extendSleepTimer(10);
     root.innerHTML = '';
-    Router.toast('已延長 10 分鐘遊戲時間 ⏰');
+    Router.toast(Data.ui('已延長 10 分鐘遊戲時間 ⏰', '已延長 10 分鐘遊戲時間 ⏰'));
     if (window.Core.state.settings.music) {
       try { window.Music?.start?.(); } catch {}
     }
-  }, 1000);
+  }, 1000, Data.ui('長按 1 秒解鎖晚安畫面 🔒', '長按 1 秒解鎖晚安畫面 🔒'));
 }
 
 window.LucianSleep = {

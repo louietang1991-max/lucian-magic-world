@@ -10,16 +10,16 @@ import * as Data from '../core/data.js';
 
 /* 每個生態嘅觸感玩法（同 explore.js 嘅 MODE 對應） */
 const MECH = {
-  beach: '🏖️ 挖沙',
-  sea: '🫧 戳泡',
-  underwater: '🔦 照燈',
-  river: '🌊 戳泡',
-  forest: '🌳 搖樹',
-  grass: '🌾 搖草',
-  desert: '🏜️ 挖沙',
-  snow: '🧊 破冰',
-  dino: '🥚 孵蛋',
-  farm: '🧺 搖草',
+  beach: () => Data.ui('🏖️ 挖沙', '🏖️ 挖沙'),
+  sea: () => Data.ui('🫧 戳泡', '🫧 戳泡'),
+  underwater: () => Data.ui('🔦 照燈', '🔦 照燈'),
+  river: () => Data.ui('🌊 戳泡', '🌊 戳泡'),
+  forest: () => Data.ui('🌳 搖樹', '🌳 搖樹'),
+  grass: () => Data.ui('🌾 搖草', '🌾 搖草'),
+  desert: () => Data.ui('🏜️ 挖沙', '🏜️ 挖沙'),
+  snow: () => Data.ui('🧊 破冰', '🧊 破冰'),
+  dino: () => Data.ui('🥚 孵蛋', '🥚 孵蛋'),
+  farm: () => Data.ui('🧺 搖草', '🧺 搖草'),
 };
 
 export function mount(el, params = {}) {
@@ -54,7 +54,7 @@ export function mount(el, params = {}) {
             <img class="mc-bg" src="${esc(Data.sceneUrl(loc.id))}" alt="" draggable="false" />
             <div class="mc-top">
               <span class="mc-badge">${esc(`${got}/${total}`)}</span>
-              <span class="mc-badge">${esc(zh(MECH[loc.id] || '✨ 探索'))}</span>
+              <span class="mc-badge">${esc(MECH[loc.id] ? MECH[loc.id]() : '✨ 探索')}</span>
             </div>
             <div class="mc-info">
               <div class="mc-title">${esc(`${loc.emoji} ${zh(loc.zh)}`)}</div>

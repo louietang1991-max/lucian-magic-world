@@ -78,24 +78,31 @@
   <h1>字卡列印</h1>
   <button class="primary" id="btn-print">🖨️ 列印 / 儲存 PDF</button>
   <select id="pick">
-    <option value="all">全部（字詞 + 動物）</option>
+    <option value="all">全部（字詞 + 161 動物）</option>
     <option value="vocab">只印學習字詞</option>
-    <option value="animals">只印動物</option>
+    <option value="animals">只印 161 動物</option>
+  </select>
+  <select id="lang">
+    <option value="man">普通話 / 標準詞</option>
+    <option value="yue">粵語用詞</option>
   </select>
   <span class="hint">A4 橫向、一頁 8 張（4 × 2）、沿虛線剪開</span>
 </div>
 <div id="root"></div>
 
-<script src="assets/js/data-animals.js?v=3blqdn"></script>
-<script src="assets/js/animals-beach.js?v=3blqdn"></script>
-<script src="assets/js/animals-sea.js?v=3blqdn"></script>
-<script src="assets/js/animals-underwater.js?v=3blqdn"></script>
-<script src="assets/js/animals-river.js?v=3blqdn"></script>
-<script src="assets/js/animals-forest.js?v=3blqdn"></script>
-<script src="assets/js/animals-grass.js?v=3blqdn"></script>
-<script src="assets/js/animals-desert.js?v=3blqdn"></script>
-<script src="assets/js/animals-snow.js?v=3blqdn"></script>
-<script src="assets/js/data-vocab.js?v=3blqdn"></script>
+<script src="assets/js/ai-index.js?v=3cmrv4"></script>
+<script src="assets/js/data-animals.js?v=3cmrv4"></script>
+<script src="assets/js/animals-beach.js?v=3cmrv4"></script>
+<script src="assets/js/animals-sea.js?v=3cmrv4"></script>
+<script src="assets/js/animals-underwater.js?v=3cmrv4"></script>
+<script src="assets/js/animals-river.js?v=3cmrv4"></script>
+<script src="assets/js/animals-forest.js?v=3cmrv4"></script>
+<script src="assets/js/animals-grass.js?v=3cmrv4"></script>
+<script src="assets/js/animals-desert.js?v=3cmrv4"></script>
+<script src="assets/js/animals-snow.js?v=3cmrv4"></script>
+<script src="assets/js/animals-dino.js?v=3cmrv4"></script>
+<script src="assets/js/animals-farm.js?v=3cmrv4"></script>
+<script src="assets/js/data-vocab.js?v=3cmrv4"></script>
 <script>
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -103,45 +110,68 @@
   const V = window.VOCAB;
   const ANIMALS = window.ANIMAL_DATA;
   const LOCS = window.LOCATIONS || [];
+  const AI_ITEMS = (window.AI_INDEX && window.AI_INDEX.items) || {};
 
-  /* 用同一個 item 圖命名 */
-  function itemImg(tid, i, it) {
-    if (it.art && String(it.art).startsWith('number')) return null;
-    if (['color', 'shape', 'number', 'measure'].includes(tid)) return { img: null, emoji: '' };
-    return { img: `assets/img/items/${tid}/${i}.webp`, img2: `assets/img/items/${tid}/${i}.jpg` };
-  }
-
-  function card(c) {
-    const pic = c.img
-      ? `<img src="${c.img}" alt="" loading="lazy" onerror="this.onerror=null;if(this.dataset.alt){this.src=this.dataset.alt;}else{this.replaceWith(document.createTextNode(''))}" ${c.img2 ? `data-alt="${c.img2}"` : ''} />`
-      : `<span>${esc(c.emoji || '')}</span>`;
-    return `<div class="card"><div class="pic">${pic}</div><div class="zh">${esc(c.zh)}</div><div class="py">${esc(c.py || '')}</div><div class="en">${esc(c.en || '')}</div></div>`;
+  function swatchHtml(tid, it) {
+    if (tid === 'color' && it.c) {
+      const border = it.c.toLowerCase() === '#f7f7fb' ? 'border:2px solid #cbd5e1;' : '';
+      return `<span style="display:inline-block;width:54px;height:54px;border-radius:50%;background:${esc(it.c)};${border}box-shadow:0 4px 10px rgba(0,0,0,.14)"></span>`;
+    }
+    if (tid === 'shape') {
+      const c = it.c || '#7c5cf5';
+      if (it.art === 'circle') return `<svg viewBox="0 0 80 80" width="60" height="60"><circle cx="40" cy="40" r="30" fill="${c}"/></svg>`;
+      if (it.art === 'square') return `<svg viewBox="0 0 80 80" width="60" height="60"><rect x="12" y="12" width="56" height="56" rx="8" fill="${c}"/></svg>`;
+      if (it.art === 'triangle') return `<svg viewBox="0 0 80 80" width="60" height="60"><polygon points="40,10 72,68 8,68" fill="${c}"/></svg>`;
+      if (it.art === 'star') return `<svg viewBox="0 0 80 80" width="60" height="60"><polygon points="40,8 49,30 73,32 55,48 60,72 40,59 20,72 25,48 7,32 31,30" fill="${c}"/></svg>`;
+      if (it.art === 'heart') return `<svg viewBox="0 0 80 80" width="60" height="60"><path d="M40 70 C10 50 6 24 22 16 C32 11 40 22 40 22 C40 22 48 11 58 16 C74 24 70 50 40 70Z" fill="${c}"/></svg>`;
+      if (it.art === 'oval') return `<svg viewBox="0 0 80 80" width="60" height="60"><ellipse cx="40" cy="40" rx="32" ry="20" fill="${c}"/></svg>`;
+      if (it.art === 'rectangle') return `<svg viewBox="0 0 80 80" width="60" height="60"><rect x="6" y="20" width="68" height="40" rx="6" fill="${c}"/></svg>`;
+    }
+    if (tid === 'number' && it.n != null) {
+      return `<span style="font-size:46px;font-weight:900;color:#7c5cf5">${esc(it.n)}</span>`;
+    }
+    return `<span style="font-size:42px;font-weight:900;color:#7c5cf5">${esc(it.emoji || it.zh)}</span>`;
   }
 
   function cardHtml(c) {
     const pic = c.img
-      ? `<img src="${c.img}" alt="" loading="lazy" onerror="this.onerror=null;if(this.dataset.alt){this.src=this.dataset.alt;}else{this.replaceWith(document.createTextNode(c.emoji || ''))}" ${c.img2 ? `data-alt="${c.img2}"` : ''} />`
-      : `<span>${esc(c.emoji || '')}</span>`;
-    return `<div class="card"><div class="pic">${pic}</div><div class="zh">${esc(c.zh)}</div><div class="py">${esc(c.py || '')}</div><div class="en">${esc(c.en || '')}</div></div>`;
+      ? `<img src="${c.img}" alt="${esc(c.zh)}" loading="lazy" />`
+      : (c.html || `<span>${esc(c.emoji || '')}</span>`);
+    return `<div class="card"><div class="pic">${pic}</div><div class="zh">${esc(c.zh)}</div>${c.py ? `<div class="py">${esc(c.py)}</div>` : ''}<div class="en">${esc(c.en || '')}</div></div>`;
   }
 
-  function render(which) {
+  function render(which, lang) {
     const list = [];
     if (which !== 'animals') {
       for (const [tid, t] of Object.entries(V)) {
         t.items.forEach((it, i) => {
-          const m = itemImg(tid, i, it);
-          list.push({ zh: it.word || it.zh, py: it.py, en: it.en, img: m ? m.img : null, img2: m ? m.img2 : null, emoji: '', topic: t.zh });
+          const img = AI_ITEMS[`${tid}/${i}`] || null;
+          const zhText = lang === 'yue' ? (it.yue || it.word || it.zh) : (it.word || it.zh);
+          const pyText = lang === 'man' ? (it.py || '') : '';
+          list.push({
+            zh: zhText,
+            py: pyText,
+            en: it.en,
+            img,
+            html: img ? '' : swatchHtml(tid, it),
+            topic: t.zh,
+          });
         });
       }
     }
     if (which !== 'vocab') {
       for (const a of ANIMALS) {
         const L = LOCS.find((l) => l.id === a.loc) || {};
-        list.push({ zh: a.zh, py: a.py, en: a.en, img: `assets/img/animals/cutout-webp/${a.id}.webp`, emoji: a.emoji, topic: L.zh || '' });
+        list.push({
+          zh: lang === 'yue' ? (a.yue || a.zh) : a.zh,
+          py: lang === 'man' ? (a.py || '') : '',
+          en: a.en,
+          img: `assets/img/animals/cutout-webp/${a.id}.webp`,
+          emoji: a.emoji,
+          topic: L.zh || '',
+        });
       }
     }
-    /* 每 8 張一頁 */
     let html = '';
     for (let i = 0; i < list.length; i += 8) {
       const chunk = list.slice(i, i + 8);
@@ -151,14 +181,19 @@
     root.innerHTML = html;
   }
 
+  const pickEl = document.getElementById('pick');
+  const langEl = document.getElementById('lang');
+  const refresh = () => render(pickEl.value, langEl.value);
+
   document.getElementById('btn-print').addEventListener('click', () => {
     const imgs = [...document.images].filter((i) => !i.complete);
     Promise.all(imgs.map((i) => new Promise((r) => { i.onload = i.onerror = r; }))).then(() => window.print());
     if (!imgs.length) window.print();
   });
-  document.getElementById('pick').addEventListener('change', (e) => render(e.target.value));
+  pickEl.addEventListener('change', refresh);
+  langEl.addEventListener('change', refresh);
 
-  render('all');
+  refresh();
 })();
 </script>
 </body>

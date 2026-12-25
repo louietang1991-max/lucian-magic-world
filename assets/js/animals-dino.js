@@ -16,7 +16,7 @@ window.ANIMAL_DATA.push(
     id: 'triceratops', emoji: '🦕', loc: 'dino', family: 'ceratops', rarity: 3, size: 1.6,
     zh: '三角龍', py: 'sān jiǎo lóng', yue: '三角龍', en: 'Triceratops',
     facts: [
-      '三角龍頭上面有三隻尖尖嘅角，仲有一塊大盾牌。',
+      '三角龍頭上面有三隻尖尖嘅角，仲有一個大盾牌。',
       '佢最鍾意食低矮嘅植物同埋樹葉。',
       '三角龍啲牙仔排到好密，磨碎葉子好叻。',
       '三角龍成群住埋一齊，會互相保護。',
