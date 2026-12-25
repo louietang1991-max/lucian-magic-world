@@ -37,15 +37,28 @@
       sfx: true,
       autoNext: true,
       easyMode: true,          // 答錯可再試，唔扣魔法生果
+      celebrationDance: true,  // v2.0 開飯慶祝舞（預設開啟）
+      sleepTimerMin: 0,        // v2.0 動物瞓覺啦計時器（0=關閉/10/15/20）
+      familyTopicEnabled: true,// v2.0 屋企專屬自訂字卡主題開關
     },
     progress: {
       fruits: 3,               // 目前身上嘅魔法生果
       fruitsLifetime: 0,
-      collected: {},           // animalId -> { stars, times, facts, firstAt, lastAt }
+      collected: {},           // animalId -> { stars, times, facts, firstAt, lastAt, bondXp?, bondLv? }
       quizzes: 0,
       correct: 0,
       feedings: 0,
       stats: { items: {}, days: {} },
+      mistakes: {},            // v2.0 錯題統計別名（與 stats.items 同步）
+      coins: 20,               // v2.0 島嶼裝飾金幣（新玩家迎新 20 金幣）
+      coinsLifetime: 0,
+      islandToys: [],          // v2.0 已解鎖動物島玩具 id
+      islandPlaced: {},        // v2.0 toyId -> { x, y }
+      islandFavorites: [],     // v2.0 精選最愛動物 id
+      kitchenUnlockedCount: 0, // v2.0 魔法料理機已解鎖次數
+      rainbowMeals: 0,         // v2.0 超級彩虹大餐存量
+      lastMealName: '',
+      modeFCorrect: 0,         // v2.0 Mode F 量詞小火車答啱次數
     },
     flags: {},
   };
@@ -67,9 +80,13 @@
   let state = deepMerge(DEFAULTS, {});
 
   function load() {
+    let rawParsed = null;
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) state = deepMerge(DEFAULTS, JSON.parse(raw));
+      if (raw) {
+        rawParsed = JSON.parse(raw);
+        state = deepMerge(DEFAULTS, rawParsed);
+      }
     } catch (e) { console.warn('load failed', e); }
     // 基本校正
     const s = state.settings;
@@ -77,6 +94,10 @@
     if (!['zh', 'zhs', 'en'].includes(s.textLang)) s.textLang = 'zh';
     s.rate = clamp(Number(s.rate) || 0.9, 0.6, 1.2);
     s.tempo = clamp(Number(s.tempo) || 90, 60, 120);
+    if (![0, 10, 15, 20].includes(Number(s.sleepTimerMin))) s.sleepTimerMin = 0;
+    else s.sleepTimerMin = Number(s.sleepTimerMin);
+    if (s.celebrationDance === undefined) s.celebrationDance = true;
+    if (s.familyTopicEnabled === undefined) s.familyTopicEnabled = true;
     if (!Array.isArray(s.topics) || !s.topics.length) s.topics = DEFAULTS.settings.topics.slice();
     // 題庫升級：v1 只有 9 個主題，v2 加咗自然／形容詞／位置／人物／食物／動詞／量詞
     if (Number(s.topicsV || 1) < 2) {
@@ -88,6 +109,25 @@
     const p = state.progress;
     p.fruits = clamp(Number(p.fruits) || 0, 0, 999);
     if (!p.collected || typeof p.collected !== 'object') p.collected = {};
+    if (!Array.isArray(p.islandToys)) p.islandToys = [];
+    if (!p.islandPlaced || typeof p.islandPlaced !== 'object') p.islandPlaced = {};
+    if (!Array.isArray(p.islandFavorites)) p.islandFavorites = [];
+    if (!p.mistakes || typeof p.mistakes !== 'object') p.mistakes = {};
+    // v2.0 向後相容遷移：老玩家首次升級按既有進度送迎新島嶼金幣（唔清任何舊存檔）
+    if (rawParsed && rawParsed.progress && rawParsed.progress.coins === undefined) {
+      const colN = Object.keys(p.collected).length;
+      p.coins = Math.max(20, colN * 3 + (Number(p.feedings) || 0) * 2);
+      p.coinsLifetime = p.coins;
+    }
+    p.coins = clamp(Number(p.coins) || 0, 0, 99999);
+    p.rainbowMeals = clamp(Number(p.rainbowMeals) || 0, 0, 99);
+    p.modeFCorrect = clamp(Number(p.modeFCorrect) || 0, 0, 99999);
+    // 同步既有錯題統計到 mistakes 別名
+    if (p.stats && p.stats.items) {
+      for (const [k, v] of Object.entries(p.stats.items)) {
+        if (v && v.wrong > 0) p.mistakes[k] = v.wrong;
+      }
+    }
     return state;
   }
 
@@ -113,24 +153,68 @@
 
   function registerScreen(id, hooks) { screenHooks[id] = hooks || {}; }
 
-  const GEAR_HIDE = new Set(['boot', 'quiz', 'feed', 'reveal']);
+  /** 共用長按齒輪鎖：所有設定入口均需長按 1 秒，防止小朋友誤入 */
+  function bindLongPressGear(btn) {
+    if (!btn || btn.dataset.gearBound === '1') return;
+    btn.dataset.gearBound = '1';
+    let timer = null, fired = false;
+    const cancel = () => {
+      clearTimeout(timer);
+      timer = null;
+      btn.classList.remove('holding');
+      btn.style.transform = '';
+    };
+    const down = (ev) => {
+      if (ev.button != null && ev.button !== 0) return;
+      fired = false;
+      btn.classList.add('holding');
+      btn.style.transform = 'scale(0.92)';
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        fired = true;
+        timer = null;
+        btn.classList.remove('holding');
+        btn.style.transform = '';
+        haptic();
+        try { window.AudioKit && window.AudioKit.pop(); } catch (e) {}
+        if (currentScreen !== 'settings') go('settings');
+      }, 950);
+    };
+    const up = () => {
+      const wasActive = !!timer;
+      cancel();
+      if (!fired && wasActive) {
+        toast('長按齒輪 1 秒開設定 🔒');
+      }
+    };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', cancel);
+    btn.addEventListener('pointerleave', cancel);
+    btn.addEventListener('click', (ev) => {
+      // 阻止鍵盤/快速點擊繞過長按鎖
+      if (!fired) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      fired = false;
+    });
+  }
+
+  const GEAR_HIDE = new Set(['boot', 'home', 'quiz', 'train', 'feed', 'reveal', 'settings', 'family']);
   function updateGear() {
     let el = document.getElementById('gear-fab');
     if (!el) {
       el = document.createElement('button');
       el.id = 'gear-fab';
       el.className = 'gear-fab';
-      el.setAttribute('aria-label', '設定');
+      el.setAttribute('aria-label', '設定（長按 1 秒）');
       el.textContent = '⚙️';
-      el.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        haptic();
-        if (state.screen !== 'settings') go('settings');
-      });
+      bindLongPressGear(el);
       document.body.appendChild(el);
     }
-    el.hidden = GEAR_HIDE.has(state.screen);
+    el.hidden = GEAR_HIDE.has(currentScreen);
+    el.classList.toggle('lift-bar', currentScreen === 'island');
   }
 
   /* ---------------- 家長報告統計 ---------------- */
@@ -162,6 +246,8 @@
     if (isRight) rec.right++; else rec.wrong++;
     rec.lastAt = Date.now();
     st.items[itemKey] = rec;
+    if (!state.progress.mistakes || typeof state.progress.mistakes !== 'object') state.progress.mistakes = {};
+    if (rec.wrong > 0) state.progress.mistakes[itemKey] = rec.wrong;
     bumpDay('q');
     if (isRight) bumpDay('c');
     save();
@@ -238,14 +324,17 @@
     home: null,
     learn: 'home',
     quiz: 'learn',
+    train: 'learn',
     result: 'learn',
     explore: 'home',
     place: 'explore',
     feed: 'place',
     reveal: 'place',
+    island: 'home',
     album: 'home',
     settings: 'home',
     report: 'settings',
+    family: 'settings',
   };
 
   function back_(fallback) {
@@ -288,7 +377,8 @@
   }
 
   function confirmPopup(text, okText, cb) {
-    return popup(
+    if (typeof okText === 'function') { cb = okText; okText = '好'; }
+    const p = popup(
       `<div class="popup-card">
          <p class="popup-text">${text}</p>
          <div class="popup-actions">
@@ -297,11 +387,17 @@
          </div>
        </div>`,
       {
-        onClose: (r) => {},
+        onClose: () => {},
         cls: 'center',
         noBackdrop: false,
       }
     );
+    const okBtn = p.el.querySelector('[data-ok]');
+    if (okBtn) okBtn.addEventListener('click', () => {
+      p.close(true);
+      if (typeof cb === 'function') cb();
+    });
+    return p;
   }
 
   /* ------------------------------------------------------------------ toast */
@@ -419,7 +515,7 @@
     $, $$, sleep, rnd, rndInt, pick, clamp, shuffle, uid,
     get state() { return state; },
     load, save, saveNow, DEFAULTS, KEY,
-    go, back: back_, registerScreen, popup, confirmPopup, toast, T, zh, animalName, placeName, speakKeyOf, isEnSpeak,
+    go, back: back_, registerScreen, bindLongPressGear, popup, confirmPopup, toast, T, zh, animalName, placeName, speakKeyOf, isEnSpeak,
     dayKey, stats, recordItem, recordFeeding, clearAppCache, hardReload, phrase,
     haptic, fmt, escapeHtml, starsSvg, bus,
     get screen() { return currentScreen; },

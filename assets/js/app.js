@@ -12,7 +12,9 @@
 
   const Profile = {
     get fruits() { return C.state.progress.fruits; },
+    get coins() { return Number(C.state.progress.coins) || 0; },
     refreshFruitBars,
+    refreshCoinBars,
     setFruits(n) {
       C.state.progress.fruits = clamp(Math.round(n), 0, 9999);
       C.save();
@@ -33,6 +35,24 @@
       this.setFruits(have - use);
       return use;
     },
+    addCoins(n, silent) {
+      const delta = Math.max(0, Math.round(n || 0));
+      C.state.progress.coins = clamp((Number(C.state.progress.coins) || 0) + delta, 0, 99999);
+      C.state.progress.coinsLifetime = (Number(C.state.progress.coinsLifetime) || 0) + delta;
+      C.save();
+      refreshCoinBars(true);
+      if (!silent && delta > 0) window.AudioKit.coin();
+      return delta;
+    },
+    spendCoins(n) {
+      const cost = Math.max(0, Math.round(n || 0));
+      const have = Number(C.state.progress.coins) || 0;
+      if (have < cost) return false;
+      C.state.progress.coins = have - cost;
+      C.save();
+      refreshCoinBars(true);
+      return true;
+    },
     /** 唔夠生果時，精靈送俾小朋友（唔會卡死） */
     ensureFruits(min) {
       if (C.state.progress.fruits < min) {
@@ -44,6 +64,40 @@
       return false;
     },
     collected(id) { return C.state.progress.collected[id] || null; },
+    bondInfo(id) {
+      const rec = C.state.progress.collected[id];
+      if (window.DietData && window.DietData.calcBond) return window.DietData.calcBond(rec);
+      const times = (rec && rec.times) || 0;
+      const xp = rec && rec.bondXp != null ? rec.bondXp : times * 2;
+      const lv = xp >= 8 ? 3 : xp >= 3 ? 2 : 1;
+      return { xp, lv, title: lv === 3 ? '超級死黨' : lv === 2 ? '好朋友' : '新朋友', nextXp: lv === 1 ? 3 : 8, pct: lv === 3 ? 100 : Math.min(100, Math.round((xp / (lv === 1 ? 3 : 8)) * 100)) };
+    },
+    addBondXp(id, delta) {
+      const p = C.state.progress;
+      const rec = p.collected[id] || { stars: 0, times: 0, facts: 1, firstAt: Date.now(), bondXp: 0, bondLv: 1 };
+      const before = this.bondInfo(id);
+      const baseXp = rec.bondXp != null ? Number(rec.bondXp) : ((rec.times || 0) * 2);
+      rec.bondXp = Math.max(0, Math.round(baseXp + (Number(delta) || 0)));
+      p.collected[id] = rec;
+      const after = this.bondInfo(id);
+      rec.bondLv = after.lv;
+      C.save();
+      return { beforeLv: before.lv, afterLv: after.lv, lvUp: after.lv > before.lv, info: after };
+    },
+    addRainbowMeal(name) {
+      const p = C.state.progress;
+      p.rainbowMeals = clamp((Number(p.rainbowMeals) || 0) + 1, 0, 99);
+      if (name) p.lastMealName = String(name);
+      C.save();
+      return p.rainbowMeals;
+    },
+    consumeRainbowMeal() {
+      const p = C.state.progress;
+      if ((Number(p.rainbowMeals) || 0) <= 0) return false;
+      p.rainbowMeals = Number(p.rainbowMeals) - 1;
+      C.save();
+      return true;
+    },
     /** stars: 0-3 ; facts: 已解鎖冷知識數 */
     recordAnimal(id, stars, facts) {
       const p = C.state.progress;
@@ -53,12 +107,27 @@
       rec.lastAt = Date.now();
       rec.stars = Math.max(rec.stars || 0, stars);
       rec.facts = Math.max(rec.facts || 1, Math.min(facts, 4));
+      if (rec.bondXp == null) rec.bondXp = rec.times * 2;
+      rec.bondLv = this.bondInfo(id).lv;
       p.collected[id] = rec;
       p.feedings = (p.feedings || 0) + 1;
       C.save();
       return isNew;
     },
   };
+
+  function refreshCoinBars(bump) {
+    const n = Number(C.state.progress.coins) || 0;
+    $$('[data-coin-val]').forEach((el) => {
+      el.textContent = n;
+      if (bump) {
+        const pill = el.closest('.coin-pill');
+        if (pill) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+      }
+    });
+    const hc = $('#home-coin-val');
+    if (hc) hc.textContent = n;
+  }
 
   function refreshFruitBars(bump) {
     const n = C.state.progress.fruits;
@@ -127,7 +196,7 @@
 
   window.Profile = Profile;
   window.Game = {
-    refreshFruitBars, albumStats, showTip, hideTip, say, sayText,
+    refreshFruitBars, refreshCoinBars, albumStats, showTip, hideTip, say, sayText,
     scoreToStars, starsToFacts, FRUIT_EMOJI,
   };
 })();

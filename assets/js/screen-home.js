@@ -1,54 +1,70 @@
 /* =========================================================================
- *  screen-home.js — 主頁
+ *  screen-home.js — v2.0 繪本感魔法探險島視覺主頁
  * ========================================================================= */
 (function () {
   'use strict';
   const C = window.Core;
-  const { $, $$ } = C;
+  const { $ } = C;
+
+  function renderBiomeStrip() {
+    const strip = $('#home-biome-strip');
+    if (!strip || strip.dataset.ready === '1') return;
+    const locs = window.LOCATIONS || [];
+    if (!locs.length) return;
+    strip.dataset.ready = '1';
+    strip.innerHTML = '';
+    locs.forEach((l) => {
+      const btn = document.createElement('button');
+      btn.className = 'biome-dot theme-' + l.theme;
+      btn.setAttribute('aria-label', C.placeName(l));
+      btn.innerHTML = `<span class="bd-ico">${l.emoji}</span><span class="bd-lbl">${C.escapeHtml(C.placeName(l))}</span>`;
+      btn.addEventListener('click', () => {
+        C.haptic();
+        try { window.AudioKit && window.AudioKit.pop(); } catch (e) {}
+        if (window.Explore && window.Explore.enterPlace) window.Explore.enterPlace(l.id);
+        else C.go('explore');
+      });
+      strip.appendChild(btn);
+    });
+  }
 
   function refreshHome() {
     const p = C.state.progress;
     const fv = $('#home-fruit-val');
     if (fv) fv.textContent = p.fruits;
+    const cv = $('#home-coin-val');
+    if (cv) cv.textContent = Number(p.coins) || 0;
     const st = window.Game.albumStats();
     const b = $('#album-badge');
     if (b) b.textContent = st.got + '/' + st.total;
+    const ib = $('#island-badge');
+    if (ib) ib.textContent = st.got + ' 隻朋友';
+    const ap = $('#album-mini-bar');
+    if (ap) ap.style.width = st.pct + '%';
+    const sb = $('#home-sleep-badge');
+    if (sb && window.SleepTimer && window.SleepTimer.getRemainingMs) {
+      const rem = window.SleepTimer.getRemainingMs();
+      if (C.state.settings.sleepTimerMin > 0 && rem != null && rem > 0) {
+        const mins = Math.floor(rem / 60000);
+        const secs = Math.floor((rem % 60000) / 1000);
+        sb.textContent = '🌙 ' + mins + ':' + String(secs).padStart(2, '0');
+        sb.hidden = false;
+      } else {
+        sb.hidden = true;
+      }
+    }
+    renderBiomeStrip();
   }
 
-  /** 長按齒輪 1 秒先入設定，避免小朋友誤入 */
+  /** 長按齒輪 1 秒先入設定（共用 core.js 鎖，避免繞過） */
   function bindGear() {
     const btn = $('#btn-settings');
-    if (!btn) return;
-    let timer = null, fired = false;
-    const down = () => {
-      fired = false;
-      btn.classList.add('holding');
-      btn.style.transform = 'scale(0.92)';
-      timer = setTimeout(() => {
-        fired = true;
-        btn.classList.remove('holding');
-        btn.style.transform = '';
-        C.haptic();
-        window.AudioKit.pop();
-        C.go('settings');
-      }, 900);
-    };
-    const up = () => {
-      clearTimeout(timer);
-      btn.style.transform = '';
-      if (!fired) {
-        C.toast('長按齒輪 1 秒開設定 🔒');
-      }
-    };
-    btn.addEventListener('pointerdown', down);
-    btn.addEventListener('pointerup', up);
-    btn.addEventListener('pointercancel', up);
-    btn.addEventListener('pointerleave', () => { clearTimeout(timer); btn.style.transform = ''; });
+    if (btn && C.bindLongPressGear) C.bindLongPressGear(btn);
   }
 
   function bind() {
-    // [data-go] 由 core.js 全局處理，呢度只綁齒輪
     bindGear();
+    renderBiomeStrip();
   }
 
   C.registerScreen('home', {
@@ -56,7 +72,6 @@
       refreshHome();
       window.Game.hideTip();
       window.AudioKit.stopAmbient();
-      // 輕輕嘅背景音樂感
     },
     leave() {},
   });

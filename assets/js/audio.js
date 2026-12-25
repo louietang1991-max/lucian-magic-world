@@ -170,6 +170,35 @@
       // 注意：token 一定要喺 stop() 之後攞，否則會被自己 stop 走
       const token = ++this._token;
 
+      // v2.0 支援播放本機 IndexedDB 自訂家庭字卡錄音（fam/<cardId>）
+      if (typeof key === 'string' && key.startsWith('fam/')) {
+        const cardId = key.slice(4);
+        if (window.FamilyDB && window.FamilyDB.getAudioUrl) {
+          try {
+            const localUrl = await window.FamilyDB.getAudioUrl(cardId);
+            if (localUrl) {
+              await new Promise((resolve) => {
+                const a = new Audio(localUrl);
+                a.volume = 1;
+                a.playbackRate = opts.rate || C.state.settings.rate || 1;
+                this._cur = a;
+                let done = false;
+                const fin = () => { if (done) return; done = true; if (this._cur === a) this._cur = null; resolve(); };
+                a.addEventListener('ended', fin, { once: true });
+                a.addEventListener('error', fin, { once: true });
+                setTimeout(fin, 5000);
+                a.play().catch(fin);
+              });
+              return;
+            }
+          } catch (e) {}
+        }
+        if (opts.fallbackText && this._speechOK) {
+          await this.say(opts.fallbackText, opts);
+        }
+        return;
+      }
+
       const url = this.url(key);
       if (url) {
         await new Promise((resolve) => {
@@ -319,6 +348,58 @@
     },
     countIn(i) { this.melody([i === 1 ? 880 : 660], { beat: 0.1, type: 'square', gain: 0.12 }); },
     levelUp() { this.melody([523, 659, 784, 1047], { beat: 0.1, type: 'square', gain: 0.12 }); },
+    /* v2.0 新增趣味音效（全 Web Audio 即時合成） */
+    whistle() {
+      const ctx = this.ctx; if (!ctx) return;
+      const t = ctx.currentTime;
+      this._tone(587, 0.24, 'triangle', 0.16, t, { slideTo: 659 });
+      this._tone(880, 0.24, 'sine', 0.10, t, { slideTo: 988 });
+      this._tone(587, 0.42, 'triangle', 0.18, t + 0.28, { slideTo: 523 });
+      this._tone(880, 0.42, 'sine', 0.11, t + 0.28, { slideTo: 784 });
+    },
+    burp() {
+      const ctx = this.ctx; if (!ctx) return;
+      const t = ctx.currentTime;
+      this._tone(190, 0.14, 'sawtooth', 0.08, t, { slideTo: 95 });
+      this._tone(140, 0.22, 'triangle', 0.12, t + 0.06, { slideTo: 240 });
+    },
+    sneeze() {
+      const ctx = this.ctx; if (!ctx) return;
+      const t = ctx.currentTime;
+      this._tone(420, 0.16, 'sine', 0.12, t, { slideTo: 820 });
+      const dur = 0.22;
+      const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.4);
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1200;
+      const g = ctx.createGain(); g.gain.value = 0.18;
+      src.connect(f).connect(g).connect(this.sfxBus);
+      src.start(t + 0.16);
+    },
+    bubblePop() {
+      this._tone(680 + Math.random() * 340, 0.065, 'sine', 0.14, null, { slideTo: 1520 });
+    },
+    blender() {
+      const ctx = this.ctx; if (!ctx) return;
+      const t = ctx.currentTime;
+      for (let i = 0; i < 12; i++) {
+        this._tone(180 + (i % 3) * 75 + i * 16, 0.09, 'sawtooth', 0.06, t + i * 0.1, { slideTo: 260 + i * 20 });
+      }
+      this.melody([1047, 1319, 1568], { delay: 1.15, beat: 0.09, type: 'triangle', gain: 0.12 });
+    },
+    firework() {
+      const ctx = this.ctx; if (!ctx) return;
+      this.whoosh();
+      this.melody([784, 1047, 1319, 1568, 2093], { delay: 0.18, beat: 0.06, type: 'triangle', gain: 0.13 });
+      this.melody([659, 988, 1319, 1760], { delay: 0.42, beat: 0.07, type: 'sine', gain: 0.1 });
+    },
+    lullaby() {
+      // 柔和晚安八音盒旋律
+      this.melody([659, 659, 784, 0, 659, 659, 784, 0, 659, 784, 1047, 988, 880, 880, 784], {
+        beat: 0.28, len: 0.55, type: 'sine', gain: 0.11,
+      });
+    },
 
     /* 環境音（輕輕嘅海浪聲） */
     _amb: null,

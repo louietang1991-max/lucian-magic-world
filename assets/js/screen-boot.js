@@ -15,6 +15,8 @@
       C.load();
       if (window.I18N) setTimeout(() => window.I18N.applyLang(), 30);
       refreshFruitBars();
+      if (window.Profile && window.Profile.refreshCoinBars) window.Profile.refreshCoinBars();
+      if (window.SleepTimer && window.SleepTimer.init) { try { window.SleepTimer.init(); } catch (e) { console.warn(e); } }
       bindGlobal();
       await this.loadAudio();
       this.readyToStart();
@@ -45,7 +47,7 @@
       const hour = new Date().getHours();
       const greet = hour < 11 ? '早晨呀！' : hour < 18 ? '下晝好呀！' : '夜晚好呀！';
       const el = $('#home-greeting');
-      if (el) el.textContent = greet + ' 一齊學中英普，餵動物食魔法生果！';
+      if (el) el.textContent = greet + ' 一齊學中英普、餵動物！';
       window.Game.say(C.phrase('hi'));
     },
     async registerSW() {
@@ -61,6 +63,10 @@
     Array.from(document.querySelectorAll('[data-fruit-val]')).forEach((el) => (el.textContent = n));
     const hv = $('#home-fruit-val');
     if (hv) hv.textContent = n;
+    const cn = Number(C.state.progress.coins) || 0;
+    Array.from(document.querySelectorAll('[data-coin-val]')).forEach((el) => (el.textContent = cn));
+    const hc = $('#home-coin-val');
+    if (hc) hc.textContent = cn;
   }
 
   function bindGlobal() {

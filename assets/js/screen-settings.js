@@ -95,14 +95,25 @@
     bindSwitch('#set-sfx', s.sfx, (v) => { s.sfx = v; C.save(); window.AudioKit.setSfx(v); });
     bindSwitch('#set-autonext', s.autoNext, (v) => { s.autoNext = v; C.save(); });
     bindSwitch('#set-easy', s.easyMode, (v) => { s.easyMode = v; C.save(); });
+    bindSwitch('#set-dance', s.celebrationDance !== false, (v) => { s.celebrationDance = v; C.save(); });
+    bindSwitch('#set-family-topic', s.familyTopicEnabled !== false, (v) => { s.familyTopicEnabled = v; C.save(); });
+    // 動物瞓覺啦計時器
+    seg('set-sleep', String(Number(s.sleepTimerMin) || 0), (v) => {
+      const mins = Number(v) || 0;
+      s.sleepTimerMin = mins;
+      C.save();
+      window.AudioKit.tap();
+      if (window.SleepTimer && window.SleepTimer.setMinutes) window.SleepTimer.setMinutes(mins);
+      C.toast(mins ? `已設定 ${mins} 分鐘後動物瞓覺啦 🌙` : '已關閉晚安計時器');
+    });
     // 進度
     const note = $('#set-progress-note');
     if (note) {
       const st = window.Game.albumStats();
       const p = C.state.progress;
-      note.innerHTML = `魔法生果：🍎 ${p.fruits}（累計 ${p.fruitsLifetime || 0}）<br>
-        圖鑑：${st.got} / ${st.total} 隻動物（${st.pct}%）<br>
-        餵食次數：${p.feedings || 0}　答題：${p.quizzes || 0} 次`;
+      note.innerHTML = `魔法生果：🍎 ${p.fruits}（累計 ${p.fruitsLifetime || 0}） · 島嶼金幣：🪙 ${Number(p.coins) || 0}<br>
+        圖鑑：${st.got} / ${st.total} 隻動物（${st.pct}%） · 已買玩具：${(p.islandToys || []).length}/6<br>
+        餵食次數：${p.feedings || 0}　答題：${p.quizzes || 0} 次　小火車：${p.modeFCorrect || 0} 次`;
     }
     // 背景音樂
     const musicChk = $('#set-music');
@@ -125,12 +136,14 @@
     });
 
     const rep = $('#set-report');
-    if (rep) rep.addEventListener('click', () => { C.haptic(); C.go('report'); });
+    if (rep) rep.onclick = () => { C.haptic(); C.go('report'); };
+    const fam = $('#set-family');
+    if (fam) fam.onclick = () => { C.haptic(); C.go('family'); };
     const cards = $('#set-cards');
-    if (cards) cards.addEventListener('click', () => {
+    if (cards) cards.onclick = () => {
       C.haptic();
       window.open('字卡.html', '_blank');
-    });
+    };
 
     const cc = $('#set-clearcache');
     if (cc) {
@@ -164,10 +177,14 @@
         p.el.querySelector('[data-yes]').addEventListener('click', () => {
           C.state.progress = {
             fruits: 3, fruitsLifetime: 0, collected: {}, quizzes: 0, correct: 0, feedings: 0,
+            stats: { items: {}, days: {} }, mistakes: {},
+            coins: 20, coinsLifetime: 0, islandToys: [], islandPlaced: {}, islandFavorites: [],
+            kitchenUnlockedCount: 0, rainbowMeals: 0, lastMealName: '', modeFCorrect: 0,
           };
           C.saveNow();
           p.close();
           window.Profile.refreshFruitBars();
+          if (window.Profile.refreshCoinBars) window.Profile.refreshCoinBars();
           renderSettings();
           C.toast('已清除進度');
         });

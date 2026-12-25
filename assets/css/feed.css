@@ -1,11 +1,37 @@
 /* =========================================================================
- *  feed.css — 餵食節奏畫面（DOM 版）
+ *  feed.css — 餵食 v2 五段流程
+ *   stage-feed（至愛餐盤 + 兩種餵食手感）
+ *   → stage-full（摸肚仔打飽嗝）
+ *   → stage-dance（可選開飯慶祝舞）
+ *   → reveal（獎勵卡 + 親密度）
  * ========================================================================= */
+
 #screen-feed {
   --fbg: linear-gradient(180deg, #6b4a1f 0%, #8a5f28 40%, #5b3d14 100%);
   background: var(--fbg);
   transition: background 0.5s;
+  /* 動物動作微調（避免 transform 蓋過置中） */
+  --animal-dx: 0px;
+  --animal-dy: 0px;
+  --animal-rot: 0deg;
+  --animal-sx: 1;
+  --animal-sy: 1;
+  --look-x: 0;
+  --look-y: 0;
+  /* 自由落體物件的全域變數（唔會影響子元素嘅 left/top） */
+  --dx: 0px;
+  --dy: 0px;
+  --rot: 0deg;
+  --sc: 1;
+  --hx: 0px;
+  --fly-x: 0px;
+  --fly-y: -120px;
 }
+
+/* 舊版生果籃唔再用（v2 用 #feed-tray 餐盤）；保留元素唔郁 */
+#screen-feed .basket { display: none !important; }
+
+/* ------------------------------------------------------------ 場景背景 */
 #screen-feed.feed-beach { --fbg: linear-gradient(180deg, #79bfe8 0%, #e8b672 44%, #a8703a 100%); }
 #screen-feed.feed-sea { --fbg: linear-gradient(180deg, #6dbde0 0%, #2f8fc4 45%, #135c8a 100%); }
 #screen-feed.feed-underwater { --fbg: linear-gradient(180deg, #62d0f7 0%, #1565c0 55%, #0b3d91 100%); }
@@ -14,182 +40,55 @@
 #screen-feed.feed-grass { --fbg: linear-gradient(180deg, #8fc4e0 0%, #d8c04a 42%, #7a6a18 100%); }
 #screen-feed.feed-desert { --fbg: linear-gradient(180deg, #e8a55c 0%, #c9762e 48%, #7a3e12 100%); }
 #screen-feed.feed-snow { --fbg: linear-gradient(180deg, #8fb8d0 0%, #cfe4f2 45%, #9dbdd4 100%); }
-#screen-feed.stage-throw { background: var(--fbg); }
-#screen-feed.stage-beat, #screen-feed.stage-tap {
-  background: linear-gradient(180deg, rgba(42,27,74,.80) 0%, rgba(58,40,96,.72) 48%, rgba(28,18,53,.86) 100%), var(--fbg);
-}
-#screen-feed.stage-eat {
-  background: radial-gradient(120% 90% at 50% 30%, rgba(83,49,140,.78) 0%, rgba(42,27,74,.82) 58%, rgba(21,14,40,.9) 100%), var(--fbg);
-}
-#feed-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; z-index: 1; opacity: 0.55; }
 
-.feed-animal {
-  position: absolute;
-  z-index: 4;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  display: grid;
-  place-items: center;
-  animation: animalBob 2.8s ease-in-out infinite;
+/* 同一個地方背景圖 */
+#screen-feed.feed-beach {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/beach.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-@keyframes animalBob { 0%,100% { margin-top: 0 } 50% { margin-top: -10px } }
-.feed-animal .fa-art { width: 100%; height: 100%; display: grid; place-items: center; }
-.feed-animal .fa-art svg { width: 100%; height: 100%; filter: brightness(0) saturate(0) opacity(0.88) drop-shadow(0 12px 16px rgba(0,0,0,.5)); transition: filter 0.7s ease; }
-/* AI 圖：未揭開之前都係黑影 */
-.feed-animal .fa-art img { width: 100%; height: 100%; object-fit: contain; transition: filter 0.7s ease; filter: brightness(0) opacity(0.88) drop-shadow(0 12px 16px rgba(0,0,0,.5)); }
-.feed-animal.revealed .fa-art img { filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
-.feed-animal.revealed .fa-art svg { filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); }
-.feed-animal.eating .fa-art svg { animation: eatWobble 0.6s ease-in-out 3; }
-@keyframes eatWobble { 0%,100%{transform:rotate(0) scale(1)} 25%{transform:rotate(-6deg) scale(1.05)} 75%{transform:rotate(6deg) scale(1.05)} }
-.feed-animal .fa-name { position: absolute; bottom: -2px; font-size: 18px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.5); opacity: 0; transition: opacity .4s; }
-.feed-animal.revealed .fa-name { opacity: 1; }
-
-.feed-circle {
-  position: absolute;
-  z-index: 3;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, rgba(255,250,215,.96) 0%, rgba(255,216,96,.92) 40%, rgba(255,188,54,.9) 76%, rgba(255,158,18,.94) 100%);
-  box-shadow: 0 0 0 8px rgba(255,255,255,.26), 0 0 44px 16px rgba(255,200,60,.38), inset 0 0 30px rgba(255,255,255,.5);
-  touch-action: manipulation;
-  transition: box-shadow 0.2s;
+#screen-feed.feed-sea {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/sea.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-.feed-circle::before {
-  content: "";
-  position: absolute;
-  inset: 13%;
-  border-radius: 50%;
-  border: 4px dashed rgba(255,255,255,.7);
-  animation: fcSpin 14s linear infinite;
+#screen-feed.feed-underwater {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/underwater.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-@keyframes fcSpin { to { transform: rotate(360deg) } }
-.feed-circle::after {
-  content: "";
-  position: absolute;
-  inset: 38%;
-  border-radius: 50%;
-  background: rgba(255,255,255,.6);
-  box-shadow: 0 0 18px 7px rgba(255,255,255,.55);
+#screen-feed.feed-river {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/river.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-.feed-circle .fc-shine {
-  position: absolute;
-  left: 17%;
-  top: 11%;
-  width: 34%;
-  height: 20%;
-  border-radius: 50%;
-  background: rgba(255,255,255,.65);
-  filter: blur(4px);
-  transform: rotate(-24deg);
+#screen-feed.feed-forest {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/forest.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-.feed-circle.pulse { animation: circlePulse 0.34s var(--ease-bounce); }
-@keyframes circlePulse { 0%{transform:scale(1)} 35%{transform:scale(1.1)} 100%{transform:scale(1)} }
-.feed-circle.count { box-shadow: 0 0 0 8px rgba(176,107,255,.45), 0 0 46px 18px rgba(176,107,255,.5), inset 0 0 30px rgba(255,255,255,.5); }
-.stage-tap .feed-circle { animation: tapGlow 0.55s ease-in-out infinite alternate; }
-@keyframes tapGlow {
-  from { box-shadow: 0 0 0 8px rgba(255,255,255,.3), 0 0 40px 14px rgba(255,200,60,.45), inset 0 0 30px rgba(255,255,255,.5); }
-  to { box-shadow: 0 0 0 13px rgba(255,255,255,.5), 0 0 62px 24px rgba(255,222,120,.7), inset 0 0 40px rgba(255,255,255,.85); }
+#screen-feed.feed-grass {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/grass.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-.stage-eat .feed-circle { animation: circlePulse 0.5s 2; }
-
-.throw-fruit {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
-  font-size: 34px;
-  line-height: 1;
-  pointer-events: none;
-  filter: drop-shadow(0 6px 8px rgba(0,0,0,.35));
-  will-change: transform;
+#screen-feed.feed-desert {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/desert.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
-.throw-fruit.landed { animation: landBounce 0.5s var(--ease-bounce); }
-@keyframes landBounce { 0%{transform:scale(1)} 40%{transform:scale(1.25,.78)} 100%{transform:scale(1)} }
-.burst { position: absolute; z-index: 7; font-size: 18px; pointer-events: none; animation: burstFly 0.9s ease-out forwards; }
-@keyframes burstFly {
-  from { transform: translate(-50%, -50%) scale(0.4); opacity: 0 }
-  20% { opacity: 1 }
-  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0 }
-}
-.rhythm-ball { position: absolute; z-index: 7; font-size: 28px; pointer-events: none; animation: ballFly 0.7s ease-out forwards; }
-@keyframes ballFly {
-  from { transform: translate(0,0) scale(0.6); opacity: 0 }
-  20% { opacity: 1 }
-  to { transform: translate(var(--tx), var(--ty)) scale(1.1); opacity: 0 }
-}
-.heart-pop { position: absolute; z-index: 8; font-size: 26px; pointer-events: none; animation: heartUp 1.6s ease-out forwards; }
-@keyframes heartUp {
-  from { transform: translate(0,0) scale(0.4); opacity: 0 }
-  25% { opacity: 1 }
-  to { transform: translate(var(--hx, 20px), -110px) scale(1.15); opacity: 0 }
-}
-.basket-fruit {
-  position: absolute;
-  top: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 30px;
-  animation: fruitBounce 1.6s ease-in-out infinite;
-  filter: drop-shadow(0 6px 8px rgba(0,0,0,.35));
-}
-@keyframes fruitBounce {
-  0%,100% { transform: translateX(-50%) translateY(0) rotate(-6deg) }
-  50% { transform: translateX(-50%) translateY(-8px) rotate(6deg) }
-}
-.basket.pulling .basket-count { transform: scale(1.08); box-shadow: 0 8px 0 #c98a00, 0 16px 30px rgba(0,0,0,.35); }
-.basket.pulling .basket-fruit { animation: none; transform: translateX(-50%) scale(1.3); }
-
-/* 小螢幕調整 */
-@media (max-height: 700px) {
-  .basket { bottom: calc(76px + var(--safe-b)); height: 84px; }
-  .basket .basket-count { font-size: 26px; }
-  .feed-animal .fa-name { font-size: 16px; }
+#screen-feed.feed-snow {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/snow.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
 
-/* 圈入面嘅提示字 */
-.feed-circle .fc-label {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-  font-weight: 900;
-  color: #8a5a00;
-  letter-spacing: .1em;
-  opacity: 0;
-  transition: opacity .2s;
-  pointer-events: none;
-  text-shadow: 0 2px 0 rgba(255,255,255,.6);
+#screen-feed.stage-feed { background-color: transparent; }
+#screen-feed.stage-full {
+  background: linear-gradient(180deg, rgba(42, 27, 74, 0.35) 0%, rgba(58, 40, 96, 0.28) 48%, rgba(28, 18, 53, 0.45) 100%), var(--fbg);
 }
-.stage-tap .feed-circle .fc-label { opacity: 1; animation: labelBeat 0.5s ease-in-out infinite alternate; }
-@keyframes labelBeat { from { transform: scale(.92) } to { transform: scale(1.06) } }
-.stage-eat .feed-circle { transform: scale(.55); opacity: .35; transition: transform .5s, opacity .5s; }
-.stage-beat .feed-circle { transform: scale(.92); transition: transform .4s; }
-
-/* 生果籃：三個生果 */
-.basket-fruits {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 2px;
-  font-size: 28px;
-  filter: drop-shadow(0 5px 7px rgba(0,0,0,.35));
-}
-.basket-fruits span { animation: fruitBounce 1.6s ease-in-out infinite; display: inline-block; }
-.basket-fruits span:nth-child(2) { animation-delay: .2s; }
-.basket-fruits span:nth-child(3) { animation-delay: .4s; }
-.basket-fruits span.used { opacity: .18; filter: none; animation: none; }
-.basket.empty .basket-count { opacity: .5; }
-@media (max-height: 700px) {
-  .feed-circle .fc-label { font-size: 26px; }
+#screen-feed.stage-full .feed-foot,
+#screen-feed.stage-dance .feed-foot { display: none; }
+#screen-feed.stage-dance {
+  background: linear-gradient(180deg, rgba(42, 27, 74, 0.62) 0%, rgba(58, 40, 96, 0.55) 48%, rgba(28, 18, 53, 0.72) 100%), var(--fbg);
 }
 
-/* 生果籃：只用圖示，唔好數字 */
-.basket .basket-count { display: none; }
-.basket-fruits { font-size: 34px; gap: 4px; }
-.basket { height: 76px; align-items: flex-end; }
-.basket-fruits { top: -6px; }
+#feed-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; z-index: 1; opacity: 0.55; pointer-events: none;
+}
 
 /* 餵食畫面：暗角（唔會擋到操作） */
 #screen-feed::after {
@@ -201,167 +100,759 @@
   background: radial-gradient(115% 78% at 50% 44%, rgba(20, 12, 40, 0) 34%, rgba(20, 12, 40, 0.28) 100%);
 }
 
-/* ===== 節奏遊戲：控制面板、數拍、雙手 ===== */
-.rhythm-ready {
+/* ================================================================ 動物 */
+.feed-animal {
   position: absolute;
-  left: 50%;
-  bottom: calc(150px + var(--safe-b));
-  transform: translateX(-50%);
-  width: min(92vw, 380px);
-  z-index: 9;
-  background: rgba(255, 255, 255, 0.97);
-  border-radius: 24px;
-  padding: 14px 16px 16px;
-  text-align: center;
-  box-shadow: 0 10px 0 rgba(120, 90, 180, 0.18), 0 16px 40px rgba(20, 12, 40, 0.35);
-  animation: rrIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-@keyframes rrIn { from { opacity: 0; transform: translateX(-50%) translateY(24px) scale(0.9) } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1) } }
-.rhythm-ready .rr-title { font-size: 17px; font-weight: 900; color: #4a3670; }
-.rhythm-ready .rr-pattern {
-  display: inline-block;
-  margin: 6px 0 12px;
-  font-size: 13px;
-  font-weight: 800;
-  color: #6b4400;
-  background: #fff3cf;
-  border-radius: 999px;
-  padding: 4px 14px;
-}
-.rhythm-ready .rr-actions { display: flex; gap: 10px; }
-.rhythm-ready .rr-actions .btn { flex: 1; min-height: 56px; font-size: 18px; padding: 0 8px; }
-.rhythm-ready .btn:disabled { opacity: 0.45; }
-
-/* 數拍大字 */
-.count-pop {
-  position: absolute;
-  left: 50%;
-  top: 40%;
-  transform: translate(-50%, -50%) scale(0.4);
-  font-size: 132px;
-  font-weight: 900;
-  color: #fff;
-  text-shadow: 0 6px 0 rgba(120, 60, 0, 0.35), 0 0 40px rgba(255, 220, 120, 0.9);
-  opacity: 0;
-  z-index: 10;
+  z-index: 4;
+  transform: translate(-50%, -50%);
   pointer-events: none;
-}
-.count-pop.show { animation: countPop 0.62s ease-out both; }
-@keyframes countPop {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) }
-  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) }
-  75% { opacity: 1; transform: translate(-50%, -50%) scale(1) }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9) }
-}
-
-/* 跟拍雙手 */
-.beat-hands {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  transform: translateX(-50%);
-  z-index: 5;
-  pointer-events: none;
-}
-.beat-hands .hand {
-  position: absolute;
-  width: 34vw;
-  height: 34vw;
-  max-width: 176px;
-  max-height: 176px;
   display: grid;
   place-items: center;
-  font-size: 20vw;
-  line-height: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.62) 70%, rgba(255, 255, 255, 0.18) 100%);
-  box-shadow: 0 10px 30px rgba(20, 12, 40, 0.35), inset 0 0 0 4px rgba(255, 255, 255, 0.85);
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25));
-  transition: transform 0.12s ease-out;
+}
+.feed-animal .fa-art {
+  width: 100%; height: 100%;
+  display: grid; place-items: center;
+  transform: translate(var(--animal-dx), var(--animal-dy)) rotate(var(--animal-rot)) scale(var(--animal-sx), var(--animal-sy));
+  transform-origin: 50% 78%;
+  transition: transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
   will-change: transform;
+}
+.feed-animal .fa-art svg {
+  width: 100%; height: 100%;
+  filter: brightness(0) saturate(0) opacity(0.88) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
+  transition: filter 0.9s ease;
+}
+.feed-animal .fa-art img {
+  width: 100%; height: 100%; object-fit: contain;
+  transition: filter 0.9s ease;
+  filter: brightness(0) saturate(0) opacity(0.88) drop-shadow(0 12px 16px rgba(0, 0, 0, 0.5));
+}
+.feed-animal.revealed .fa-art img { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35)); }
+.feed-animal.revealed .fa-art svg { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35)); }
+.feed-animal .fa-name {
+  position: absolute; bottom: -2px;
+  font-size: 18px; font-weight: 900; color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  opacity: 0; transition: opacity 0.4s;
+  white-space: nowrap;
+}
+.feed-animal.revealed .fa-name { opacity: 1; }
+
+/* 動物周圍柔和光暈 */
+#screen-feed.stage-feed .feed-animal::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.18), transparent 70%);
+  animation: animalGlow 2.6s ease-in-out infinite;
   pointer-events: none;
 }
-.beat-hands .hand.left { transform: rotate(-24deg); }
-.beat-hands .hand.right { transform: rotate(24deg) scaleX(-1); }
-.beat-hands.slam .hand.left { animation: handSlamL 0.3s cubic-bezier(0.34, 1.4, 0.64, 1); }
-.beat-hands.slam .hand.right { animation: handSlamR 0.3s cubic-bezier(0.34, 1.4, 0.64, 1); }
-@keyframes handSlamL {
-  0% { transform: rotate(-26deg) translate(0, 0) scale(1) }
-  40% { transform: rotate(-12deg) translate(38px, 26px) scale(1.06) }
-  100% { transform: rotate(-26deg) translate(0, 0) scale(1) }
+@keyframes animalGlow { 0%, 100% { opacity: 0.35; transform: scale(0.96); } 50% { opacity: 0.8; transform: scale(1.04); } }
+
+/* 拖住／手指靠近：動物望住手指方向微傾 */
+.feed-animal.looking .fa-art {
+  transition: transform 0.12s ease-out;
 }
-@keyframes handSlamR {
-  0% { transform: rotate(26deg) scaleX(-1) translate(0, 0) scale(1) }
-  40% { transform: rotate(12deg) scaleX(-1) translate(38px, 26px) scale(1.06) }
-  100% { transform: rotate(26deg) scaleX(-1) translate(0, 0) scale(1) }
-}
-.stage-ready .beat-hands, .stage-beat .beat-hands { display: block; }
+.feed-animal.looking::before { opacity: 0.9; transform: scale(1.05); }
 
-/* 拍子點：休息拍用空心 */
-.beat-dot.rest { background: transparent; border: 2.5px solid rgba(255, 255, 255, 0.55); }
-.beat-dot.rest.now { transform: scale(1.2); border-color: rgba(255, 255, 255, 0.9); }
-
-.throw-fruit.eaten { opacity: 0; transition: opacity 0.35s; pointer-events: none; }
-
-/* 跟拍撳區：比圈大一圈，蓋過雙手，小朋友撳邊都中 */
-.beat-hit {
+/* 反應表情層（唔擋操作） */
+.animal-reaction {
   position: absolute;
-  z-index: 6;
+  left: 50%; top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  font-size: clamp(44px, 12vw, 82px);
+  line-height: 1;
+  pointer-events: none;
+  display: none;
+  white-space: nowrap;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.3));
+}
+.animal-reaction.on {
+  display: block;
+  animation: reactionPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.animal-reaction.big { font-size: clamp(62px, 17vw, 118px); }
+.animal-reaction.top {
+  top: 18%;
+  font-size: clamp(26px, 7vw, 44px);
+  background: rgba(255, 255, 255, 0.92);
+  color: #4a2d7a;
+  font-weight: 900;
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+@keyframes reactionPop {
+  0% { transform: translate(-50%, -50%) scale(0.3) rotate(-8deg); opacity: 0; }
+  55% { transform: translate(-50%, -50%) scale(1.14) rotate(3deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+}
+
+/* 各階段出現／隱藏（用 opacity 令轉場順滑） */
+.feed-tray, .feed-thought, .feed-fullness, .feed-full-ui, .feed-dance-ui,
+.feed-kitchen-btn, .feed-mode-pill, .feed-arc-svg {
+  transition: opacity 0.35s ease;
+}
+#screen-feed:not(.stage-feed):not(.stage-full):not(.stage-dance) .feed-tray,
+#screen-feed:not(.stage-feed):not(.stage-full):not(.stage-dance) .feed-thought,
+#screen-feed:not(.stage-feed):not(.stage-full) .feed-fullness,
+#screen-feed:not(.stage-feed):not(.stage-dance) .feed-mode-pill {
+  opacity: 0; pointer-events: none;
+}
+
+/* ========================================================= 至愛思想泡泡 */
+.feed-thought {
+  position: absolute;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 9px 11px;
+  border-radius: 26px;
+  max-width: min(56vw, 220px);
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 238, 245, 0.94));
+  box-shadow: 0 6px 0 rgba(196, 120, 160, 0.28), 0 14px 30px rgba(20, 12, 40, 0.32);
+  pointer-events: none;
+  transform-origin: 20% 100%;
+  animation: thoughtFloat 2.6s ease-in-out infinite;
+}
+.feed-thought::after {
+  content: "";
+  position: absolute;
+  left: 18px; bottom: -11px;
+  width: 22px; height: 22px;
+  background: rgba(255, 240, 246, 0.96);
   border-radius: 50%;
-  background: transparent;
-  touch-action: manipulation;
+  box-shadow: 0 5px 0 rgba(196, 120, 160, 0.22);
+}
+.feed-thought::before {
+  content: "";
+  position: absolute;
+  left: 9px; bottom: -26px;
+  width: 12px; height: 12px;
+  background: rgba(255, 240, 246, 0.9);
+  border-radius: 50%;
+}
+.feed-thought .ft-heart { font-size: 24px; line-height: 1; animation: heartBeat 1.2s ease-in-out infinite; }
+.feed-thought .ft-food { font-size: 38px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2)); }
+.feed-thought .ft-txt { font-size: 14px; font-weight: 900; color: #8a3b62; line-height: 1.2; }
+.feed-thought .ft-txt small { display: block; font-size: 11px; color: #b8799a; font-weight: 800; }
+@keyframes thoughtFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.22); }
+  60% { transform: scale(0.96); }
+}
+.feed-thought.pulse { animation: thoughtPulse 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), thoughtFloat 2.6s ease-in-out 0.6s infinite; }
+@keyframes thoughtPulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16) rotate(-4deg); }
+  100% { transform: scale(1); }
+}
+.feed-thought.hide { opacity: 0; transform: translateY(-10px) scale(0.9); transition: all 0.35s ease; }
+
+/* ========================================================== 飽肚心心 */
+.feed-fullness {
+  position: absolute;
+  z-index: 7;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+.feed-fullness i {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  font-size: 20px;
+  line-height: 1;
+  filter: grayscale(1) brightness(1.6) opacity(0.55);
+  transition: transform 0.3s var(--ease-bounce), filter 0.3s;
+}
+.feed-fullness i.on {
+  filter: drop-shadow(0 0 6px rgba(255, 120, 170, 0.9));
+  animation: fullHeartPop 0.45s var(--ease-bounce);
+}
+@keyframes fullHeartPop {
+  0% { transform: scale(0.4) rotate(-12deg); }
+  60% { transform: scale(1.35) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* =========================================================== 模式提示 */
+.feed-mode-pill {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(92vw, 420px);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #6a4a8a;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  box-shadow: 0 4px 0 rgba(120, 90, 180, 0.2), 0 10px 24px rgba(20, 12, 40, 0.28);
+  pointer-events: none;
+}
+
+/* =============================================================== 餐盤 */
+.feed-tray {
+  position: absolute;
+  z-index: 9;
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  justify-content: center;
+  width: min(94vw, 470px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.feed-tray.hide { opacity: 0; pointer-events: none; }
+.food-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 4px 10px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffffff, #fff3e0);
+  box-shadow: 0 6px 0 rgba(150, 100, 40, 0.25), 0 14px 28px rgba(20, 12, 40, 0.32);
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.16s var(--ease-bounce), box-shadow 0.16s, opacity 0.2s;
+  -webkit-user-drag: none;
+  user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.beat-hit[hidden] { display: none !important; }
+.food-card:active { cursor: grabbing; }
+.food-card .fc-emoji {
+  font-size: clamp(40px, 11vw, 58px);
+  line-height: 1;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.22));
+  pointer-events: none;
+}
+.food-card .fc-name {
+  font-size: 13px; font-weight: 900; color: #5b3f96;
+  line-height: 1.1; text-align: center;
+  pointer-events: none;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.food-card .fc-en { font-size: 10px; font-weight: 800; color: #a08fc0; letter-spacing: 0.04em; pointer-events: none; }
+.food-card.lifted { opacity: 0.25; transform: scale(0.9); }
+.food-card.eaten { opacity: 0.14; pointer-events: none; filter: grayscale(0.5); }
+.food-card.tap-hint { animation: cardPulse 1.8s ease-in-out infinite; }
+@keyframes cardPulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+/* 彩虹大餐卡：金色閃光 */
+.food-card[data-kind="rainbow"] {
+  background: linear-gradient(135deg, #ffb3f0, #b7e3ff 30%, #c7ffdc 55%, #fff2a8 80%, #ffc0c0);
+  box-shadow: 0 6px 0 rgba(180, 120, 220, 0.4), 0 0 26px 6px rgba(255, 200, 90, 0.55), 0 14px 28px rgba(20, 12, 40, 0.32);
+  animation: rainbowGlow 1.8s ease-in-out infinite alternate;
+}
+.food-card[data-kind="rainbow"] .fc-name { color: #5a2a8a; }
+@keyframes rainbowGlow {
+  from { box-shadow: 0 6px 0 rgba(180, 120, 220, 0.4), 0 0 18px 4px rgba(255, 200, 90, 0.4); }
+  to { box-shadow: 0 6px 0 rgba(180, 120, 220, 0.4), 0 0 32px 10px rgba(255, 160, 240, 0.7); }
+}
+.food-card[data-kind="rainbow"] .spark {
+  position: absolute; top: 4px; right: 8px; font-size: 14px;
+  animation: sparkTwinkle 1.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sparkTwinkle { 0%, 100% { opacity: 0.4; transform: scale(0.8) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(18deg); } }
 
-/* ===== 餵食畫面：同一個地方背景圖 ===== */
-#screen-feed.feed-beach {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/beach.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+/* 拖緊嘅食物（跟手） */
+.feed-drag {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 200;
+  pointer-events: none;
+  font-size: 58px;
+  line-height: 1;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
+  transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(var(--sc));
+  transform-origin: 50% 50%;
+  will-change: transform;
 }
-#screen-feed.feed-sea {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/sea.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+
+/* 拋物線 SVG */
+.feed-arc-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
 }
-#screen-feed.feed-underwater {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/underwater.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+.feed-arc-svg.show { opacity: 1; }
+.feed-arc-svg path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 14;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 120, 0.95));
+  animation: arcDash 0.9s linear infinite;
 }
-#screen-feed.feed-river {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/river.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+@keyframes arcDash { to { stroke-dashoffset: -32; } }
+.feed-arc-svg circle { fill: rgba(255, 255, 255, 0.95); filter: drop-shadow(0 0 8px rgba(255, 210, 100, 1)); }
+
+/* =============================================================== 摸肚 UI */
+.feed-full-ui {
+  position: absolute;
+  left: 50%;
+  bottom: calc(26px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 16px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 0 rgba(120, 90, 180, 0.18), 0 18px 42px rgba(20, 12, 40, 0.38);
 }
-#screen-feed.feed-forest {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/forest.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+#screen-feed.stage-full .feed-full-ui.in { animation: fullUiIn 0.4s var(--ease-bounce) both; }
+@keyframes fullUiIn { from { opacity: 0; transform: translateX(-50%) translateY(24px) scale(0.92); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+.feed-full-ui.hide { display: none; }
+.feed-full-ui.in { animation: fullUiIn 0.4s var(--ease-bounce) both; }
+.feed-full-ui .ffu-prompt {
+  font-size: 17px; font-weight: 900; color: #4a3670; text-align: center;
 }
-#screen-feed.feed-grass {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/grass.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+.feed-full-ui .ffu-bar {
+  position: relative;
+  width: 100%; height: 26px;
+  border-radius: 999px;
+  background: #f0e6ff;
+  overflow: hidden;
+  box-shadow: inset 0 3px 6px rgba(90, 60, 140, 0.18);
 }
-#screen-feed.feed-desert {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/desert.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+.feed-full-ui .ffu-bar i {
+  position: absolute; inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, #ffb3d1, #ff7aa8, #ffc93c);
+  border-radius: 999px;
+  transition: width 0.18s ease;
+  box-shadow: 0 0 14px rgba(255, 120, 170, 0.7);
 }
-#screen-feed.feed-snow {
-  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/snow.jpg');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
+.feed-full-ui .ffu-bar::after {
+  content: "💗"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 15px; opacity: 0.9;
+}
+.feed-full-ui .ffu-actions { display: flex; gap: 10px; width: 100%; }
+.feed-full-ui .ffu-actions .btn { flex: 1; min-height: 52px; font-size: 17px; padding: 0 8px; }
+.feed-full-ui .ffu-actions .btn.ghost { flex: 0 0 34%; }
+
+/* 摸肚：手指經過動物就加 */
+.feed-animal.zones { pointer-events: auto; }
+.feed-animal.zones::after {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  border: 3px dashed rgba(255, 210, 120, 0.75);
+  opacity: 0; transition: opacity 0.3s;
+}
+#screen-feed.stage-full .feed-animal.zones::after { opacity: 1; animation: rubRing 1.4s ease-in-out infinite; }
+@keyframes rubRing { 0%, 100% { transform: scale(0.96); opacity: 0.5; } 50% { transform: scale(1.02); opacity: 0.95; } }
+
+/* =============================================================== 舞蹈 UI */
+.feed-dance-ui {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(94vw, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 16px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 0 rgba(120, 90, 180, 0.2), 0 18px 42px rgba(20, 12, 40, 0.4);
+}
+#screen-feed.stage-dance .feed-dance-ui.in { animation: fullUiIn 0.4s var(--ease-bounce) both; }
+.feed-dance-ui.hide { display: none; }
+.feed-dance-ui .fdu-title {
+  font-size: 18px; font-weight: 900; color: #4a3670; text-align: center;
+}
+.feed-dance-ui .fdu-pattern {
+  display: inline-block;
+  font-size: 13px; font-weight: 800;
+  color: #6b4400; background: #fff3cf;
+  border-radius: 999px; padding: 4px 14px;
+}
+.feed-dance-ui .fdu-dots { display: flex; gap: 10px; align-items: center; justify-content: center; }
+.feed-dance-ui .beat-dot {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  border: 2px solid rgba(120, 90, 180, 0.35);
+  transition: transform 0.12s, background 0.12s, border-color 0.12s;
+}
+.feed-dance-ui .beat-dot.on { background: var(--gold); border-color: #d9930a; box-shadow: 0 0 12px 3px rgba(255, 201, 60, 0.6); }
+.feed-dance-ui .beat-dot.rest { background: transparent; border-style: dashed; }
+.feed-dance-ui .beat-dot.now { transform: scale(1.5); }
+.feed-dance-ui .beat-dot.hit { background: var(--mint); border-color: #23a06a; }
+.feed-dance-ui .fdu-hands { display: flex; gap: 14px; font-size: 30px; line-height: 1; }
+.feed-dance-ui .fdu-hands span { display: inline-block; transition: transform 0.12s; }
+.feed-dance-ui .fdu-hands.slam span:nth-child(1) { animation: handClapL 0.28s var(--ease-bounce); }
+.feed-dance-ui .fdu-hands.slam span:nth-child(2) { animation: handClapR 0.28s var(--ease-bounce); }
+@keyframes handClapL { 0% { transform: rotate(-24deg) translate(0, 0); } 45% { transform: rotate(-4deg) translate(16px, 8px) scale(1.15); } 100% { transform: rotate(-24deg) translate(0, 0); } }
+@keyframes handClapR { 0% { transform: rotate(24deg) scaleX(-1) translate(0, 0); } 45% { transform: rotate(4deg) scaleX(-1) translate(16px, 8px) scale(1.15); } 100% { transform: rotate(24deg) scaleX(-1) translate(0, 0); } }
+.feed-dance-ui .fdu-actions { display: flex; gap: 10px; width: 100%; align-items: center; }
+.feed-dance-ui .fdu-actions .btn { flex: 1; min-height: 58px; font-size: 19px; }
+.feed-dance-ui .fdu-actions .btn.ghost { flex: 0 0 32%; font-size: 16px; }
+
+/* 舞蹈拍打大按鈕（重用 #feed-circle） */
+.feed-circle {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 250, 215, 0.96) 0%, rgba(255, 216, 96, 0.92) 40%, rgba(255, 188, 54, 0.9) 76%, rgba(255, 158, 18, 0.94) 100%);
+  box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.26), 0 0 44px 16px rgba(255, 200, 60, 0.38), inset 0 0 30px rgba(255, 255, 255, 0.5);
+  touch-action: manipulation;
+  transition: box-shadow 0.2s, opacity 0.3s;
+  display: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.feed-circle::before {
+  content: "";
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  border: 4px dashed rgba(255, 255, 255, 0.7);
+  animation: fcSpin 14s linear infinite;
+}
+@keyframes fcSpin { to { transform: rotate(360deg); } }
+.feed-circle::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 0 18px 7px rgba(255, 255, 255, 0.55);
+}
+.feed-circle .fc-shine {
+  position: absolute; left: 17%; top: 11%;
+  width: 34%; height: 20%; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.65);
+  filter: blur(4px);
+  transform: rotate(-24deg);
+}
+.feed-circle.pulse { animation: circlePulse 0.34s var(--ease-bounce); }
+@keyframes circlePulse { 0% { transform: scale(1); } 35% { transform: scale(1.1); } 100% { transform: scale(1); } }
+.feed-circle .fc-label {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 34px; font-weight: 900;
+  color: #8a5a00; letter-spacing: 0.1em;
+  opacity: 0; transition: opacity 0.2s;
+  pointer-events: none;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6);
+}
+.feed-circle .fc-label.on { opacity: 1; animation: labelBeat 0.5s ease-in-out infinite alternate; }
+@keyframes labelBeat { from { transform: scale(0.92); } to { transform: scale(1.06); } }
+.stage-dance .feed-circle { display: block; }
+
+/* 舞蹈階段：收起冇用嘅提示，保持畫面乾淨 */
+#screen-feed.stage-dance .feed-fullness,
+#screen-feed.stage-dance .feed-mode-pill,
+#screen-feed.stage-dance .feed-thought,
+#screen-feed.stage-dance .feed-tray,
+#screen-feed.stage-full .feed-tray,
+#screen-feed.stage-full .feed-thought,
+#screen-feed.stage-full .feed-mode-pill { opacity: 0; pointer-events: none; }
+.stage-dance .feed-circle.tap-glow { animation: tapGlow 0.55s ease-in-out infinite alternate; }
+@keyframes tapGlow {
+  from { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.3), 0 0 40px 14px rgba(255, 200, 60, 0.45), inset 0 0 30px rgba(255, 255, 255, 0.5); }
+  to { box-shadow: 0 0 0 13px rgba(255, 255, 255, 0.5), 0 0 62px 24px rgba(255, 222, 120, 0.7), inset 0 0 40px rgba(255, 255, 255, 0.85); }
+}
+
+/* ========================================================== 廚房解鎖掣 */
+.feed-kitchen-btn {
+  position: absolute;
+  z-index: 11;
+  right: calc(12px + var(--safe-r));
+  top: calc(70px + var(--safe-t));
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #ffe9c2);
+  color: #8a4b00;
+  font-size: 14px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #d9a520, 0 10px 22px rgba(20, 12, 40, 0.3);
+  touch-action: manipulation;
+}
+.feed-kitchen-btn:active { transform: scale(0.94); }
+.feed-kitchen-btn.hide { display: none; }
+
+/* ============================================================ 動畫 class */
+.anim-eat .fa-art { animation: eatWobble 0.55s ease-in-out 2; }
+@keyframes eatWobble {
+  0%, 100% { transform: rotate(0) scale(1); }
+  25% { transform: rotate(-7deg) scale(1.06); }
+  75% { transform: rotate(7deg) scale(1.06); }
+}
+.anim-hop .fa-art { animation: hopJump 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes hopJump {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-38px) scale(0.92, 1.1); }
+  60% { transform: translateY(-50px) rotate(8deg) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.anim-spin .fa-art { animation: spinJoy 0.75s cubic-bezier(0.34, 1.4, 0.64, 1); }
+@keyframes spinJoy {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(180deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.anim-bounce .fa-art { animation: happyBounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 2; }
+@keyframes happyBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-18px) scale(1.06); }
+  70% { transform: translateY(0) scale(0.97); }
+}
+.anim-tongue .fa-art { animation: tongueWiggle 0.9s ease-in-out; }
+@keyframes tongueWiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-10deg) skewX(4deg); }
+  40% { transform: rotate(10deg) skewX(-4deg); }
+  60% { transform: rotate(-8deg) skewX(3deg); }
+  80% { transform: rotate(8deg) skewX(-3deg); }
+}
+.anim-sneeze .fa-art { animation: sneezeShake 0.8s ease-in-out; }
+@keyframes sneezeShake {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-6px, -4px) rotate(-5deg) scale(1.04, 0.96); }
+  45% { transform: translate(2px, 2px) rotate(4deg) scale(0.96, 1.05); }
+  70% { transform: translate(8px, -2px) rotate(6deg) scale(1.08); }
+}
+.anim-laugh .fa-art { animation: dizzyLaugh 0.9s ease-in-out; }
+@keyframes dizzyLaugh {
+  0%, 100% { transform: rotate(0) translateX(0); }
+  15% { transform: rotate(-8deg) translateX(-8px); }
+  30% { transform: rotate(8deg) translateX(8px); }
+  45% { transform: rotate(-6deg) translateX(-6px); }
+  60% { transform: rotate(6deg) translateX(6px); }
+  75% { transform: rotate(-3deg) translateX(-3px); }
+}
+.anim-squint .fa-art { animation: squintJoy 0.7s ease-in-out; }
+@keyframes squintJoy {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(1.06, 0.94) translateY(6px); }
+  60% { transform: scale(1.06, 0.94) translateY(6px) rotate(-3deg); }
+}
+.anim-burp .fa-art { animation: burpHiccup 0.9s ease-in-out; }
+@keyframes burpHiccup {
+  0%, 100% { transform: scale(1, 1) translateY(0); }
+  25% { transform: scale(1.1, 0.9) translateY(8px); }
+  45% { transform: scale(0.94, 1.1) translateY(-16px); }
+  70% { transform: scale(1.04, 0.96) translateY(4px); }
+}
+.anim-sway .fa-art { animation: danceSway 0.9s ease-in-out infinite alternate; }
+@keyframes danceSway {
+  from { transform: rotate(-7deg) translateY(0); }
+  to { transform: rotate(7deg) translateY(-8px); }
+}
+.anim-leap .fa-art { animation: leapUp 0.6s cubic-bezier(0.34, 1.4, 0.64, 1); }
+@keyframes leapUp {
+  0% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-26px) scale(0.95, 1.1); }
+  65% { transform: translateY(-40px) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* =============================================================== 粒子 */
+.food-crumb, .burst, .heart-pop, .fly-score, .rhythm-ball, .dance-note,
+.wind-puff, .reaction-bubble, .firework, .rainbow-flash {
+  position: absolute;
+  pointer-events: none;
+}
+.food-crumb { z-index: 9; font-size: 18px; animation: crumbFly 0.8s ease-out forwards; }
+@keyframes crumbFly {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(200deg) scale(1.1); opacity: 0; }
+}
+.burst { z-index: 9; font-size: 20px; animation: burstFly 0.95s ease-out forwards; }
+@keyframes burstFly {
+  from { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15); opacity: 0; }
+}
+.heart-pop { z-index: 9; font-size: 26px; animation: heartUp 1.5s ease-out forwards; }
+@keyframes heartUp {
+  from { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: translate(calc(-50% + var(--hx)), calc(-50% + var(--fly-y))) scale(1.15); opacity: 0; }
+}
+.fly-score {
+  z-index: 10;
+  font-size: 28px;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), 0 0 18px rgba(255, 210, 100, 0.9);
+  animation: flyScore 1.05s ease-out forwards;
+}
+@keyframes flyScore {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  25% { transform: translate(-50%, -80%) scale(1.25); opacity: 1; }
+  100% { transform: translate(-50%, -190%) scale(1); opacity: 0; }
+}
+.rhythm-ball { z-index: 9; font-size: 28px; animation: ballFly 0.72s ease-out forwards; }
+@keyframes ballFly {
+  from { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translate(var(--tx), var(--ty)) scale(1.1); opacity: 0; }
+}
+.wind-puff {
+  z-index: 8;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff, rgba(255, 255, 255, 0));
+  opacity: 0.9;
+  animation: windFly 0.7s ease-out forwards;
+}
+@keyframes windFly {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.8); opacity: 0; }
+}
+.reaction-bubble {
+  z-index: 10;
+  font-size: 24px; font-weight: 900; color: #4a3670;
+  background: #fff; border-radius: 999px; padding: 6px 16px;
+  box-shadow: 0 4px 0 rgba(120, 90, 180, 0.25), 0 10px 24px rgba(20, 12, 40, 0.3);
+  animation: bubblePop 1.2s ease both;
+  white-space: nowrap;
+}
+@keyframes bubblePop {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+  80% { transform: translate(-50%, -80%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -120%) scale(0.9); opacity: 0; }
+}
+.rainbow-flash {
+  inset: 0; z-index: 12;
+  background: linear-gradient(120deg, rgba(255, 120, 180, 0.45), rgba(255, 220, 80, 0.45), rgba(120, 240, 180, 0.45), rgba(120, 180, 255, 0.45));
+  background-size: 300% 300%;
+  animation: rainbowFlash 1.2s ease-out forwards;
+}
+@keyframes rainbowFlash {
+  0% { opacity: 0; background-position: 0% 50%; }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; background-position: 100% 50%; }
+}
+.dance-note { z-index: 8; font-size: 26px; animation: noteUp 1.2s ease-out forwards; }
+@keyframes noteUp {
+  from { transform: translate(-50%, -50%) scale(0.5) rotate(-10deg); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translate(calc(-50% + var(--hx)), calc(-50% + var(--fly-y))) scale(1.1) rotate(14deg); opacity: 0; }
+}
+.firework { z-index: 13; font-size: 30px; animation: fireworkPop 1s ease-out forwards; }
+@keyframes fireworkPop {
+  0% { transform: translate(-50%, -50%) scale(0.2) rotate(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(120deg) scale(1.2); opacity: 0; }
+}
+
+/* ============================================================ 獎勵卡 v2 */
+.reveal-bond {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fff5e6, #ffe9d0);
+  box-shadow: 0 3px 0 rgba(180, 130, 60, 0.18);
+}
+.reveal-bond .rb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #6b4400;
+}
+.reveal-bond .rb-head .rb-lv { color: #b16a00; }
+.reveal-bond .rb-head .rb-coins { color: #8a4b00; white-space: nowrap; }
+.reveal-bond .rb-bar {
+  position: relative; width: 100%; height: 14px;
+  border-radius: 999px; background: #f0e0c8; overflow: hidden;
+}
+.reveal-bond .rb-bar i {
+  position: absolute; inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb3d1, #ff7aa8, #ffc93c);
+  transition: width 0.6s ease;
+}
+.reveal-bond .rb-up {
+  font-size: 13px;
+  font-weight: 900;
+  color: #8a3b9e;
+  text-align: center;
+  background: linear-gradient(90deg, #ffe8f6, #e8f4ff, #e8fff0);
+  border-radius: 12px;
+  padding: 6px 10px;
+  animation: bump 1.4s ease-in-out infinite;
+}
+.reveal-kitchen {
+  margin-top: 6px;
+  min-height: 50px;
+  font-size: 16px;
+  padding: 0 18px;
+  align-self: stretch;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========================================================= 獎勵卡微調 */
+.reveal-score { text-align: center; line-height: 1.35; }
+.reveal-facts { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.fact-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: #fff; border-radius: 18px; padding: 11px 14px;
+  box-shadow: 0 3px 0 rgba(120, 90, 180, 0.13);
+  font-size: 15px; font-weight: 700; line-height: 1.42; color: #4a3670;
+  text-align: left;
+  animation: factIn 0.4s var(--ease-bounce) both;
+}
+.fact-row .fr-ico { font-size: 19px; flex: 0 0 auto; }
+.fact-row.locked { color: #b9adcf; background: #f6f1ff; box-shadow: none; }
+@keyframes factIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ============================================================ 小螢幕 */
+@media (max-height: 760px) {
+  .feed-animal .fa-name { font-size: 16px; }
+  .food-card .fc-en { display: none; }
+  .food-card { padding: 8px 4px 8px; border-radius: 20px; }
+  .feed-thought .ft-food { font-size: 32px; }
+  .feed-full-ui, .feed-dance-ui { padding: 10px 14px 12px; gap: 8px; }
+  .feed-full-ui .ffu-prompt, .feed-dance-ui .fdu-title { font-size: 16px; }
+  .feed-full-ui .ffu-actions .btn, .feed-dance-ui .fdu-actions .btn { min-height: 48px; font-size: 16px; }
+  .feed-circle .fc-label { font-size: 26px; }
+}
+@media (max-height: 620px) {
+  .food-card .fc-name { font-size: 12px; }
+  .feed-full-ui .ffu-bar { height: 20px; }
+}
+
+/* 橫向 iPad：較矮，收窄提示 */
+@media (orientation: landscape) and (max-height: 900px) {
+  .feed-tray { width: min(72vw, 500px); }
+  .feed-full-ui, .feed-dance-ui { bottom: calc(10px + var(--safe-b)); }
 }

@@ -45,16 +45,27 @@
   function renderMap() {
     const grid = $('#map-grid');
     if (!grid) return;
+    grid.className = 'map-path-wrap';
     grid.innerHTML = '';
-    LOC.forEach((l) => {
+    // 繪本感蜿蜒小徑 SVG（視覺導引 8 大生態）
+    const trail = document.createElement('div');
+    trail.className = 'map-trail-bg';
+    trail.innerHTML = `<svg viewBox="0 0 360 640" preserveAspectRatio="none" class="map-trail-svg">
+      <path d="M90 70 C 260 110, 290 190, 250 250 S 80 340, 100 410 S 270 480, 240 570" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="10" stroke-dasharray="12 14" stroke-linecap="round"/>
+    </svg>`;
+    grid.appendChild(trail);
+    const listWrap = document.createElement('div');
+    listWrap.className = 'map-grid map-nodes';
+    LOC.forEach((l, idx) => {
       const list = ANIMALS.filter((a) => a.loc === l.id);
       const got = list.filter((a) => C.state.progress.collected[a.id]).length;
       const btn = document.createElement('button');
-      btn.className = 'map-card theme-' + l.theme;
+      btn.className = 'map-card map-node theme-' + l.theme + (idx % 2 === 1 ? ' offset-r' : '');
       btn.innerHTML = `
         <span class="mc-emoji">${l.emoji}</span>
         <span class="mc-zh">${C.placeName(l)}</span>
         <span class="mc-en">${l.en}</span>
+        <div class="mc-count">${got}/${list.length}</div>
         <div class="mc-prog"><i style="width:${Math.round((got / Math.max(1, list.length)) * 100)}%"></i></div>
         ${got === list.length ? '<span class="mc-done">🌟</span>' : ''}`;
       btn.addEventListener('click', () => {
@@ -62,8 +73,42 @@
         A().pop();
         enterPlace(l.id);
       });
-      grid.appendChild(btn);
+      listWrap.appendChild(btn);
     });
+    grid.appendChild(listWrap);
+  }
+
+  /* -------------------------------------------- 輕量純 CSS 生態氛圍粒子 */
+  function buildBiomeFx(theme) {
+    const fx = document.createElement('div');
+    fx.className = 'biome-fx biome-fx-' + theme;
+    const count = theme === 'snow' || theme === 'underwater' ? 14 : 10;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      const left = rndInt(3, 96);
+      const dur = rnd(4.5, 9.5).toFixed(2);
+      const delay = rnd(0, 4.5).toFixed(2);
+      s.style.left = left + '%';
+      s.style.animationDuration = dur + 's';
+      s.style.animationDelay = delay + 's';
+      if (theme === 'snow') {
+        s.className = 'fx-snow';
+        s.textContent = i % 3 === 0 ? '❄' : '•';
+      } else if (theme === 'underwater' || theme === 'sea' || theme === 'river') {
+        s.className = 'fx-bubble';
+        const sz = rndInt(8, 20);
+        s.style.width = sz + 'px';
+        s.style.height = sz + 'px';
+      } else if (theme === 'forest' || theme === 'grass') {
+        s.className = i % 2 === 0 ? 'fx-leaf' : 'fx-spark';
+        if (i % 2 === 0) s.textContent = theme === 'forest' ? '🍃' : '🌾';
+      } else {
+        s.className = 'fx-spark';
+        s.style.top = rndInt(8, 72) + '%';
+      }
+      fx.appendChild(s);
+    }
+    return fx;
   }
 
   /* -------------------------------------------------------------- 場景裝飾 */
@@ -284,10 +329,11 @@
     clearAllTimers();
     if (wipe) { wipe.destroy(); wipe = null; }
 
-    // 背景
+    // 背景 + v2.0 輕量 CSS 氛圍粒子
     const deco = $('#place-deco');
     deco.innerHTML = '';
     deco.appendChild(decoFor(loc));
+    deco.appendChild(buildBiomeFx(loc.theme));
 
     $('#place-name').textContent = C.placeName(loc);
     updatePlaceCount();

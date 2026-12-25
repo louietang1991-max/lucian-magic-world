@@ -91,7 +91,7 @@
         <div class="as-en">${C.escapeHtml(a.en)}</div>
         <div class="reveal-rarity" style="position:static;margin-top:2px;background:${rar.color}">${'★'.repeat(a.rarity)} ${rar.zh}</div>
         <div style="margin-top:6px">${C.starsSvg(ps, 5)}</div>
-        <div style="font-size:13px;color:#a08fc0;font-weight:800">親密度 ${'❤️'.repeat(Math.max(1, (rec.stars || 0) + 1))} · 餵食 ${rec.times || 1} 次</div>
+        <div style="font-size:13px;color:#a08fc0;font-weight:800">${(() => { const bi = window.Profile && window.Profile.bondInfo ? window.Profile.bondInfo(a.id) : { lv: 1, title: '新朋友' }; return `親密度 Lv${bi.lv} ${bi.title} ${'❤️'.repeat(bi.lv)} · 餵食 ${rec.times || 1} 次`; })()}</div>
         <div class="as-facts">${rows}</div>
         <div class="as-actions">
           <button class="btn ghost" data-say="yue">粵語</button>

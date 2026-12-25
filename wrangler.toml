@@ -9,6 +9,9 @@
 
 name = "lucian-magic-world"
 compatibility_date = "2025-01-01"
+routes = [
+  { pattern = "lucian.tang07hk.com", custom_domain = true }
+]
 
 [assets]
 directory = "./dist"

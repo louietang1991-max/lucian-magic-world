@@ -12,6 +12,7 @@
     B: { id: 'B', name: '睇圖案，揀字詞', answerKind: 'word' },
     C: { id: 'C', name: '睇字詞，揀圖案', answerKind: 'picture' },
     D: { id: 'D', name: '聽粵語，揀字詞', answerKind: 'word' },
+    F: { id: 'F', name: '量詞小火車', answerKind: 'train' },
   };
 
   /** 呢個 mode 用唔用有圖嘅題目 */
@@ -21,7 +22,7 @@
       if (C.state.settings.textLang === 'en' && it.zhOnly) return false;
       return true;
     }
-    if (it.zhOnly) return false; // 量詞冇圖，只喺 D 出現
+    if (it.zhOnly) return false; // 量詞冇圖，只喺 D / F 出現
     return true;
   }
 
@@ -47,12 +48,21 @@
     }
     const at = window.buildAnimalTopic();
     list.push({ id: 'zoo', zh: at.zh, en: at.en, emoji: at.emoji, items: at.items, artType: 'animal' });
+    // v2.0 屋企專屬自訂字卡主題（100% 本機 IndexedDB）
+    if (C.state.settings.familyTopicEnabled !== false && window.FamilyDB && window.FamilyDB.buildTopic) {
+      const ft = window.FamilyDB.buildTopic();
+      if (ft && ft.items && ft.items.length) list.push(ft);
+    }
     return list;
   }
 
   function activeTopics() {
     const ids = C.state.settings.topics || [];
-    return allTopics().filter((t) => ids.includes(t.id));
+    const list = allTopics().filter((t) => ids.includes(t.id));
+    // 屋企專屬主題只要開啟且有字卡，自動加入遊戲
+    const ft = allTopics().find((t) => t.id === 'family');
+    if (ft && !list.find((t) => t.id === 'family')) list.push(ft);
+    return list;
   }
 
   function pickTopics() {
@@ -63,6 +73,7 @@
 
   /* ------------------------------------------------------------------ 發音 */
   function audioKey(item, lang) {
+    if (item.topicId === 'family' && item.familyId) return 'fam/' + item.familyId;
     if (item.art && item.art.startsWith('animal:')) {
       return 'a/' + item.art.slice(7) + '/' + lang;
     }
@@ -76,6 +87,9 @@
 
   /* -------------------------------------------------------------- 字／圖 render */
   function picHtml(item) {
+    if (item.photoDataUrl) {
+      return `<div class="ans-pic"><img class="ai-item fam-quiz-img" src="${item.photoDataUrl}" alt="${C.escapeHtml(item.zh || '')}" /></div>`;
+    }
     return `<div class="ans-pic">${window.Art.item(item)}</div>`;
   }
   function wordHtml(item) {
@@ -91,6 +105,54 @@
             <span class="prompt-sub">${C.escapeHtml(item.py || '')}</span>`;
   }
 
+  /* --------------------------------------------------- v2.0 記憶曲線智慧權重 */
+  function itemStat(key) {
+    const items = (C.state.progress.stats && C.state.progress.stats.items) || {};
+    const rec = items[key] || { seen: 0, right: 0, wrong: 0, lastAt: 0 };
+    const mistakes = C.state.progress.mistakes || {};
+    if (mistakes[key] && mistakes[key] > rec.wrong) {
+      return { ...rec, wrong: Number(mistakes[key]) || rec.wrong };
+    }
+    return rec;
+  }
+  function itemWeight(item) {
+    const key = item.topicId + ':' + item.index;
+    const st = itemStat(key);
+    if (!st.seen) return item.topicId === 'family' ? 3.5 : 2.0; // 新字／屋企字優先
+    const acc = st.right / Math.max(1, st.seen);
+    const hours = (Date.now() - (st.lastAt || 0)) / 3600000;
+    let w = 1.0;
+    if (st.wrong > 0) w += st.wrong * 2.5 + (acc < 0.6 ? 2.0 : 0.6);
+    if (hours > 12) w += 1.4;
+    if (st.right >= 3 && st.wrong === 0) w = Math.max(0.55, w * 0.5);
+    return Math.max(0.5, Math.min(18, w));
+  }
+  /** 自適應選項數：新手／剛錯 2 選 1，進步中 3 選 1，熟練 4 選 1 */
+  function adaptiveOptionCount(target) {
+    const st = itemStat(target.topicId + ':' + target.index);
+    const totalQ = Number(C.state.progress.quizzes) || 0;
+    if (st.wrong > st.right || (st.seen === 0 && totalQ < 3)) return 2;
+    if (st.right >= 3 && st.right > st.wrong * 2) return 4;
+    if (st.wrong > 0 || st.seen <= 1) return 3;
+    return 4;
+  }
+  function weightedPickOrder(pool) {
+    const remaining = pool.slice();
+    const out = [];
+    while (remaining.length) {
+      let sum = 0;
+      const ws = remaining.map((it) => { const w = itemWeight(it); sum += w; return w; });
+      let r = Math.random() * sum;
+      let idx = 0;
+      for (let i = 0; i < ws.length; i++) {
+        r -= ws[i];
+        if (r <= 0) { idx = i; break; }
+      }
+      out.push(remaining.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
   /* ------------------------------------------------------------------ 出題 */
   function buildQueue(mode) {
     const m = mode || Q.mode;
@@ -104,7 +166,8 @@
     };
     for (const tp of topics) push(tp.items, tp.id, tp.zh, tp.zhOnly);
     if (!pool.length) for (const tp of allTopics()) push(tp.items, tp.id, tp.zh, tp.zhOnly);
-    return shuffle(pool);
+    // 記憶曲線：高權重題目排入 queue 尾端（pop() 先抽到！）
+    return weightedPickOrder(pool).reverse();
   }
 
   function flatten(topicList) {
@@ -116,6 +179,8 @@
   function nextQuestion() {
     if (!Q.queue.length) Q.queue = buildQueue(Q.mode);
     const target = Q.queue.pop();
+    const optCount = adaptiveOptionCount(target);
+    const needDistractors = Math.max(1, optCount - 1);
     const topics = pickTopics();
     const sameTopic = topics.find((t) => t.id === target.topicId);
     const isTarget = (it) => it.index === target.index && it.topicId === target.topicId;
@@ -124,7 +189,7 @@
     const distractors = [];
     const take = (pool) => {
       for (const it of shuffle(pool)) {
-        if (distractors.length >= 3) return;
+        if (distractors.length >= needDistractors) return;
         if (isTarget(it)) continue;
         // 唔好用同一個 family（例如狐狸 vs 耳郭狐）
         if (target.family && it.family === target.family) continue;
@@ -137,17 +202,16 @@
     // 1) 同一個題目庫
     if (sameTopic) take(sameTopic.items.map((it, i) => ({ ...it, topicId: sameTopic.id, index: i })));
     // 2) 其他已選題目庫
-    if (distractors.length < 3) take(flatten(topics));
-    // 3) 所有題目庫（保證夠 4 個選項）
-    if (distractors.length < 3) take(flatten(allTopics()));
-    while (distractors.length < 3) {
-      // 最後防線：用其他題目庫任意 item（容許重複圖）
+    if (distractors.length < needDistractors) take(flatten(topics));
+    // 3) 所有題目庫（保證夠選項）
+    if (distractors.length < needDistractors) take(flatten(allTopics()));
+    while (distractors.length < needDistractors) {
       const all = flatten(allTopics()).filter((it) => !isTarget(it));
-      const it = pick(all);
+      const it = C.pick(all);
       if (it) distractors.push(it); else break;
     }
     const options = shuffle([target, ...distractors]);
-    Q.cur = { target, options, attempt: 0, answered: false };
+    Q.cur = { target, options, optCount, attempt: 0, answered: false };
     renderQuestion();
   }
 
@@ -185,7 +249,9 @@
       $('#quiz-speaker').classList.add('playing');
       playWord(target).then(() => { const s = $('#quiz-speaker'); if (s) s.classList.remove('playing'); });
     } else if (Q.mode === 'B') {
-      pt.innerHTML = `<span class="prompt-pic">${window.Art.item(target)}</span>`;
+      pt.innerHTML = target.photoDataUrl
+        ? `<span class="prompt-pic"><img class="ai-item fam-quiz-img" src="${target.photoDataUrl}" alt="${C.escapeHtml(target.zh || '')}" /></span>`
+        : `<span class="prompt-pic">${window.Art.item(target)}</span>`;
       ps.textContent = C.state.settings.textLang === 'en' ? 'Which word?' : '邊個字詞係啱嘅？';
       if (C.state.settings.speakLang) A().play(audioKey(target, C.state.settings.speakLang));
     } else {
@@ -204,10 +270,15 @@
       window.AudioKit.preload(keys, 4);
     } catch (e) {}
 
-    // 答案
+    // 答案（支援自適應 2 / 3 / 4 個選項）
     const ansEl = $('#quiz-answers');
     const picAnswers = Q.mode === 'A' || Q.mode === 'C';
-    ansEl.className = 'answers ' + (picAnswers ? 'cols-2' : (C.state.settings.textLang === 'en' ? 'cols-1' : 'cols-2'));
+    const nOpt = options.length;
+    if (picAnswers) {
+      ansEl.className = 'answers ' + (nOpt === 2 ? 'cols-2-one' : nOpt === 3 ? 'cols-3-smart' : 'cols-2');
+    } else {
+      ansEl.className = 'answers ' + (C.state.settings.textLang === 'en' ? 'cols-1' : (nOpt === 2 ? 'cols-2-one' : nOpt === 3 ? 'cols-3-smart' : 'cols-2'));
+    }
     ansEl.innerHTML = '';
     ansEl.classList.add('q-hide');
     options.forEach((it) => {
@@ -274,24 +345,23 @@
       else nextQuestion();
     } else {
       Q.attempts++;
-      btn.classList.add('wrong');
+      // v2.0 溫柔回饋：零紅叉，輕微搖晃＋輕微發光提示正確答案
+      btn.classList.add('gentle-wrong');
       A().wrong();
       if (C.state.settings.easyMode) {
-        // 輕鬆模式：可以再試
-        feedback('💪');
-        setTimeout(() => btn.classList.remove('wrong'), 600);
+        feedback('🌟');
+        setTimeout(() => btn.classList.remove('gentle-wrong'), 650);
+        // 溫柔發光提示正確答案（唔挫敗！）
+        const rightBtn = $$('#quiz-answers .answer').find((el) => el.dataset.id === target.topicId + ':' + target.index);
+        if (rightBtn) rightBtn.classList.add('gentle-hint');
         setTimeout(() => A().play(C.phrase('try-again')), 240);
-        // 再播一次題目
-        if (Q.mode === 'A') setTimeout(() => playWord(target), 1500);
-        else if (Q.mode === 'C') setTimeout(() => A().play(audioKey(target, C.state.settings.speakLang)), 1500);
+        if (Q.mode === 'A' || Q.mode === 'D') setTimeout(() => playWord(target), 1400);
+        else if (Q.mode === 'C') setTimeout(() => A().play(audioKey(target, C.state.settings.speakLang)), 1400);
       } else {
         Q.locked = true;
-        // 顯示正確答案
-        const rightBtn = $$('#quiz-answers .answer').find((el) => {
-          return el.dataset.id === target.topicId + ':' + target.index;
-        });
+        const rightBtn = $$('#quiz-answers .answer').find((el) => el.dataset.id === target.topicId + ':' + target.index);
         if (rightBtn) rightBtn.classList.add('correct');
-        btn.classList.remove('wrong');
+        btn.classList.remove('gentle-wrong');
         btn.classList.add('dim');
         feedback('💪');
         await sleep(1400);
@@ -316,8 +386,11 @@
     const p = C.state.progress;
     p.fruits += Q.fruits;
     p.fruitsLifetime = (p.fruitsLifetime || 0) + Q.fruits;
+    const coinsBonus = Math.max(3, stars * 3 + 2);
+    if (window.Profile && window.Profile.addCoins) window.Profile.addCoins(coinsBonus, true);
     C.save();
     window.Profile.refreshFruitBars(true);
+    if (window.Profile.refreshCoinBars) window.Profile.refreshCoinBars(true);
 
     // 結算畫面
     const st = $('#result-stars');
@@ -351,6 +424,10 @@
 
   /* ------------------------------------------------------------------ 開始 */
   function startGame(mode, opts) {
+    if (mode === 'F') {
+      if (window.TrainGame && window.TrainGame.start) window.TrainGame.start(opts);
+      return;
+    }
     opts = opts || {};
     Q.mode = mode;
     Q.total = opts.total || 5;
@@ -406,5 +483,5 @@
 
   document.addEventListener('DOMContentLoaded', bind);
 
-  window.LearnGame = { startGame, allTopics, activeTopics };
+  window.LearnGame = { startGame, allTopics, activeTopics, adaptiveOptionCount, itemWeight };
 })();
