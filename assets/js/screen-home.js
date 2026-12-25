@@ -28,7 +28,19 @@
     });
   }
 
+  function applyTimeOfDay() {
+    const h = new Date().getHours();
+    const cls = h >= 6 && h < 10 ? 'tod-morning' : h >= 10 && h < 17 ? 'tod-day' : h >= 17 && h < 20 ? 'tod-sunset' : 'tod-night';
+    ['screen-home', 'screen-island'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('tod-morning', 'tod-day', 'tod-sunset', 'tod-night');
+      el.classList.add(cls);
+    });
+  }
+
   function refreshHome() {
+    applyTimeOfDay();
     const p = C.state.progress;
     const fv = $('#home-fruit-val');
     if (fv) fv.textContent = p.fruits;
@@ -78,4 +90,5 @@
 
   document.addEventListener('DOMContentLoaded', bind);
   window.refreshHome = refreshHome;
+  window.applyTimeOfDay = applyTimeOfDay;
 })();

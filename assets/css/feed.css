@@ -74,6 +74,14 @@
   background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.28), rgba(24, 12, 44, 0.55)), url('../img/scenes/snow.jpg');
   background-size: cover; background-position: center bottom; background-repeat: no-repeat;
 }
+#screen-feed.feed-dino {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.18), rgba(24, 12, 44, 0.42)), url('../img/scenes/dino.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
+}
+#screen-feed.feed-farm {
+  background-image: linear-gradient(180deg, rgba(24, 12, 44, 0.16), rgba(24, 12, 44, 0.38)), url('../img/scenes/farm.jpg');
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
+}
 
 #screen-feed.stage-feed { background-color: transparent; }
 #screen-feed.stage-full {

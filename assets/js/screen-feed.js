@@ -377,7 +377,8 @@
     s.classList.remove('stage-feed', 'stage-full', 'stage-dance', 'stage-done');
     s.classList.remove(
       'feed-beach', 'feed-sea', 'feed-underwater', 'feed-river',
-      'feed-forest', 'feed-grass', 'feed-desert', 'feed-snow'
+      'feed-forest', 'feed-grass', 'feed-desert', 'feed-snow',
+      'feed-dino', 'feed-farm'
     );
     const themeName =
       (F.animal && F.animal.loc) ||
@@ -435,7 +436,11 @@
     const fav = d && d.fav ? d.fav : { emoji: '🍎', zh: '蘋果', en: 'Apple' };
     const food = $('#ft-food');
     const txt = $('#ft-txt');
-    if (food) food.textContent = fav.emoji;
+    if (food) {
+      food.innerHTML = fav.img
+        ? `<img class="food-3d-img" src="${C.escapeHtml(fav.img)}" alt="${C.escapeHtml(C.zh(fav.zh || ''))}" draggable="false" onerror="this.replaceWith(document.createTextNode('${fav.emoji}'))">`
+        : fav.emoji;
+    }
     if (txt) {
       txt.innerHTML = '至愛食物<small>' + C.escapeHtml(C.zh(fav.zh || fav.en || '')) + '</small>';
     }
@@ -501,7 +506,9 @@
       let html = '';
       if (food.kind === 'rainbow') html += '<span class="spark">✨</span>';
       html +=
-        '<span class="fc-emoji">' + food.emoji + '</span>' +
+        '<span class="fc-emoji">' + (food.img
+          ? `<img class="food-3d-img" src="${C.escapeHtml(food.img)}" alt="${C.escapeHtml(C.zh(food.zh || ''))}" draggable="false" onerror="this.replaceWith(document.createTextNode('${food.emoji}'))">`
+          : food.emoji) + '</span>' +
         '<span class="fc-name">' + C.escapeHtml(C.zh(food.zh || food.en || '')) + '</span>' +
         '<span class="fc-en">' + C.escapeHtml(food.en || '') + '</span>';
       card.innerHTML = html;
@@ -566,7 +573,11 @@
   function makeClone(d) {
     const c = document.createElement('div');
     c.className = 'feed-drag';
-    c.textContent = d.food.emoji || '🍎';
+    if (d.food.img) {
+      c.innerHTML = `<img class="food-3d-img" src="${C.escapeHtml(d.food.img)}" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode('${d.food.emoji || '🍎'}'))">`;
+    } else {
+      c.textContent = d.food.emoji || '🍎';
+    }
     c.style.setProperty('--dx', (d.x - 28) + 'px');
     c.style.setProperty('--dy', (d.y - 34) + 'px');
     c.style.setProperty('--sc', '0.85');
@@ -745,7 +756,11 @@
     if (svg) svg.classList.remove('show');
     const fly = document.createElement('div');
     fly.className = 'feed-drag';
-    fly.textContent = food.emoji || '🍎';
+    if (food.img) {
+      fly.innerHTML = `<img class="food-3d-img" src="${C.escapeHtml(food.img)}" alt="" draggable="false" onerror="this.replaceWith(document.createTextNode('${food.emoji || '🍎'}'))">`;
+    } else {
+      fly.textContent = food.emoji || '🍎';
+    }
     const sx = opts.x - 28, sy = opts.y - 34;
     const ex = g.animal.x - 28, ey = g.animal.y - g.animal.s * 0.14 - 34;
     const arc = clamp(Math.abs(sy - ey) * 0.45 + 30, 30, 150);

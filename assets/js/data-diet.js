@@ -6,36 +6,36 @@
 (function () {
   'use strict';
 
-  /* 食物項目（全用原生 Emoji + 中英粵名，零外部資源） */
+  /* 食物項目（v3.0：附 3D 軟膠 WebP 圖示路徑，保留 Emoji 後備） */
   const FOODS = {
-    carrot:     { id: 'carrot',     emoji: '🥕', zh: '紅蘿蔔', en: 'Carrot',     yue: '紅蘿蔔' },
-    leaf:       { id: 'leaf',       emoji: '🥬', zh: '嫩菜葉', en: 'Leafy Greens', yue: '菜葉' },
-    grass:      { id: 'grass',      emoji: '🌿', zh: '青草',   en: 'Grass',      yue: '青草' },
-    bamboo:     { id: 'bamboo',     emoji: '🎋', zh: '竹葉',   en: 'Bamboo',     yue: '竹葉' },
-    fish:       { id: 'fish',       emoji: '🐟', zh: '鮮魚',   en: 'Fish',       yue: '魚仔' },
-    shrimp:     { id: 'shrimp',     emoji: '🦐', zh: '小蝦',   en: 'Shrimp',     yue: '蝦仔' },
-    squid:      { id: 'squid',      emoji: '🦑', zh: '魷魚',   en: 'Squid',      yue: '魷魚' },
-    clam:       { id: 'clam',       emoji: '🦪', zh: '小蜆',   en: 'Clam',       yue: '蜆仔' },
-    seaweed:    { id: 'seaweed',    emoji: '🪸', zh: '海藻',   en: 'Seaweed',    yue: '海藻' },
-    meat:       { id: 'meat',       emoji: '🥩', zh: '大塊肉', en: 'Meat',       yue: '大舊肉' },
-    bone:       { id: 'bone',       emoji: '🍖', zh: '肉骨頭', en: 'Drumstick',  yue: '肉骨' },
-    banana:     { id: 'banana',     emoji: '🍌', zh: '香蕉',   en: 'Banana',     yue: '香蕉' },
-    watermelon: { id: 'watermelon', emoji: '🍉', zh: '西瓜',   en: 'Watermelon', yue: '西瓜' },
-    apple:      { id: 'apple',      emoji: '🍎', zh: '蘋果',   en: 'Apple',      yue: '蘋果' },
-    berry:      { id: 'berry',      emoji: '🍓', zh: '草莓',   en: 'Strawberry', yue: '士多啤梨' },
-    honey:      { id: 'honey',      emoji: '🍯', zh: '蜂蜜',   en: 'Honey',      yue: '蜂蜜' },
-    acorn:      { id: 'acorn',      emoji: '🌰', zh: '堅果',   en: 'Acorn',      yue: '堅果' },
-    corn:       { id: 'corn',       emoji: '🌽', zh: '粟米',   en: 'Corn',       yue: '粟米' },
-    bug:        { id: 'bug',        emoji: '🐛', zh: '小蟲',   en: 'Bug',        yue: '蟲仔' },
-    cricket:    { id: 'cricket',    emoji: '🦗', zh: '蟋蟀',   en: 'Cricket',    yue: '蟋蟀' },
-    flower:     { id: 'flower',     emoji: '🌸', zh: '花蜜',   en: 'Nectar',     yue: '花蜜' },
-    egg:        { id: 'egg',        emoji: '🥚', zh: '雞蛋',   en: 'Egg',        yue: '蛋' },
-    melon:      { id: 'melon',      emoji: '🍈', zh: '蜜瓜',   en: 'Melon',      yue: '蜜瓜' },
-    cactus:     { id: 'cactus',     emoji: '🌵', zh: '仙人掌', en: 'Cactus',     yue: '仙人掌' },
-    lemon:      { id: 'lemon',      emoji: '🍋', zh: '酸檸檬', en: 'Sour Lemon', yue: '酸檸檬' },
-    chili:      { id: 'chili',      emoji: '🌶️', zh: '辣椒',   en: 'Chili',      yue: '辣椒' },
-    onion:      { id: 'onion',      emoji: '🧅', zh: '洋蔥',   en: 'Onion',      yue: '洋蔥' },
-    ice:        { id: 'ice',        emoji: '🧊', zh: '冰粒',   en: 'Ice Cube',   yue: '冰粒' },
+    carrot:     { id: 'carrot',     emoji: '🥕', img: 'assets/img/foods/carrot.webp',     zh: '紅蘿蔔', en: 'Carrot',       yue: '紅蘿蔔' },
+    leaf:       { id: 'leaf',       emoji: '🥬', img: 'assets/img/foods/leaf.webp',       zh: '嫩菜葉', en: 'Leafy Greens', yue: '菜葉' },
+    grass:      { id: 'grass',      emoji: '🌿', img: 'assets/img/foods/grass.webp',      zh: '青草',   en: 'Grass',        yue: '青草' },
+    bamboo:     { id: 'bamboo',     emoji: '🎋', img: 'assets/img/foods/bamboo.webp',     zh: '竹葉',   en: 'Bamboo',       yue: '竹葉' },
+    fish:       { id: 'fish',       emoji: '🐟', img: 'assets/img/foods/fish.webp',       zh: '鮮魚',   en: 'Fish',         yue: '魚仔' },
+    shrimp:     { id: 'shrimp',     emoji: '🦐', img: 'assets/img/foods/shrimp.webp',     zh: '小蝦',   en: 'Shrimp',       yue: '蝦仔' },
+    squid:      { id: 'squid',      emoji: '🦑', img: 'assets/img/foods/squid.webp',      zh: '魷魚',   en: 'Squid',        yue: '魷魚' },
+    clam:       { id: 'clam',       emoji: '🦪', img: 'assets/img/foods/clam.webp',       zh: '小蜆',   en: 'Clam',         yue: '蜆仔' },
+    seaweed:    { id: 'seaweed',    emoji: '🪸', img: 'assets/img/foods/seaweed.webp',    zh: '海藻',   en: 'Seaweed',      yue: '海藻' },
+    meat:       { id: 'meat',       emoji: '🥩', img: 'assets/img/foods/meat.webp',       zh: '大塊肉', en: 'Meat',         yue: '大舊肉' },
+    bone:       { id: 'bone',       emoji: '🍖', img: 'assets/img/foods/bone.webp',       zh: '肉骨頭', en: 'Drumstick',    yue: '肉骨' },
+    banana:     { id: 'banana',     emoji: '🍌', img: 'assets/img/foods/banana.webp',     zh: '香蕉',   en: 'Banana',       yue: '香蕉' },
+    watermelon: { id: 'watermelon', emoji: '🍉', img: 'assets/img/foods/watermelon.webp', zh: '西瓜',   en: 'Watermelon',   yue: '西瓜' },
+    apple:      { id: 'apple',      emoji: '🍎', img: 'assets/img/foods/apple.webp',      zh: '蘋果',   en: 'Apple',        yue: '蘋果' },
+    berry:      { id: 'berry',      emoji: '🍓', img: 'assets/img/foods/berry.webp',      zh: '草莓',   en: 'Strawberry',   yue: '士多啤梨' },
+    honey:      { id: 'honey',      emoji: '🍯', img: 'assets/img/foods/honey.webp',      zh: '蜂蜜',   en: 'Honey',        yue: '蜂蜜' },
+    acorn:      { id: 'acorn',      emoji: '🌰', img: 'assets/img/foods/acorn.webp',      zh: '堅果',   en: 'Acorn',        yue: '堅果' },
+    corn:       { id: 'corn',       emoji: '🌽', img: 'assets/img/foods/corn.webp',       zh: '粟米',   en: 'Corn',         yue: '粟米' },
+    bug:        { id: 'bug',        emoji: '🐛', img: 'assets/img/foods/bug.webp',        zh: '小蟲',   en: 'Bug',          yue: '蟲仔' },
+    cricket:    { id: 'cricket',    emoji: '🦗', img: 'assets/img/foods/cricket.webp',    zh: '蟋蟀',   en: 'Cricket',      yue: '蟋蟀' },
+    flower:     { id: 'flower',     emoji: '🌸', img: 'assets/img/foods/flower.webp',     zh: '花蜜',   en: 'Nectar',       yue: '花蜜' },
+    egg:        { id: 'egg',        emoji: '🥚', img: 'assets/img/foods/egg.webp',        zh: '雞蛋',   en: 'Egg',          yue: '蛋' },
+    melon:      { id: 'melon',      emoji: '🍈', img: 'assets/img/foods/melon.webp',      zh: '蜜瓜',   en: 'Melon',        yue: '蜜瓜' },
+    cactus:     { id: 'cactus',     emoji: '🌵', img: 'assets/img/foods/cactus.webp',     zh: '仙人掌', en: 'Cactus',       yue: '仙人掌' },
+    lemon:      { id: 'lemon',      emoji: '🍋', img: 'assets/img/foods/lemon.webp',      zh: '酸檸檬', en: 'Sour Lemon',   yue: '酸檸檬' },
+    chili:      { id: 'chili',      emoji: '🌶️', img: 'assets/img/foods/chili.webp',      zh: '辣椒',   en: 'Chili',        yue: '辣椒' },
+    onion:      { id: 'onion',      emoji: '🧅', img: 'assets/img/foods/onion.webp',      zh: '洋蔥',   en: 'Onion',        yue: '洋蔥' },
+    ice:        { id: 'ice',        emoji: '🧊', img: 'assets/img/foods/ice.webp',        zh: '冰粒',   en: 'Ice Cube',     yue: '冰粒' },
   };
 
   /* 10 種食性範本（ok / dislike / 預設餵食手感 / 預設絕技） */
@@ -204,6 +204,42 @@
     lynx:         ['carnivore',  'meat',    'hand', 'flip',   'shades'],
     yak:          ['herb',       'grass',   'hand', 'spin',   'crown'],
     ermine:       ['omnivore',   'egg',     'hand', 'flip',   'bow'],
+
+    /* ---------------- 恐龍世界 dino (16) ---------------- */
+    trex:               ['carnivore', 'meat',   'hand', 'flip',   'crown'],
+    triceratops:        ['herb',      'leaf',   'hand', 'spin',   'crown'],
+    stegosaurus:        ['herb',      'leaf',   'hand', 'spin',   'shades'],
+    brachiosaurus:      ['browser',   'leaf',   'toss', 'spin',   'crown'],
+    pterosaur:          ['piscivore', 'fish',   'toss', 'flip',   'shades'],
+    ankylosaurus:       ['herb',      'grass',  'hand', 'spin',   'shades'],
+    velociraptor:       ['carnivore', 'meat',   'hand', 'flip',   'shades'],
+    parasaurolophus:    ['herb',      'melon',  'hand', 'spin',   'bow'],
+    spinosaurus:        ['piscivore', 'fish',   'toss', 'splash', 'crown'],
+    plesiosaur:         ['piscivore', 'fish',   'toss', 'splash', 'crown'],
+    diplodocus:         ['browser',   'leaf',   'toss', 'spin',   'bow'],
+    pachycephalosaurus: ['herb',      'apple',  'hand', 'flip',   'shades'],
+    iguanodon:          ['herb',      'leaf',   'hand', 'spin',   'bow'],
+    allosaurus:         ['carnivore', 'bone',   'hand', 'flip',   'shades'],
+    carnotaurus:        ['carnivore', 'meat',   'hand', 'flip',   'crown'],
+    babyrex:            ['carnivore', 'bone',   'hand', 'flip',   'bow'],
+
+    /* ---------------- 奇趣農場＆人氣明星 farm (16) ---------------- */
+    panda:    ['herb',       'bamboo',     'hand', 'spin',   'crown'],
+    redpanda: ['nutHoney',   'bamboo',     'hand', 'flip',   'bow'],
+    capybara: ['herb',       'watermelon', 'hand', 'splash', 'crown'],
+    koala:    ['herb',       'leaf',       'hand', 'spin',   'bow'],
+    kangaroo: ['herb',       'apple',      'toss', 'flip',   'shades'],
+    kitty:    ['piscivore',  'fish',       'hand', 'flip',   'bow'],
+    corgi:    ['carnivore',  'bone',       'hand', 'flip',   'shades'],
+    piglet:   ['omnivore',   'apple',      'hand', 'spin',   'bow'],
+    cow:      ['herb',       'grass',      'hand', 'spin',   'crown'],
+    sheep:    ['herb',       'grass',      'hand', 'spin',   'bow'],
+    chick:    ['omnivore',   'corn',       'hand', 'flip',   'bow'],
+    pony:     ['herb',       'carrot',     'hand', 'flip',   'crown'],
+    alpaca:   ['herb',       'grass',      'hand', 'spin',   'bow'],
+    hamster:  ['nutHoney',   'acorn',      'hand', 'spin',   'bow'],
+    flamingo: ['piscivore',  'shrimp',     'toss', 'splash', 'crown'],
+    peacock:  ['omnivore',   'berry',      'hand', 'spin',   'crown'],
   };
 
   /* 特別修正：熊貓唔喺舊名單，若日後加咗會自動用 bamboo；而竹葉亦放喺ok或特殊動物 */
@@ -291,12 +327,12 @@
 
   /* ---------------- 動物島 6 款互動玩具商店 ---------------- */
   const ISLAND_TOYS = [
-    { id: 'picnic',   emoji: '🧺', zh: '野餐墊',   en: 'Picnic Mat',     cost: 10, desc: '請動物過嚟一齊開茶會！', defaultPos: { x: 24, y: 74 } },
-    { id: 'slide',    emoji: '🛝', zh: '彩虹滑梯', en: 'Rainbow Slide',  cost: 15, desc: '瀡滑梯啦，動物開心跳起！', defaultPos: { x: 76, y: 54 } },
-    { id: 'bubbles',  emoji: '🫧', zh: '泡泡機',   en: 'Bubble Machine', cost: 15, desc: '噴滿屏可戳破嘅彩虹泡泡！', defaultPos: { x: 22, y: 48 } },
-    { id: 'lights',   emoji: '✨', zh: '星星燈串', en: 'Starry Lights',  cost: 20, desc: '點亮成座島嘅閃閃星星燈！', defaultPos: { x: 50, y: 30 } },
-    { id: 'train',    emoji: '🚂', zh: '小火車',   en: 'Mini Train',     cost: 25, desc: '嘟嘟！小火車繞住動物島開！', defaultPos: { x: 74, y: 76 } },
-    { id: 'fountain', emoji: '⛲', zh: '彩虹噴泉', en: 'Rainbow Fountain', cost: 25, desc: '噴出閃亮亮嘅七彩水花！', defaultPos: { x: 50, y: 58 } },
+    { id: 'picnic',   emoji: '🧺', img: 'assets/img/toys/picnic.webp',   zh: '野餐墊',   en: 'Picnic Mat',       cost: 10, desc: '請動物過嚟一齊開茶會！', defaultPos: { x: 24, y: 74 } },
+    { id: 'slide',    emoji: '🛝', img: 'assets/img/toys/slide.webp',    zh: '彩虹滑梯', en: 'Rainbow Slide',    cost: 15, desc: '瀡滑梯啦，動物開心跳起！', defaultPos: { x: 76, y: 54 } },
+    { id: 'bubbles',  emoji: '🫧', img: 'assets/img/toys/bubbles.webp',  zh: '泡泡機',   en: 'Bubble Machine',   cost: 15, desc: '噴滿屏可戳破嘅彩虹泡泡！', defaultPos: { x: 22, y: 48 } },
+    { id: 'lights',   emoji: '✨', img: 'assets/img/toys/lights.webp',   zh: '星星燈串', en: 'Starry Lights',    cost: 20, desc: '點亮成座島嘅閃閃星星燈！', defaultPos: { x: 50, y: 30 } },
+    { id: 'train',    emoji: '🚂', img: 'assets/img/toys/train.webp',    zh: '小火車',   en: 'Mini Train',       cost: 25, desc: '嘟嘟！小火車繞住動物島開！', defaultPos: { x: 74, y: 76 } },
+    { id: 'fountain', emoji: '⛲', img: 'assets/img/toys/fountain.webp', zh: '彩虹噴泉', en: 'Rainbow Fountain', cost: 25, desc: '噴出閃亮亮嘅七彩水花！', defaultPos: { x: 50, y: 58 } },
   ];
 
   /* ---------------- Mode F 量詞／短句小火車題庫 ---------------- */

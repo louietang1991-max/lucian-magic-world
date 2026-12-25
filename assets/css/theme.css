@@ -215,7 +215,7 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border-radius
 #rotate-hint p { font-size: 22px; font-weight: 800; margin-top: 12px; }
 @keyframes rotateWiggle { 0%,100%{transform:rotate(0)} 50%{transform:rotate(90deg)} }
 
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
   #rotate-hint { display: grid; }
 }
 

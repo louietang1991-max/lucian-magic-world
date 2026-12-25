@@ -201,7 +201,7 @@
     });
   }
 
-  const GEAR_HIDE = new Set(['boot', 'home', 'quiz', 'train', 'feed', 'reveal', 'settings', 'family']);
+  const GEAR_HIDE = new Set(['boot', 'home', 'quiz', 'train', 'minigame', 'feed', 'reveal', 'settings', 'family']);
   function updateGear() {
     let el = document.getElementById('gear-fab');
     if (!el) {
@@ -325,6 +325,7 @@
     learn: 'home',
     quiz: 'learn',
     train: 'learn',
+    minigame: 'learn',
     result: 'learn',
     explore: 'home',
     place: 'explore',

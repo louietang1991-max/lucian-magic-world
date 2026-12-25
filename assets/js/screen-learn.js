@@ -13,6 +13,9 @@
     C: { id: 'C', name: '睇字詞，揀圖案', answerKind: 'picture' },
     D: { id: 'D', name: '聽粵語，揀字詞', answerKind: 'word' },
     F: { id: 'F', name: '量詞小火車', answerKind: 'train' },
+    G: { id: 'G', name: '戳泡泡認字', answerKind: 'minigame' },
+    H: { id: 'H', name: '翻翻配對卡', answerKind: 'minigame' },
+    I: { id: 'I', name: '開口吹氣球', answerKind: 'minigame' },
   };
 
   /** 呢個 mode 用唔用有圖嘅題目 */
@@ -426,6 +429,10 @@
   function startGame(mode, opts) {
     if (mode === 'F') {
       if (window.TrainGame && window.TrainGame.start) window.TrainGame.start(opts);
+      return;
+    }
+    if (mode === 'G' || mode === 'H' || mode === 'I') {
+      if (window.MiniGames && window.MiniGames.start) window.MiniGames.start(mode, opts);
       return;
     }
     opts = opts || {};

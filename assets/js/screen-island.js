@@ -222,15 +222,19 @@
     if (!bg) return;
     if (S.tab === 'fav') {
       bg.className = 'island-bg is-meadow';
-      bg.style.backgroundImage = '';
-      if (!bg.querySelector('.is-sky')) bg.innerHTML = MEADOW_HTML;
+      bg.innerHTML = '';
+      bg.style.backgroundImage = `linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 55%, rgba(255,255,255,0.12) 100%), url('assets/img/scenes/island.jpg')`;
+      bg.style.backgroundSize = 'cover';
+      bg.style.backgroundPosition = 'center bottom';
     } else {
       const loc = locations().find((l) => l.id === S.tab);
       const img = (loc && loc.id) ? 'assets/img/scenes/' + loc.id + '.jpg' : '';
       bg.className = 'island-bg is-scene' + (loc ? ' theme-' + loc.id : '');
       bg.innerHTML = '';
+      bg.style.backgroundSize = 'cover';
+      bg.style.backgroundPosition = 'center bottom';
       bg.style.backgroundImage = img
-        ? `linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 46%, rgba(255,255,255,0.26) 100%), url('${img}')`
+        ? `linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 48%, rgba(255,255,255,0.22) 100%), url('${img}')`
         : '';
     }
   }
@@ -337,7 +341,8 @@
       ${acc.ring}
       <span class="ia-shadow" aria-hidden="true"></span>
       <span class="ia-body">
-        <span class="ia-art">${window.Art ? window.Art.animal(a.id) : esc(a.emoji || '🐾')}</span>
+        <span class="ia-art living-breath">${window.Art ? window.Art.animal(a.id) : esc(a.emoji || '🐾')}</span>
+        <span class="animal-shadow-ground" aria-hidden="true"></span>
         ${acc.acc}
       </span>
       <span class="ia-zzz" aria-hidden="true">💤</span>
@@ -701,7 +706,7 @@
       el.setAttribute('aria-label', C.zh(t.zh));
       el.style.left = pos.x + '%';
       el.style.top = pos.y + '%';
-      el.innerHTML = `<span class="toy-ico" aria-hidden="true">${esc(t.emoji)}</span><span class="toy-tag">${esc(C.zh(t.zh))}</span>`;
+      el.innerHTML = `<span class="toy-ico" aria-hidden="true">${t.img ? `<img class="toy-3d-img" src="${esc(t.img)}" alt="${esc(C.zh(t.zh))}" draggable="false" onerror="this.replaceWith(document.createTextNode('${esc(t.emoji)}'))">` : esc(t.emoji)}</span><span class="toy-tag">${esc(C.zh(t.zh))}</span>`;
       bindToyDrag(el, t);
       layer.appendChild(el);
       S.toys.push({ id: t.id, el, t });
@@ -1070,7 +1075,7 @@
     const owned = p.islandToys.includes(t.id);
     const have = coinsNow();
     return `<div class="shop-item${owned ? ' owned' : ''}" data-toy-row="${esc(t.id)}">
-      <span class="si-ico" aria-hidden="true">${esc(t.emoji)}</span>
+      <span class="si-ico" aria-hidden="true">${t.img ? `<img class="toy-3d-img" src="${esc(t.img)}" alt="${esc(C.zh(t.zh))}" draggable="false" onerror="this.replaceWith(document.createTextNode('${esc(t.emoji)}'))">` : esc(t.emoji)}</span>
       <span class="si-info">
         <span class="si-name">${esc(C.zh(t.zh))}</span>
         <span class="si-en">${esc(t.en || '')}</span>

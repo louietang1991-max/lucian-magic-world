@@ -8,18 +8,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="format-detection" content="telephone=no" />
-<meta name="description" content="Lucian 的魔法世界 v2.0 — 為 3 歲半至 4 歲小朋友而設的離線中英普學習樂園：魔法動物島、互動餵食料理機、量詞小火車、家庭字卡工坊。" />
+<meta name="description" content="Lucian 的魔法世界 v3.0 — 為 3 歲半至 4 歲小朋友而設的離線中英普學習樂園：161 隻 3D 動物、恐龍世界、奇趣農場、魔法動物島、互動餵食料理機、量詞小火車、戳泡泡翻翻卡吹氣球、家庭字卡工坊。" />
 <title>Lucian 的魔法世界 · Magic World</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="assets/img/icon-180.png" />
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="assets/css/theme.css?v=341zb0" />
-<link rel="stylesheet" href="assets/css/layout.css?v=341zb0" />
-<link rel="stylesheet" href="assets/css/games.css?v=341zb0" />
-<link rel="stylesheet" href="assets/css/feed.css?v=341zb0" />
-<link rel="stylesheet" href="assets/css/report.css?v=341zb0" />
-<link rel="stylesheet" href="assets/css/island.css?v=341zb0" />
-<link rel="stylesheet" href="assets/css/v2-extras.css?v=341zb0" />
+<link rel="stylesheet" href="assets/css/theme.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/layout.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/games.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/feed.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/report.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/island.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/v2-extras.css?v=39i4lk" />
+<link rel="stylesheet" href="assets/css/v3-visuals.css?v=39i4lk" />
 </head>
 <body>
 <div id="app">
@@ -84,23 +85,23 @@
       <button class="big-card card-explore" data-go="explore">
         <span class="bc-ico">🗺️</span>
         <span class="bc-title">探險地圖</span>
-        <span class="bc-sub">8 大生態尋寶</span>
+        <span class="bc-sub">10 大生態尋寶</span>
       </button>
       <button class="big-card card-learn" data-go="learn">
         <span class="bc-ico">📚</span>
         <span class="bc-title">學習小遊戲</span>
-        <span class="bc-sub">A–D + 🚂 量詞火車</span>
+        <span class="bc-sub">A–I + 🚂 小火車</span>
       </button>
       <button class="big-card card-album" data-go="album">
         <span class="bc-ico">📖</span>
         <span class="bc-title">動物圖鑑</span>
-        <span class="bc-sub" id="album-badge">0/129</span>
+        <span class="bc-sub" id="album-badge">0/161</span>
         <div class="mini-prog"><i id="album-mini-bar" style="width:0%"></i></div>
       </button>
     </div>
 
     <div class="home-biome-wrap">
-      <div class="home-biome-title">一撳直飛 8 大生態</div>
+      <div class="home-biome-title">一撳直飛 10 大生態</div>
       <div class="home-biome-strip" id="home-biome-strip"></div>
     </div>
   </section>
@@ -138,6 +139,21 @@
     <div class="learn-body">
       <p class="learn-hint">揀一個遊戲玩啦！</p>
       <div class="game-list">
+        <button class="game-row game-row-g" data-quiz="G">
+          <span class="gr-icon gr-g">🫧</span>
+          <span class="gr-txt"><b>戳泡泡認字</b><small>聽到邊個字就戳爆邊粒彩虹泡泡！</small></span>
+          <span class="gr-play">▶</span>
+        </button>
+        <button class="game-row game-row-h" data-quiz="H">
+          <span class="gr-icon gr-h">🃏</span>
+          <span class="gr-txt"><b>翻翻配對卡</b><small>3D 翻牌配對圖案同字詞，練觀察記憶力！</small></span>
+          <span class="gr-play">▶</span>
+        </button>
+        <button class="game-row game-row-i" data-quiz="I">
+          <span class="gr-icon gr-i">🎙️</span>
+          <span class="gr-txt"><b>開口吹氣球</b><small>大聲讀出字詞（或撳掣）將氣球吹爆出星星！</small></span>
+          <span class="gr-play">▶</span>
+        </button>
         <button class="game-row game-row-f" data-quiz="F">
           <span class="gr-icon gr-f">🚂</span>
           <span class="gr-txt"><b>量詞小火車</b><small>拖拉正確量詞（輛、隻、朵、本…），火車鳴笛開走！</small></span>
@@ -166,6 +182,16 @@
       </div>
       <div class="topic-preview" id="learn-topics"></div>
     </div>
+  </section>
+
+  <!-- ========================== Mode G/H/I: 互動小遊戲 ========================== -->
+  <section class="screen" id="screen-minigame">
+    <header class="topbar quiz-top">
+      <button class="icon-btn back" id="mg-quit" aria-label="離開">✕</button>
+      <div class="quiz-progress"><div class="qp-dots" id="mg-dots"></div></div>
+      <div class="coin-pill small"><span class="coin-ico">🪙</span><span class="coin-val" data-coin-val>0</span></div>
+    </header>
+    <div class="mg-stage" id="mg-stage"></div>
   </section>
 
   <!-- ========================== Mode F: 量詞小火車 ========================== -->
@@ -257,7 +283,8 @@
   <section class="screen" id="screen-feed">
     <canvas id="feed-canvas"></canvas>
     <div class="feed-animal" id="feed-animal">
-      <div class="fa-art" id="feed-animal-art"></div>
+      <div class="fa-art living-breath" id="feed-animal-art"></div>
+      <div class="animal-shadow-ground soft" aria-hidden="true"></div>
       <div class="fa-name" id="feed-animal-name"></div>
     </div>
     <button class="feed-circle" id="feed-circle" aria-label="圈圈"><span class="fc-shine"></span><span class="fc-label" id="fc-label"></span></button>
@@ -299,7 +326,7 @@
     <header class="topbar">
       <button class="icon-btn back" data-back="home" aria-label="返去">◀</button>
       <h2 class="topbar-title">動物圖鑑</h2>
-      <div class="album-progress" id="album-progress">0/129</div>
+      <div class="album-progress" id="album-progress">0/161</div>
     </header>
     <div class="album-tabs" id="album-tabs"></div>
     <div class="album-grid" id="album-grid"></div>
@@ -380,7 +407,7 @@
         </div>
         <div class="set-group">
           <h3>關於</h3>
-          <p class="set-note">Lucian 的魔法世界 v2.0 · 為 3 歲半至 4 歲小朋友而設<br>100% 離線 PWA · 零追蹤零上傳 · 自訂字卡完全存於本機 IndexedDB。</p>
+          <p class="set-note">Lucian 的魔法世界 v3.0 · 為 3 歲半至 4 歲小朋友而設<br>100% 離線 PWA · 零追蹤零上傳 · 自訂字卡完全存於本機 IndexedDB · 161 隻 3D 動物。</p>
         </div>
       </div>
     </div>
@@ -411,41 +438,44 @@
   <div id="rotate-hint"><div class="rh-inner"><span>📱</span><p>請將手機打直玩</p></div></div>
 </div>
 
-<script src="assets/js/debug-trap.js?v=341zb0"></script>
-<script src="assets/js/data-animals.js?v=341zb0"></script>
-<script src="assets/js/animals-beach.js?v=341zb0"></script>
-<script src="assets/js/animals-sea.js?v=341zb0"></script>
-<script src="assets/js/animals-underwater.js?v=341zb0"></script>
-<script src="assets/js/animals-river.js?v=341zb0"></script>
-<script src="assets/js/animals-forest.js?v=341zb0"></script>
-<script src="assets/js/animals-grass.js?v=341zb0"></script>
-<script src="assets/js/animals-desert.js?v=341zb0"></script>
-<script src="assets/js/animals-snow.js?v=341zb0"></script>
-<script src="assets/js/data-vocab.js?v=341zb0"></script>
-<script src="assets/js/data-diet.js?v=341zb0"></script>
-<script src="assets/js/zhs-map.js?v=341zb0"></script>
-<script src="assets/js/ai-index.js?v=341zb0"></script>
-<script src="assets/js/core.js?v=341zb0"></script>
-<script src="assets/js/artwork.js?v=341zb0"></script>
-<script src="assets/js/audio-manifest.js?v=341zb0"></script>
-<script src="assets/js/audio.js?v=341zb0"></script>
-<script src="assets/js/rhythm.js?v=341zb0"></script>
-<script src="assets/js/family-db.js?v=341zb0"></script>
-<script src="assets/js/sleep-timer.js?v=341zb0"></script>
-<script src="assets/js/kitchen-modal.js?v=341zb0"></script>
-<script src="assets/js/screen-home.js?v=341zb0"></script>
-<script src="assets/js/screen-settings.js?v=341zb0"></script>
-<script src="assets/js/screen-learn.js?v=341zb0"></script>
-<script src="assets/js/screen-train.js?v=341zb0"></script>
-<script src="assets/js/screen-explore.js?v=341zb0"></script>
-<script src="assets/js/screen-feed.js?v=341zb0"></script>
-<script src="assets/js/screen-island.js?v=341zb0"></script>
-<script src="assets/js/screen-album.js?v=341zb0"></script>
-<script src="assets/js/screen-family.js?v=341zb0"></script>
-<script src="assets/js/app.js?v=341zb0"></script>
-<script src="assets/js/i18n.js?v=341zb0"></script>
-<script src="assets/js/music.js?v=341zb0"></script>
-<script src="assets/js/screen-report.js?v=341zb0"></script>
-<script src="assets/js/screen-boot.js?v=341zb0"></script>
+<script src="assets/js/debug-trap.js?v=39i4lk"></script>
+<script src="assets/js/data-animals.js?v=39i4lk"></script>
+<script src="assets/js/animals-beach.js?v=39i4lk"></script>
+<script src="assets/js/animals-sea.js?v=39i4lk"></script>
+<script src="assets/js/animals-underwater.js?v=39i4lk"></script>
+<script src="assets/js/animals-river.js?v=39i4lk"></script>
+<script src="assets/js/animals-forest.js?v=39i4lk"></script>
+<script src="assets/js/animals-grass.js?v=39i4lk"></script>
+<script src="assets/js/animals-desert.js?v=39i4lk"></script>
+<script src="assets/js/animals-snow.js?v=39i4lk"></script>
+<script src="assets/js/animals-dino.js?v=39i4lk"></script>
+<script src="assets/js/animals-farm.js?v=39i4lk"></script>
+<script src="assets/js/data-vocab.js?v=39i4lk"></script>
+<script src="assets/js/data-diet.js?v=39i4lk"></script>
+<script src="assets/js/zhs-map.js?v=39i4lk"></script>
+<script src="assets/js/ai-index.js?v=39i4lk"></script>
+<script src="assets/js/core.js?v=39i4lk"></script>
+<script src="assets/js/artwork.js?v=39i4lk"></script>
+<script src="assets/js/audio-manifest.js?v=39i4lk"></script>
+<script src="assets/js/audio.js?v=39i4lk"></script>
+<script src="assets/js/rhythm.js?v=39i4lk"></script>
+<script src="assets/js/family-db.js?v=39i4lk"></script>
+<script src="assets/js/sleep-timer.js?v=39i4lk"></script>
+<script src="assets/js/kitchen-modal.js?v=39i4lk"></script>
+<script src="assets/js/screen-home.js?v=39i4lk"></script>
+<script src="assets/js/screen-settings.js?v=39i4lk"></script>
+<script src="assets/js/screen-learn.js?v=39i4lk"></script>
+<script src="assets/js/screen-minigames.js?v=39i4lk"></script>
+<script src="assets/js/screen-train.js?v=39i4lk"></script>
+<script src="assets/js/screen-explore.js?v=39i4lk"></script>
+<script src="assets/js/screen-feed.js?v=39i4lk"></script>
+<script src="assets/js/screen-island.js?v=39i4lk"></script>
+<script src="assets/js/screen-album.js?v=39i4lk"></script>
+<script src="assets/js/screen-family.js?v=39i4lk"></script>
+<script src="assets/js/app.js?v=39i4lk"></script>
+<script src="assets/js/i18n.js?v=39i4lk"></script>
+<script src="assets/js/music.js?v=39i4lk"></script>
+<script src="assets/js/screen-report.js?v=39i4lk"></script>
+<script src="assets/js/screen-boot.js?v=39i4lk"></script>
 </body>
 </html>

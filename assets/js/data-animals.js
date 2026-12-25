@@ -378,8 +378,10 @@ window.LOCATIONS = [
   { id: 'river',      zh: '河流',   en: 'River',      emoji: '🏞️', theme: 'river' },
   { id: 'forest',     zh: '森林',   en: 'Forest',     emoji: '🌳', theme: 'forest' },
   { id: 'grass',      zh: '草原',   en: 'Grassland',  emoji: '🌾', theme: 'grass' },
-  { id: 'desert',     zh: '沙漠',   en: 'Desert',     emoji: '🏜️', theme: 'desert' },
-  { id: 'snow',       zh: '雪地',   en: 'Snow',       emoji: '❄️', theme: 'snow' },
+  { id: 'desert',     zh: '沙漠',     en: 'Desert',     emoji: '🏜️', theme: 'desert' },
+  { id: 'snow',       zh: '雪地',     en: 'Snow',       emoji: '❄️', theme: 'snow' },
+  { id: 'dino',       zh: '恐龍世界', en: 'Dino World', emoji: '🦕', theme: 'dino' },
+  { id: 'farm',       zh: '奇趣農場', en: 'Magic Farm', emoji: '🏡', theme: 'farm' },
 ];
 
 window.RARITY = {

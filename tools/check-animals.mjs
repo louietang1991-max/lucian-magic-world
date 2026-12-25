@@ -30,6 +30,8 @@ const FILES = [
   'assets/js/animals-grass.js',
   'assets/js/animals-desert.js',
   'assets/js/animals-snow.js',
+  'assets/js/animals-dino.js',
+  'assets/js/animals-farm.js',
 ];
 const ctx = { window: {}, console };
 vm.createContext(ctx);

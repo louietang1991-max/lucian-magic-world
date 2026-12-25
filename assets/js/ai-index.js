@@ -1,12 +1,21 @@
 /* 自動產生：AI 圖索引（動物 hero / cutout / 題目圖） */
 window.AI_INDEX = {
- "version": "763064143",
+ "version": "219550510",
  "heroes": {
   "albatross": [
    "assets/img/animals/hero-web/albatross_s1.jpg"
   ],
+  "allosaurus": [
+   "assets/img/animals/hero-web/allosaurus_s1.jpg"
+  ],
+  "alpaca": [
+   "assets/img/animals/hero-web/alpaca_s1.jpg"
+  ],
   "angelfish": [
    "assets/img/animals/hero-web/angelfish_s1.jpg"
+  ],
+  "ankylosaurus": [
+   "assets/img/animals/hero-web/ankylosaurus_s1.jpg"
   ],
   "antelope": [
    "assets/img/animals/hero-web/antelope_s1.jpg"
@@ -23,6 +32,9 @@ window.AI_INDEX = {
   "baboon": [
    "assets/img/animals/hero-web/baboon_s1.jpg"
   ],
+  "babyrex": [
+   "assets/img/animals/hero-web/babyrex_s1.jpg"
+  ],
   "badger": [
    "assets/img/animals/hero-web/badger_s1.jpg"
   ],
@@ -30,23 +42,22 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/barracuda_s1.jpg"
   ],
   "bear": [
-   "assets/img/animals/hero-web/bear_s1.jpg",
-   "assets/img/animals/hero-web/bear_s2.jpg",
-   "assets/img/animals/hero-web/bear_s3.jpg"
+   "assets/img/animals/hero-web/bear_s1.jpg"
   ],
   "beaver": [
    "assets/img/animals/hero-web/beaver_s1.jpg"
   ],
   "bee": [
-   "assets/img/animals/hero-web/bee_s1.jpg",
-   "assets/img/animals/hero-web/bee_s2.jpg",
-   "assets/img/animals/hero-web/bee_s3.jpg"
+   "assets/img/animals/hero-web/bee_s1.jpg"
   ],
   "beluga": [
    "assets/img/animals/hero-web/beluga_s1.jpg"
   ],
   "boar": [
    "assets/img/animals/hero-web/boar_s1.jpg"
+  ],
+  "brachiosaurus": [
+   "assets/img/animals/hero-web/brachiosaurus_s1.jpg"
   ],
   "buffalo": [
    "assets/img/animals/hero-web/buffalo_s1.jpg"
@@ -58,15 +69,22 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/butterfly_s1.jpg"
   ],
   "camel": [
-   "assets/img/animals/hero-web/camel_s1.jpg",
-   "assets/img/animals/hero-web/camel_s2.jpg",
-   "assets/img/animals/hero-web/camel_s3.jpg"
+   "assets/img/animals/hero-web/camel_s1.jpg"
+  ],
+  "capybara": [
+   "assets/img/animals/hero-web/capybara_s1.jpg"
+  ],
+  "carnotaurus": [
+   "assets/img/animals/hero-web/carnotaurus_s1.jpg"
   ],
   "catfish": [
    "assets/img/animals/hero-web/catfish_s1.jpg"
   ],
   "cheetah": [
    "assets/img/animals/hero-web/cheetah_s1.jpg"
+  ],
+  "chick": [
+   "assets/img/animals/hero-web/chick_s1.jpg"
   ],
   "chipmunk": [
    "assets/img/animals/hero-web/chipmunk_s1.jpg"
@@ -75,25 +93,25 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/clam_s1.jpg"
   ],
   "clownfish": [
-   "assets/img/animals/hero-web/clownfish_s1.jpg",
-   "assets/img/animals/hero-web/clownfish_s2.jpg",
-   "assets/img/animals/hero-web/clownfish_s3.jpg"
+   "assets/img/animals/hero-web/clownfish_s1.jpg"
   ],
   "cobra": [
    "assets/img/animals/hero-web/cobra_s1.jpg"
   ],
+  "corgi": [
+   "assets/img/animals/hero-web/corgi_s1.jpg"
+  ],
+  "cow": [
+   "assets/img/animals/hero-web/cow_s1.jpg"
+  ],
   "crab": [
-   "assets/img/animals/hero-web/crab_s1.jpg",
-   "assets/img/animals/hero-web/crab_s2.jpg",
-   "assets/img/animals/hero-web/crab_s3.jpg"
+   "assets/img/animals/hero-web/crab_s1.jpg"
   ],
   "crayfish": [
    "assets/img/animals/hero-web/crayfish_s1.jpg"
   ],
   "crocodile": [
-   "assets/img/animals/hero-web/crocodile_s1.jpg",
-   "assets/img/animals/hero-web/crocodile_s2.jpg",
-   "assets/img/animals/hero-web/crocodile_s3.jpg"
+   "assets/img/animals/hero-web/crocodile_s1.jpg"
   ],
   "cuttlefish": [
    "assets/img/animals/hero-web/cuttlefish_s1.jpg"
@@ -101,18 +119,17 @@ window.AI_INDEX = {
   "deer": [
    "assets/img/animals/hero-web/deer_s1.jpg"
   ],
+  "diplodocus": [
+   "assets/img/animals/hero-web/diplodocus_s1.jpg"
+  ],
   "dolphin": [
-   "assets/img/animals/hero-web/dolphin_s1.jpg",
-   "assets/img/animals/hero-web/dolphin_s2.jpg",
-   "assets/img/animals/hero-web/dolphin_s3.jpg"
+   "assets/img/animals/hero-web/dolphin_s1.jpg"
   ],
   "dragonfly": [
    "assets/img/animals/hero-web/dragonfly_s1.jpg"
   ],
   "duck": [
-   "assets/img/animals/hero-web/duck_s1.jpg",
-   "assets/img/animals/hero-web/duck_s2.jpg",
-   "assets/img/animals/hero-web/duck_s3.jpg"
+   "assets/img/animals/hero-web/duck_s1.jpg"
   ],
   "dungbeetle": [
    "assets/img/animals/hero-web/dungbeetle_s1.jpg"
@@ -121,40 +138,31 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/eel_s1.jpg"
   ],
   "elephant": [
-   "assets/img/animals/hero-web/elephant_s1.jpg",
-   "assets/img/animals/hero-web/elephant_s2.jpg",
-   "assets/img/animals/hero-web/elephant_s3.jpg"
+   "assets/img/animals/hero-web/elephant_s1.jpg"
   ],
   "ermine": [
    "assets/img/animals/hero-web/ermine_s1.jpg"
   ],
   "fennec": [
-   "assets/img/animals/hero-web/fennec_s1.jpg",
-   "assets/img/animals/hero-web/fennec_s2.jpg",
-   "assets/img/animals/hero-web/fennec_s3.jpg"
+   "assets/img/animals/hero-web/fennec_s1.jpg"
   ],
   "fiddlercrab": [
-   "assets/img/animals/hero-web/fiddlercrab_s1.jpg",
-   "assets/img/animals/hero-web/fiddlercrab_s2.jpg",
-   "assets/img/animals/hero-web/fiddlercrab_s3.jpg"
+   "assets/img/animals/hero-web/fiddlercrab_s1.jpg"
+  ],
+  "flamingo": [
+   "assets/img/animals/hero-web/flamingo_s1.jpg"
   ],
   "flyingfish": [
-   "assets/img/animals/hero-web/flyingfish_s1.jpg",
-   "assets/img/animals/hero-web/flyingfish_s2.jpg",
-   "assets/img/animals/hero-web/flyingfish_s3.jpg"
+   "assets/img/animals/hero-web/flyingfish_s1.jpg"
   ],
   "forestsnake": [
    "assets/img/animals/hero-web/forestsnake_s1.jpg"
   ],
   "fox": [
-   "assets/img/animals/hero-web/fox_s1.jpg",
-   "assets/img/animals/hero-web/fox_s2.jpg",
-   "assets/img/animals/hero-web/fox_s3.jpg"
+   "assets/img/animals/hero-web/fox_s1.jpg"
   ],
   "frog": [
-   "assets/img/animals/hero-web/frog_s1.jpg",
-   "assets/img/animals/hero-web/frog_s2.jpg",
-   "assets/img/animals/hero-web/frog_s3.jpg"
+   "assets/img/animals/hero-web/frog_s1.jpg"
   ],
   "gazelle": [
    "assets/img/animals/hero-web/gazelle_s1.jpg"
@@ -163,12 +171,13 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/gecko_s1.jpg"
   ],
   "giraffe": [
-   "assets/img/animals/hero-web/giraffe_s1.jpg",
-   "assets/img/animals/hero-web/giraffe_s2.jpg",
-   "assets/img/animals/hero-web/giraffe_s3.jpg"
+   "assets/img/animals/hero-web/giraffe_s1.jpg"
   ],
   "hammerhead": [
    "assets/img/animals/hero-web/hammerhead_s1.jpg"
+  ],
+  "hamster": [
+   "assets/img/animals/hero-web/hamster_s1.jpg"
   ],
   "hedgehog": [
    "assets/img/animals/hero-web/hedgehog_s1.jpg"
@@ -194,16 +203,26 @@ window.AI_INDEX = {
   "hyena": [
    "assets/img/animals/hero-web/hyena_s1.jpg"
   ],
+  "iguanodon": [
+   "assets/img/animals/hero-web/iguanodon_s1.jpg"
+  ],
   "jackrabbit": [
    "assets/img/animals/hero-web/jackrabbit_s1.jpg"
   ],
   "jellyfish": [
-   "assets/img/animals/hero-web/jellyfish_s1.jpg",
-   "assets/img/animals/hero-web/jellyfish_s2.jpg",
-   "assets/img/animals/hero-web/jellyfish_s3.jpg"
+   "assets/img/animals/hero-web/jellyfish_s1.jpg"
   ],
   "jerboa": [
    "assets/img/animals/hero-web/jerboa_s1.jpg"
+  ],
+  "kangaroo": [
+   "assets/img/animals/hero-web/kangaroo_s1.jpg"
+  ],
+  "kitty": [
+   "assets/img/animals/hero-web/kitty_s1.jpg"
+  ],
+  "koala": [
+   "assets/img/animals/hero-web/koala_s1.jpg"
   ],
   "koi": [
    "assets/img/animals/hero-web/koi_s1.jpg"
@@ -212,9 +231,7 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/lionfish_s1.jpg"
   ],
   "lion": [
-   "assets/img/animals/hero-web/lion_s1.jpg",
-   "assets/img/animals/hero-web/lion_s2.jpg",
-   "assets/img/animals/hero-web/lion_s3.jpg"
+   "assets/img/animals/hero-web/lion_s1.jpg"
   ],
   "lobster": [
    "assets/img/animals/hero-web/lobster_s1.jpg"
@@ -238,9 +255,7 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/minnow_s1.jpg"
   ],
   "monkey": [
-   "assets/img/animals/hero-web/monkey_s1.jpg",
-   "assets/img/animals/hero-web/monkey_s2.jpg",
-   "assets/img/animals/hero-web/monkey_s3.jpg"
+   "assets/img/animals/hero-web/monkey_s1.jpg"
   ],
   "morayeel": [
    "assets/img/animals/hero-web/morayeel_s1.jpg"
@@ -255,9 +270,7 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/nautilus_s1.jpg"
   ],
   "octopus": [
-   "assets/img/animals/hero-web/octopus_s1.jpg",
-   "assets/img/animals/hero-web/octopus_s2.jpg",
-   "assets/img/animals/hero-web/octopus_s3.jpg"
+   "assets/img/animals/hero-web/octopus_s1.jpg"
   ],
   "orca": [
    "assets/img/animals/hero-web/orca_s1.jpg"
@@ -272,25 +285,43 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/otter_s1.jpg"
   ],
   "owl": [
-   "assets/img/animals/hero-web/owl_s1.jpg",
-   "assets/img/animals/hero-web/owl_s2.jpg",
-   "assets/img/animals/hero-web/owl_s3.jpg"
+   "assets/img/animals/hero-web/owl_s1.jpg"
+  ],
+  "pachycephalosaurus": [
+   "assets/img/animals/hero-web/pachycephalosaurus_s1.jpg"
+  ],
+  "panda": [
+   "assets/img/animals/hero-web/panda_s1.jpg"
+  ],
+  "parasaurolophus": [
+   "assets/img/animals/hero-web/parasaurolophus_s1.jpg"
   ],
   "parrotfish": [
    "assets/img/animals/hero-web/parrotfish_s1.jpg"
+  ],
+  "peacock": [
+   "assets/img/animals/hero-web/peacock_s1.jpg"
   ],
   "pelican": [
    "assets/img/animals/hero-web/pelican_s1.jpg"
   ],
   "penguin": [
-   "assets/img/animals/hero-web/penguin_s1.jpg",
-   "assets/img/animals/hero-web/penguin_s2.jpg",
-   "assets/img/animals/hero-web/penguin_s3.jpg"
+   "assets/img/animals/hero-web/penguin_s1.jpg"
+  ],
+  "piglet": [
+   "assets/img/animals/hero-web/piglet_s1.jpg"
+  ],
+  "plesiosaur": [
+   "assets/img/animals/hero-web/plesiosaur_s1.jpg"
   ],
   "polarbear": [
-   "assets/img/animals/hero-web/polarbear_s1.jpg",
-   "assets/img/animals/hero-web/polarbear_s2.jpg",
-   "assets/img/animals/hero-web/polarbear_s3.jpg"
+   "assets/img/animals/hero-web/polarbear_s1.jpg"
+  ],
+  "pony": [
+   "assets/img/animals/hero-web/pony_s1.jpg"
+  ],
+  "pterosaur": [
+   "assets/img/animals/hero-web/pterosaur_s1.jpg"
   ],
   "pufferfish": [
    "assets/img/animals/hero-web/pufferfish_s1.jpg"
@@ -305,9 +336,10 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/raccoon_s1.jpg"
   ],
   "rattlesnake": [
-   "assets/img/animals/hero-web/rattlesnake_s1.jpg",
-   "assets/img/animals/hero-web/rattlesnake_s2.jpg",
-   "assets/img/animals/hero-web/rattlesnake_s3.jpg"
+   "assets/img/animals/hero-web/rattlesnake_s1.jpg"
+  ],
+  "redpanda": [
+   "assets/img/animals/hero-web/redpanda_s1.jpg"
   ],
   "reindeer": [
    "assets/img/animals/hero-web/reindeer_s1.jpg"
@@ -325,9 +357,7 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/sailfish_s1.jpg"
   ],
   "salmon": [
-   "assets/img/animals/hero-web/salmon_s1.jpg",
-   "assets/img/animals/hero-web/salmon_s2.jpg",
-   "assets/img/animals/hero-web/salmon_s3.jpg"
+   "assets/img/animals/hero-web/salmon_s1.jpg"
   ],
   "sandcat": [
    "assets/img/animals/hero-web/sandcat_s1.jpg"
@@ -342,9 +372,7 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/sandpiper_s1.jpg"
   ],
   "scorpion": [
-   "assets/img/animals/hero-web/scorpion_s1.jpg",
-   "assets/img/animals/hero-web/scorpion_s2.jpg",
-   "assets/img/animals/hero-web/scorpion_s3.jpg"
+   "assets/img/animals/hero-web/scorpion_s1.jpg"
   ],
   "seaanemone": [
    "assets/img/animals/hero-web/seaanemone_s1.jpg"
@@ -353,27 +381,22 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/seadragon_s1.jpg"
   ],
   "seagull": [
-   "assets/img/animals/hero-web/seagull_s1.jpg",
-   "assets/img/animals/hero-web/seagull_s2.jpg",
-   "assets/img/animals/hero-web/seagull_s3.jpg"
+   "assets/img/animals/hero-web/seagull_s1.jpg"
   ],
   "seahorse": [
-   "assets/img/animals/hero-web/seahorse_s1.jpg",
-   "assets/img/animals/hero-web/seahorse_s2.jpg",
-   "assets/img/animals/hero-web/seahorse_s3.jpg"
+   "assets/img/animals/hero-web/seahorse_s1.jpg"
   ],
   "seal": [
-   "assets/img/animals/hero-web/seal_s1.jpg",
-   "assets/img/animals/hero-web/seal_s2.jpg",
-   "assets/img/animals/hero-web/seal_s3.jpg"
+   "assets/img/animals/hero-web/seal_s1.jpg"
   ],
   "seasnail": [
    "assets/img/animals/hero-web/seasnail_s1.jpg"
   ],
   "shark": [
-   "assets/img/animals/hero-web/shark_s1.jpg",
-   "assets/img/animals/hero-web/shark_s2.jpg",
-   "assets/img/animals/hero-web/shark_s3.jpg"
+   "assets/img/animals/hero-web/shark_s1.jpg"
+  ],
+  "sheep": [
+   "assets/img/animals/hero-web/sheep_s1.jpg"
   ],
   "shrimp": [
    "assets/img/animals/hero-web/shrimp_s1.jpg"
@@ -382,22 +405,22 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/snowleopard_s1.jpg"
   ],
   "snowyowl": [
-   "assets/img/animals/hero-web/snowyowl_s1.jpg",
-   "assets/img/animals/hero-web/snowyowl_s2.jpg",
-   "assets/img/animals/hero-web/snowyowl_s3.jpg"
+   "assets/img/animals/hero-web/snowyowl_s1.jpg"
+  ],
+  "spinosaurus": [
+   "assets/img/animals/hero-web/spinosaurus_s1.jpg"
   ],
   "squid": [
    "assets/img/animals/hero-web/squid_s1.jpg"
   ],
   "squirrel": [
-   "assets/img/animals/hero-web/squirrel_s1.jpg",
-   "assets/img/animals/hero-web/squirrel_s2.jpg",
-   "assets/img/animals/hero-web/squirrel_s3.jpg"
+   "assets/img/animals/hero-web/squirrel_s1.jpg"
   ],
   "starfish": [
-   "assets/img/animals/hero-web/starfish_s1.jpg",
-   "assets/img/animals/hero-web/starfish_s2.jpg",
-   "assets/img/animals/hero-web/starfish_s3.jpg"
+   "assets/img/animals/hero-web/starfish_s1.jpg"
+  ],
+  "stegosaurus": [
+   "assets/img/animals/hero-web/stegosaurus_s1.jpg"
   ],
   "stingray": [
    "assets/img/animals/hero-web/stingray_s1.jpg"
@@ -417,16 +440,23 @@ window.AI_INDEX = {
   "tortoise": [
    "assets/img/animals/hero-web/tortoise_s1.jpg"
   ],
+  "trex": [
+   "assets/img/animals/hero-web/trex_s1.jpg"
+  ],
+  "triceratops": [
+   "assets/img/animals/hero-web/triceratops_s1.jpg"
+  ],
   "tuna": [
    "assets/img/animals/hero-web/tuna_s1.jpg"
   ],
   "turtle": [
-   "assets/img/animals/hero-web/turtle_s1.jpg",
-   "assets/img/animals/hero-web/turtle_s2.jpg",
-   "assets/img/animals/hero-web/turtle_s3.jpg"
+   "assets/img/animals/hero-web/turtle_s1.jpg"
   ],
   "urchin": [
    "assets/img/animals/hero-web/urchin_s1.jpg"
+  ],
+  "velociraptor": [
+   "assets/img/animals/hero-web/velociraptor_s1.jpg"
   ],
   "vulture": [
    "assets/img/animals/hero-web/vulture_s1.jpg"
@@ -441,9 +471,7 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/watersnake_s1.jpg"
   ],
   "whale": [
-   "assets/img/animals/hero-web/whale_s1.jpg",
-   "assets/img/animals/hero-web/whale_s2.jpg",
-   "assets/img/animals/hero-web/whale_s3.jpg"
+   "assets/img/animals/hero-web/whale_s1.jpg"
   ],
   "wolf": [
    "assets/img/animals/hero-web/wolf_s1.jpg"
@@ -455,19 +483,21 @@ window.AI_INDEX = {
    "assets/img/animals/hero-web/yak_s1.jpg"
   ],
   "zebra": [
-   "assets/img/animals/hero-web/zebra_s1.jpg",
-   "assets/img/animals/hero-web/zebra_s2.jpg",
-   "assets/img/animals/hero-web/zebra_s3.jpg"
+   "assets/img/animals/hero-web/zebra_s1.jpg"
   ]
  },
  "cutouts": [
   "albatross",
+  "allosaurus",
+  "alpaca",
   "angelfish",
+  "ankylosaurus",
   "antelope",
   "arcticfox",
   "arctichare",
   "armadillo",
   "baboon",
+  "babyrex",
   "badger",
   "barracuda",
   "bear",
@@ -475,21 +505,28 @@ window.AI_INDEX = {
   "bee",
   "beluga",
   "boar",
+  "brachiosaurus",
   "buffalo",
   "butterfly",
   "butterflyfish",
   "camel",
+  "capybara",
+  "carnotaurus",
   "catfish",
   "cheetah",
+  "chick",
   "chipmunk",
   "clam",
   "clownfish",
   "cobra",
+  "corgi",
+  "cow",
   "crab",
   "crayfish",
   "crocodile",
   "cuttlefish",
   "deer",
+  "diplodocus",
   "dolphin",
   "dragonfly",
   "duck",
@@ -499,6 +536,7 @@ window.AI_INDEX = {
   "ermine",
   "fennec",
   "fiddlercrab",
+  "flamingo",
   "flyingfish",
   "forestsnake",
   "fox",
@@ -507,6 +545,7 @@ window.AI_INDEX = {
   "gecko",
   "giraffe",
   "hammerhead",
+  "hamster",
   "hedgehog",
   "hermitcrab",
   "heron",
@@ -515,9 +554,13 @@ window.AI_INDEX = {
   "horseshoecrab",
   "husky",
   "hyena",
+  "iguanodon",
   "jackrabbit",
   "jellyfish",
   "jerboa",
+  "kangaroo",
+  "kitty",
+  "koala",
   "koi",
   "lion",
   "lionfish",
@@ -539,15 +582,24 @@ window.AI_INDEX = {
   "ostrich",
   "otter",
   "owl",
+  "pachycephalosaurus",
+  "panda",
+  "parasaurolophus",
   "parrotfish",
+  "peacock",
   "pelican",
   "penguin",
+  "piglet",
+  "plesiosaur",
   "polarbear",
+  "pony",
+  "pterosaur",
   "pufferfish",
   "puffin",
   "rabbit",
   "raccoon",
   "rattlesnake",
+  "redpanda",
   "reindeer",
   "rhino",
   "riverturtle",
@@ -566,21 +618,27 @@ window.AI_INDEX = {
   "seal",
   "seasnail",
   "shark",
+  "sheep",
   "shrimp",
   "snowleopard",
   "snowyowl",
+  "spinosaurus",
   "squid",
   "squirrel",
   "starfish",
+  "stegosaurus",
   "stingray",
   "sunfish",
   "swordfish",
   "tarantula",
   "toad",
   "tortoise",
+  "trex",
+  "triceratops",
   "tuna",
   "turtle",
   "urchin",
+  "velociraptor",
   "vulture",
   "walrus",
   "warthog",

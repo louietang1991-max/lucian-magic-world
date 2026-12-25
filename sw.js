@@ -6,7 +6,7 @@
  *   - 語音 mp3：cache-first（immutable，唔會變）
  *   - 其他靜態圖示/背景圖：cache-first + 背景更新（ignoreSearch 保險）
  * ============================================================================= */
-const VERSION = 'lucian-magic-v2.0.0-r341zb0';
+const VERSION = 'lucian-magic-v3.0.0-r39i4lk';
 const CORE = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const CORE = [
   './assets/css/report.css',
   './assets/css/island.css',
   './assets/css/v2-extras.css',
+  './assets/css/v3-visuals.css',
   './assets/js/debug-trap.js',
   './assets/js/data-animals.js',
   './assets/js/animals-beach.js',
@@ -28,6 +29,8 @@ const CORE = [
   './assets/js/animals-grass.js',
   './assets/js/animals-desert.js',
   './assets/js/animals-snow.js',
+  './assets/js/animals-dino.js',
+  './assets/js/animals-farm.js',
   './assets/js/data-vocab.js',
   './assets/js/data-diet.js',
   './assets/js/zhs-map.js',
@@ -43,6 +46,7 @@ const CORE = [
   './assets/js/screen-home.js',
   './assets/js/screen-settings.js',
   './assets/js/screen-learn.js',
+  './assets/js/screen-minigames.js',
   './assets/js/screen-train.js',
   './assets/js/screen-explore.js',
   './assets/js/screen-feed.js',
