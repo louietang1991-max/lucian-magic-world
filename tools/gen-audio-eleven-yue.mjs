@@ -22,8 +22,8 @@ const MANIFEST_PATH = path.join(ROOT, 'assets', 'audio', 'manifest.json');
 const BASE = 'https://api.n1n.ai';
 const MODEL = 'eleven_v4';
 const VOICE_ID = 'EXAVITQu4vr4xnSDxMaL';
-const VOICE_TAG = `${MODEL}:${VOICE_ID}`;
-const CACHE_VER = 'e1';
+const VOICE_TAG = `${MODEL}:${VOICE_ID}:cantonese-tag-v2`;
+const CACHE_VER = 'e2';
 
 const FORCE = process.argv.includes('--force');
 const CONC_ARG = (process.argv.find((a) => a.startsWith('--conc=')) || '').split('=')[1];
@@ -71,6 +71,12 @@ function flushManifestAtomic(manifest) {
   fs.renameSync(tmp, MANIFEST_PATH);
 }
 
+function formatCantoneseInput(text) {
+  const t = String(text || '').trim();
+  if (t.length <= 4) return `[Cantonese] 「${t}」`;
+  return `[Cantonese] ${t}`;
+}
+
 async function synthEleven(text) {
   const backoffs = [1000, 2000, 4000, 8000];
   let lastErr = null;
@@ -85,8 +91,7 @@ async function synthEleven(text) {
         body: JSON.stringify({
           model: MODEL,
           voice: VOICE_ID,
-          input: text,
-          language_code: 'yue',
+          input: formatCantoneseInput(text),
         }),
         signal: AbortSignal.timeout(35000),
       });
@@ -115,6 +120,24 @@ async function synthEleven(text) {
     }
   }
   throw lastErr || new Error('unknown error');
+}
+
+async function synthCantoneseClean(text) {
+  const t = String(text || '').trim();
+  if (t.length > 4) {
+    const buf = await synthEleven(t);
+    return { buf, doubledFallback: false };
+  }
+  const maxSingleBytes = t.length <= 2 ? 25500 : t.length === 3 ? 27500 : 29500;
+  let bestBuf = null;
+  for (let i = 1; i <= 4; i++) {
+    const buf = await synthEleven(t);
+    if (!bestBuf || buf.length < bestBuf.length) bestBuf = buf;
+    if (buf.length <= maxSingleBytes) {
+      return { buf, doubledFallback: false };
+    }
+  }
+  return { buf: bestBuf, doubledFallback: true };
 }
 
 async function main() {
@@ -185,6 +208,7 @@ async function main() {
   let filesWritten = 0;
   let totalBytes = 0;
   let failGroups = 0;
+  let doubledFallbackCount = 0;
   let sinceFlush = 0;
   const failures = [];
   let abortReason = null;
@@ -194,7 +218,8 @@ async function main() {
       const myIdx = idx++;
       const { text, keys } = apiGroups[myIdx];
       try {
-        const buf = await synthEleven(text);
+        const { buf, doubledFallback } = await synthCantoneseClean(text);
+        if (doubledFallback) doubledFallbackCount++;
         for (const k of keys) {
           const entry = manifest[k];
           const dest = filePathFromEntry(entry);
@@ -236,7 +261,8 @@ async function main() {
   const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
     `[eleven-yue] FINISHED ok_groups=${doneGroups}/${apiGroups.length} files_written=${filesWritten} ` +
-    `bytes_mb=${(totalBytes / 1048576).toFixed(2)} fail_groups=${failGroups} elapsed=${elapsed}s`
+    `bytes_mb=${(totalBytes / 1048576).toFixed(2)} fail_groups=${failGroups} ` +
+    `doubled_fallback=${doubledFallbackCount} elapsed=${elapsed}s`
   );
 
   if (failures.length > 0) {
