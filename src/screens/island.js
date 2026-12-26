@@ -104,7 +104,50 @@ function tokenFor(diet, id) {
   return all[h % all.length];
 }
 
-const ACC_EMOJI = { crown: '👑', shades: '🕶️', bow: '🎀' };
+const WIZARD_HAT_SVG = `<svg viewBox="0 0 64 52" aria-hidden="true">
+  <defs>
+    <linearGradient id="wizHatG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f3175"/>
+      <stop offset="100%" stop-color="#1e173d"/>
+    </linearGradient>
+  </defs>
+  <path d="M8 40 Q32 49 56 40 Q46 33 32 32 Q18 33 8 40 Z" fill="#1e173d" stroke="#d4a64a" stroke-width="2"/>
+  <path d="M18 36 L30 4 Q35 2 38 11 L46 36 Z" fill="url(#wizHatG)" stroke="#d4a64a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M18 35 Q32 39 46 35 L45 31 Q32 34 19 31 Z" fill="#f4cf6a"/>
+  <polygon points="32,16 34,21 39,21 35,24 36.5,29 32,26 27.5,29 29,24 25,21 30,21" fill="#ffe99c"/>
+</svg>`;
+
+const MAGIC_GLASSES_SVG = `<svg viewBox="0 0 64 26" aria-hidden="true">
+  <circle cx="19" cy="13" r="10" fill="rgba(255,250,220,0.22)" stroke="#f2c955" stroke-width="3.2"/>
+  <circle cx="45" cy="13" r="10" fill="rgba(255,250,220,0.22)" stroke="#f2c955" stroke-width="3.2"/>
+  <path d="M29 13 Q32 9 35 13" fill="none" stroke="#f2c955" stroke-width="3" stroke-linecap="round"/>
+  <path d="M9 11 L3 9 M55 11 L61 9" stroke="#f2c955" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="15" cy="9" r="2" fill="rgba(255,255,255,0.75)"/>
+  <circle cx="41" cy="9" r="2" fill="rgba(255,255,255,0.75)"/>
+</svg>`;
+
+const ACCESSORIES = [
+  { id: 'wizard',  pos: 'head', svg: WIZARD_HAT_SVG,    yue: '巫師帽',   man: '巫師帽',   en: 'Wizard Hat' },
+  { id: 'crown',   pos: 'head', emoji: '👑',            yue: '小皇冠',   man: '小皇冠',   en: 'Crown' },
+  { id: 'glasses', pos: 'eyes', svg: MAGIC_GLASSES_SVG, yue: '魔法眼鏡', man: '魔法眼鏡', en: 'Glasses' },
+  { id: 'bow',     pos: 'head', emoji: '🎀',            yue: '蝴蝶結',   man: '蝴蝶結',   en: 'Bow' },
+  { id: 'scarf',   pos: 'neck', emoji: '🧣',            yue: '學院圍巾', man: '學院圍巾', en: 'Scarf' },
+  { id: 'shades',  pos: 'eyes', emoji: '🕶️',           yue: '型格墨鏡', man: '帥氣墨鏡', en: 'Shades' },
+  { id: 'none',    pos: 'head', emoji: '✖',             yue: '唔戴',     man: '不戴',     en: 'None' },
+];
+const ACC_BY_ID = Object.fromEntries(ACCESSORIES.map((x) => [x.id, x]));
+const ACC_WEARABLE = ACCESSORIES.filter((x) => x.id !== 'none');
+
+function accHtml(accId) {
+  if (!accId || accId === 'none') return '';
+  const meta = ACC_BY_ID[accId];
+  if (!meta) return '';
+  const inner = meta.svg || meta.emoji || '';
+  return `<span class="isl-acc acc-${meta.pos} acc-${accId}" aria-hidden="true">${inner}</span>`;
+}
+
+const WAND_NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+const WAND_COLORS = ['#ffe87a', '#fff7cc', '#ff9ec4', '#7ce7ff', '#c89bff', '#9bffb0'];
 
 function safeCloseModal() {
   try { Router.closeModal(); } catch (e) { /* no-op */ }
@@ -116,6 +159,20 @@ export function mount(el, params = {}) {
     tab: params.tab || 'fav',
     page: 0,
     lights: false,
+    night: false,
+    wandMode: false,
+    wandCanvas: null,
+    wandBanner: null,
+    wandRaf: null,
+    wandParticles: [],
+    wandDown: false,
+    wandLastSfx: 0,
+    wandLastSpeak: 0,
+    wandNoteIdx: 0,
+    wandHitAt: new Map(),
+    wandBonusEarned: 0,
+    wandSweepHits: new Set(),
+    wandResizeFn: null,
     timers: new Set(),
     intervals: new Set(),
     animals: [],      // { a, el, body, zone, x, y, bornAt, busyUntil }
@@ -128,31 +185,39 @@ export function mount(el, params = {}) {
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="icon-circle-btn" id="island-back" aria-label="${esc(Data.ui('返回', '返回', 'Back'))}">‹</button>
+        <button type="button" class="icon-circle-btn" id="btn-shuffle" aria-label="${esc(Data.ui('換一批', '換一批', 'Shuffle'))}" title="${esc(Data.ui('換一批', '換一批', 'Shuffle'))}">🔄</button>
       </div>
       <div class="topbar-center">
         <span class="pill-title">🏝️ ${esc(Data.ui('我的動物島', '我的動物島', 'Animal Island'))}</span>
       </div>
       <div class="topbar-right">
+        <button type="button" class="icon-circle-btn" id="btn-island-night" aria-label="${esc(Data.ui('切換日夜', '切換日夜', 'Day / Night'))}" aria-pressed="false" title="${esc(Data.ui('切換日夜', '切換日夜', 'Day / Night'))}">🌙</button>
         <span class="stat-pill gold" id="island-coins">🪙 0</span>
       </div>
     </header>
     <div class="island-tabs" id="island-tabs"></div>
     <div class="island-world" id="island-world">
+      <div class="island-night-layer" id="island-night-layer" aria-hidden="true"></div>
       <div class="island-fx-layer" id="island-fx-layer"></div>
     </div>
     <div class="island-bar">
-      <button type="button" class="candy-btn primary" id="btn-toy-shop">🛍️ ${esc(Data.ui('魔法商店', '魔法商店', 'Toy Shop'))}</button>
-      <button type="button" class="candy-btn pink" id="btn-kitchen">🧪 ${esc(Data.ui('魔藥廚房', '魔藥廚房', 'Magic Pot'))}</button>
-      <button type="button" class="candy-btn sky" id="btn-shuffle">🔄 ${esc(Data.ui('換一批', '換一批', 'Shuffle'))}</button>
+      <button type="button" class="candy-btn primary" id="btn-toy-shop">🛍️ ${esc(Data.ui('商店', '商店', 'Shop'))}</button>
+      <button type="button" class="candy-btn pink" id="btn-kitchen">🧪 ${esc(Data.ui('魔藥', '魔藥', 'Pot'))}</button>
+      <button type="button" class="candy-btn purple" id="btn-wand" aria-pressed="false">🪄 ${esc(Data.ui('魔法棒', '魔法棒', 'Wand'))}</button>
+      <button type="button" class="candy-btn sky" id="btn-wardrobe">🎩 ${esc(Data.ui('換裝', '換裝', 'Dress'))}</button>
     </div>`;
 
   const tabsEl = el.querySelector('#island-tabs');
   const worldEl = el.querySelector('#island-world');
+  const nightEl = el.querySelector('#island-night-layer');
   const fxEl = el.querySelector('#island-fx-layer');
   const coinsEl = el.querySelector('#island-coins');
   const backBtn = el.querySelector('#island-back');
+  const nightBtn = el.querySelector('#btn-island-night');
   const shopBtn = el.querySelector('#btn-toy-shop');
   const kitchenBtn = el.querySelector('#btn-kitchen');
+  const wandBtn = el.querySelector('#btn-wand');
+  const wardrobeBtn = el.querySelector('#btn-wardrobe');
   const shuffleBtn = el.querySelector('#btn-shuffle');
 
   /* ---------- 小工具 ---------- */
@@ -186,9 +251,29 @@ export function mount(el, params = {}) {
     const p = Store.getState().progress || {};
     if (!p.collected || typeof p.collected !== 'object') p.collected = {};
     if (!p.islandPlaced || typeof p.islandPlaced !== 'object') p.islandPlaced = {};
+    if (!p.animalAcc || typeof p.animalAcc !== 'object') p.animalAcc = {};
     if (!Array.isArray(p.islandToys)) p.islandToys = [];
     return p;
   };
+
+  function resolveAnimalAcc(a, lv, diet) {
+    const custom = (prog().animalAcc || {})[a.id];
+    if (custom === 'none') return '';
+    if (custom && ACC_BY_ID[custom]) return custom;
+    return lv >= 2 ? tokenFor(diet, a.id) : '';
+  }
+
+  function updateAnimalAccDom(animalId) {
+    const rec = st.animals.find((x) => x.a.id === animalId);
+    if (!rec || !rec.body) return;
+    const oldAcc = rec.body.querySelector('.isl-acc');
+    if (oldAcc) oldAcc.remove();
+    const lv = clamp(num(bondOf(rec.a).lv, 1), 1, 3);
+    const accId = resolveAnimalAcc(rec.a, lv, dietOf(rec.a));
+    if (accId) {
+      rec.body.insertAdjacentHTML('beforeend', accHtml(accId));
+    }
+  }
 
   const refreshCoins = () => {
     if (coinsEl) coinsEl.textContent = `🪙 ${num(prog().coins, 0)}`;
@@ -321,9 +406,9 @@ export function mount(el, params = {}) {
   function renderWorld() {
     clearAnimals();
     clearToys();
-    // 清走世界層入面嘅動物／玩具／空狀態，保留 fx layer
+    // 清走世界層入面嘅動物／玩具／空狀態，保留 night / fx / wand layer
     Array.from(worldEl.children).forEach((c) => {
-      if (c !== fxEl) c.remove();
+      if (c !== fxEl && c !== nightEl && c !== st.wandCanvas && c !== st.wandBanner) c.remove();
     });
     fxEl.innerHTML = '';
 
@@ -371,7 +456,7 @@ export function mount(el, params = {}) {
       const bond = bondOf(a);
       const diet = dietOf(a);
       const lv = clamp(num(bond.lv, 1), 1, 3);
-      const acc = lv >= 2 ? ACC_EMOJI[tokenFor(diet, a.id)] : '';
+      const accId = resolveAnimalAcc(a, lv, diet);
       const pos = pickSeparatedPos(zone, placedPoints, st.tab === 'fav');
       const ex = pos.x;
       const ey = pos.y;
@@ -389,7 +474,7 @@ export function mount(el, params = {}) {
         <span class="isl-shadow" aria-hidden="true"></span>
         <span class="isl-body">
           <img src="${esc(Data.animalCutoutUrl(a.id))}" alt="${esc(animalDisplay(a))}" draggable="false" />
-          ${acc ? `<span class="isl-acc" aria-hidden="true">${acc}</span>` : ''}
+          ${accHtml(accId)}
         </span>
         <span class="isl-lv">Lv${lv}</span>`;
 
@@ -954,18 +1039,386 @@ export function mount(el, params = {}) {
     Router.toast(Data.ui(`第 ${st.page + 1} / ${pages} 批動物 🐾`, `第 ${st.page + 1} / ${pages} 批動物 🐾`, `Group ${st.page + 1} / ${pages} 🐾`), 1200);
   }
 
+  /* ======================================================================
+   *  魔法螢火蟲夜空（Day / Night Sky Toggle）
+   * ====================================================================== */
+  function toggleNight() {
+    if (st.done) return;
+    st.night = !st.night;
+    el.classList.toggle('night-mode', st.night);
+    if (nightBtn) {
+      nightBtn.textContent = st.night ? '☀️' : '🌙';
+      nightBtn.setAttribute('aria-pressed', String(st.night));
+    }
+    if (nightEl) {
+      nightEl.innerHTML = '';
+      if (st.night) {
+        for (let i = 0; i < 14; i++) {
+          const f = document.createElement('span');
+          f.className = 'isl-firefly';
+          f.style.left = `${rand(6, 94).toFixed(1)}%`;
+          f.style.top = `${rand(10, 84).toFixed(1)}%`;
+          f.style.setProperty('--dur', `${rand(4.2, 8.2).toFixed(2)}s`);
+          f.style.setProperty('--delay', `${(-rand(0, 4)).toFixed(2)}s`);
+          f.style.setProperty('--dx', `${randInt(-22, 22)}px`);
+          f.style.setProperty('--dy', `${randInt(-26, -8)}px`);
+          nightEl.appendChild(f);
+        }
+      }
+    }
+    Data.sfx(st.night ? 'star' : 'pop');
+    Router.toast(st.night
+      ? Data.ui('✨ 魔法螢火蟲夜空！', '✨ 魔法螢火蟲夜空！', '✨ Firefly Magic Night!')
+      : Data.ui('☀️ 返到晴朗日頭啦！', '☀️ 回到晴朗白天啦！', '☀️ Sunny Day is back!'), 1400);
+  }
+
+  /* ======================================================================
+   *  互動魔法棒（Magic Wand Sparkle Canvas + Animal Spell Cast）
+   * ====================================================================== */
+  function playWandChime() {
+    if (!Store.getState().settings.sfx) return;
+    const freq = WAND_NOTES[st.wandNoteIdx % WAND_NOTES.length];
+    st.wandNoteIdx++;
+    try {
+      if (window.AudioKit && typeof window.AudioKit._tone === 'function') {
+        window.AudioKit._tone(freq, 0.16, 'triangle', 0.11);
+      } else {
+        Data.sfx('tick');
+      }
+    } catch (e) { /* no-op */ }
+  }
+
+  function spawnWandSparkles(x, y, burst = false) {
+    const count = burst ? 22 : 5;
+    for (let i = 0; i < count; i++) {
+      const ang = burst ? (Math.PI * 2 * i) / count + rand(-0.2, 0.2) : rand(0, Math.PI * 2);
+      const spd = burst ? rand(1.4, 4.4) : rand(0.4, 1.8);
+      st.wandParticles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (burst ? 1.2 : 0.4),
+        size: burst ? rand(5, 11) : rand(4, 8),
+        life: 0,
+        maxLife: burst ? rand(38, 62) : rand(24, 42),
+        color: pickOne(WAND_COLORS),
+        star: burst || Math.random() > 0.35,
+      });
+    }
+    if (st.wandParticles.length > 260) {
+      st.wandParticles.splice(0, st.wandParticles.length - 260);
+    }
+  }
+
+  function drawStar(ctx, x, y, r, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.fillStyle = color;
+    ctx.translate(x, y);
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      const ax = Math.cos(a) * r;
+      const ay = Math.sin(a) * r;
+      const bx = Math.cos(a + Math.PI / 4) * (r * 0.32);
+      const by = Math.sin(a + Math.PI / 4) * (r * 0.32);
+      if (i === 0) ctx.moveTo(ax, ay); else ctx.lineTo(ax, ay);
+      ctx.lineTo(bx, by);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function castWandAt(clientX, clientY) {
+    if (!st.wandCanvas || !st.wandMode) return;
+    const rect = st.wandCanvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    spawnWandSparkles(x, y, false);
+
+    const now = Date.now();
+    if (now - st.wandLastSfx > 130) {
+      st.wandLastSfx = now;
+      playWandChime();
+    }
+
+    st.animals.forEach((rec) => {
+      if (!rec.el || !rec.el.isConnected) return;
+      const r = rec.el.getBoundingClientRect();
+      const pad = 14;
+      if (clientX < r.left - pad || clientX > r.right + pad || clientY < r.top - pad || clientY > r.bottom + pad) return;
+      const lastHit = st.wandHitAt.get(rec.a.id) || 0;
+      if (now - lastHit < 1100) return;
+      st.wandHitAt.set(rec.a.id, now);
+
+      const cx = r.left + r.width / 2 - rect.left;
+      const cy = r.top + r.height / 2 - rect.top;
+      spawnWandSparkles(cx, cy, true);
+      Data.sfx('star');
+      if (now - st.wandLastSpeak > 900) {
+        st.wandLastSpeak = now;
+        try { Data.speakAnimal(rec.a.id); } catch (e) { /* no-op */ }
+      }
+      if (rec.body) {
+        const stunt = pickOne(['spin', 'flip', 'hop']);
+        rec.busyUntil = now + STUNT_MS + 120;
+        rec.body.classList.remove('hop', 'spin', 'flip');
+        void rec.body.offsetWidth;
+        rec.body.classList.add(stunt);
+        later(() => { if (rec.body) rec.body.classList.remove(stunt); rec.busyUntil = 0; }, STUNT_MS);
+      }
+
+      st.wandSweepHits.add(rec.a.id);
+      if (st.wandSweepHits.size >= 3 && st.wandBonusEarned < 10) {
+        st.wandSweepHits.clear();
+        st.wandBonusEarned += 2;
+        Store.addCoins(2);
+        refreshCoins();
+        Data.sfx('firework');
+        Router.toast(Data.ui('✨ 施法成功！+2 金幣 🎆', '✨ 施法成功！+2 金幣 🎆', '✨ Magic cast! +2 Coins 🎆'), 1600);
+      }
+    });
+  }
+
+  function startWand() {
+    if (st.wandMode || st.done) return;
+    st.wandMode = true;
+    if (wandBtn) {
+      wandBtn.classList.add('wand-on');
+      wandBtn.setAttribute('aria-pressed', 'true');
+    }
+    const banner = document.createElement('div');
+    banner.className = 'wand-banner';
+    banner.textContent = Data.ui('🪄 劃過動物施展魔法星星！', '🪄 劃過動物施展魔法星星！', '🪄 Swipe over animals for magic!');
+    worldEl.appendChild(banner);
+    st.wandBanner = banner;
+
+    const cv = document.createElement('canvas');
+    cv.className = 'wand-canvas';
+    worldEl.appendChild(cv);
+    st.wandCanvas = cv;
+
+    const resize = () => {
+      if (!st.wandCanvas || !worldEl) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = worldEl.clientWidth || 390;
+      const h = worldEl.clientHeight || 500;
+      cv.width = Math.max(1, Math.round(w * dpr));
+      cv.height = Math.max(1, Math.round(h * dpr));
+      const ctx = cv.getContext('2d');
+      if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    st.wandResizeFn = resize;
+    window.addEventListener('resize', resize);
+
+    cv.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      st.wandDown = true;
+      castWandAt(e.clientX, e.clientY);
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if (!st.wandDown) return;
+      e.preventDefault();
+      castWandAt(e.clientX, e.clientY);
+    });
+    const endDraw = () => { st.wandDown = false; };
+    cv.addEventListener('pointerup', endDraw);
+    cv.addEventListener('pointercancel', endDraw);
+    cv.addEventListener('pointerleave', endDraw);
+
+    const ctx = cv.getContext('2d');
+    const loop = () => {
+      if (!st.wandMode || st.done) return;
+      const w = worldEl.clientWidth || 390;
+      const h = worldEl.clientHeight || 500;
+      if (ctx) {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = st.wandParticles.length - 1; i >= 0; i--) {
+          const p = st.wandParticles[i];
+          p.life++;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          const t = p.life / p.maxLife;
+          if (t >= 1) {
+            st.wandParticles.splice(i, 1);
+            continue;
+          }
+          const alpha = 1 - t;
+          if (p.star) {
+            drawStar(ctx, p.x, p.y, p.size * (1 - t * 0.35), p.color, alpha);
+          } else {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(1.2, p.size * 0.45 * (1 - t * 0.4)), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+      st.wandRaf = requestAnimationFrame(loop);
+    };
+    st.wandRaf = requestAnimationFrame(loop);
+    Data.sfx('star');
+  }
+
+  function stopWand() {
+    st.wandMode = false;
+    st.wandDown = false;
+    st.wandParticles = [];
+    if (st.wandRaf) {
+      cancelAnimationFrame(st.wandRaf);
+      st.wandRaf = null;
+    }
+    if (st.wandResizeFn) {
+      window.removeEventListener('resize', st.wandResizeFn);
+      st.wandResizeFn = null;
+    }
+    if (st.wandCanvas) {
+      st.wandCanvas.remove();
+      st.wandCanvas = null;
+    }
+    if (st.wandBanner) {
+      st.wandBanner.remove();
+      st.wandBanner = null;
+    }
+    if (wandBtn) {
+      wandBtn.classList.remove('wand-on');
+      wandBtn.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  function toggleWand() {
+    if (st.wandMode) {
+      stopWand();
+      Data.sfx('tap');
+    } else {
+      startWand();
+    }
+  }
+
+  /* ======================================================================
+   *  奇獸換裝間 modal（Creature Wardrobe）
+   * ====================================================================== */
+  function openWardrobe(initialId) {
+    if (st.done) return;
+    const pool = poolForTab();
+    if (!pool.length) {
+      Router.toast(Data.ui('先去探險認識動物朋友啦！', '先去探險認識動物朋友吧！', 'Explore to meet animal friends first!'), 1800);
+      return;
+    }
+    if (st.wandMode) stopWand();
+    Data.sfx('tap');
+
+    // 把現時島上嘅動物排喺最前，其餘已收集動物接喺後面
+    const visibleIds = st.animals.map((r) => r.a.id);
+    const seen = new Set();
+    const list = [];
+    for (const id of visibleIds) {
+      const a = Data.getAnimal(id);
+      if (a && !seen.has(a.id)) { seen.add(a.id); list.push(a); }
+    }
+    for (const a of pool) {
+      if (!seen.has(a.id)) { seen.add(a.id); list.push(a); }
+    }
+    let curId = (initialId && seen.has(initialId)) ? initialId : list[0].id;
+
+    Router.openModal((card, close) => {
+      const accLabel = (acc) => Data.ui(acc.yue, acc.man, acc.en);
+
+      const render = (bounce = false) => {
+        const cur = Data.getAnimal(curId) || list[0];
+        const lv = clamp(num(bondOf(cur).lv, 1), 1, 3);
+        const curAcc = resolveAnimalAcc(cur, lv, dietOf(cur)) || 'none';
+        const curName = animalDisplay(cur);
+
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+            <span class="pill-title">🎩 ${esc(Data.ui('奇獸換裝間', '奇獸換裝間', 'Creature Wardrobe'))}</span>
+            <button type="button" class="icon-circle-btn" data-wd-close aria-label="${esc(Data.ui('閂', '關', 'Close'))}">✕</button>
+          </div>
+          <div class="wd-strip">
+            ${list.map((a) => `
+              <button type="button" class="wd-ani-btn${a.id === cur.id ? ' on' : ''}" data-wd-ani="${esc(a.id)}" aria-label="${esc(animalDisplay(a))}">
+                <img src="${esc(Data.animalCutoutUrl(a.id))}" alt="${esc(animalDisplay(a))}" draggable="false" />
+              </button>`).join('')}
+          </div>
+          <div class="wd-stage">
+            <div class="wd-preview${bounce ? ' pop' : ''}">
+              <img src="${esc(Data.animalCutoutUrl(cur.id))}" alt="${esc(curName)}" draggable="false" />
+              ${accHtml(curAcc === 'none' ? '' : curAcc)}
+            </div>
+            <div class="wd-name">${esc(curName)} <span class="stat-pill" style="font-size:11px;padding:2px 8px">Lv.${lv}</span></div>
+          </div>
+          <div class="wd-grid">
+            ${ACCESSORIES.map((acc) => `
+              <button type="button" class="wd-acc-btn${curAcc === acc.id ? ' on' : ''}" data-wd-acc="${esc(acc.id)}" aria-pressed="${curAcc === acc.id}">
+                <span class="wd-acc-ic acc-${acc.id}" aria-hidden="true">${acc.svg || acc.emoji}</span>
+                <span>${esc(accLabel(acc))}</span>
+              </button>`).join('')}
+          </div>
+          <div class="wd-actions">
+            <button type="button" class="candy-btn purple" data-wd-rand>🎲 ${esc(Data.ui('隨機換裝', '隨機換裝', 'Random'))}</button>
+            <button type="button" class="candy-btn mint" data-wd-close>✓ ${esc(Data.ui('完成', '完成', 'Done'))}</button>
+          </div>`;
+
+        card.querySelectorAll('[data-wd-close]').forEach((b) => b.addEventListener('click', close));
+        card.querySelectorAll('[data-wd-ani]').forEach((b) => {
+          b.addEventListener('click', () => {
+            curId = b.getAttribute('data-wd-ani');
+            Data.sfx('tap');
+            render(true);
+          });
+        });
+        card.querySelectorAll('[data-wd-acc]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const accId = b.getAttribute('data-wd-acc');
+            Store.setAnimalAcc(cur.id, accId);
+            updateAnimalAccDom(cur.id);
+            Data.sfx(accId === 'none' ? 'tap' : 'star');
+            render(true);
+          });
+        });
+        const randBtn = card.querySelector('[data-wd-rand]');
+        if (randBtn) {
+          randBtn.addEventListener('click', () => {
+            const others = ACC_WEARABLE.filter((x) => x.id !== curAcc);
+            const pick = pickOne(others.length ? others : ACC_WEARABLE);
+            Store.setAnimalAcc(cur.id, pick.id);
+            updateAnimalAccDom(cur.id);
+            Data.sfx('star');
+            render(true);
+          });
+        }
+      };
+
+      render(false);
+      return () => {};
+    }, { className: 'wardrobe-modal' });
+  }
+
   /* ---------- 事件 ---------- */
   function onBack() {
     Data.sfx('tap');
     Router.go('home');
   }
-  function onShop() { openShop(); }
-  function onKitchen() { openKitchen(); }
+  function onNight() { toggleNight(); }
+  function onShop() { if (st.wandMode) stopWand(); openShop(); }
+  function onKitchen() { if (st.wandMode) stopWand(); openKitchen(); }
+  function onWand() { toggleWand(); }
+  function onWardrobe() { openWardrobe(); }
   function onShuffle() { shuffleBatch(); }
 
   if (backBtn) backBtn.addEventListener('click', onBack);
+  if (nightBtn) nightBtn.addEventListener('click', onNight);
   if (shopBtn) shopBtn.addEventListener('click', onShop);
   if (kitchenBtn) kitchenBtn.addEventListener('click', onKitchen);
+  if (wandBtn) wandBtn.addEventListener('click', onWand);
+  if (wardrobeBtn) wardrobeBtn.addEventListener('click', onWardrobe);
   if (shuffleBtn) shuffleBtn.addEventListener('click', onShuffle);
 
   /* ---------- 啟動 ---------- */
@@ -981,14 +1434,19 @@ export function mount(el, params = {}) {
   function cleanup() {
     if (st.done) return;
     st.done = true;
+    stopWand();
     clearTimers();
     clearAnimals();
     clearToys();
     if (backBtn) backBtn.removeEventListener('click', onBack);
+    if (nightBtn) nightBtn.removeEventListener('click', onNight);
     if (shopBtn) shopBtn.removeEventListener('click', onShop);
     if (kitchenBtn) kitchenBtn.removeEventListener('click', onKitchen);
+    if (wandBtn) wandBtn.removeEventListener('click', onWand);
+    if (wardrobeBtn) wardrobeBtn.removeEventListener('click', onWardrobe);
     if (shuffleBtn) shuffleBtn.removeEventListener('click', onShuffle);
     if (fxEl) fxEl.innerHTML = '';
+    if (nightEl) nightEl.innerHTML = '';
     safeCloseModal();
   }
 

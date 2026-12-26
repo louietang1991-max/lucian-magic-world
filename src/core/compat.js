@@ -39,6 +39,7 @@
       islandToys: [],
       islandPlaced: {},
       islandFavorites: [],
+      animalAcc: {},
       kitchenUnlockedCount: 0,
       rainbowMeals: 0,
       lastMealName: '',
@@ -120,6 +121,7 @@
     if (!Array.isArray(p.islandToys)) p.islandToys = [];
     if (!p.islandPlaced || typeof p.islandPlaced !== 'object') p.islandPlaced = {};
     if (!Array.isArray(p.islandFavorites)) p.islandFavorites = [];
+    if (!p.animalAcc || typeof p.animalAcc !== 'object') p.animalAcc = {};
     if (raw && raw.progress && raw.progress.coins === undefined) {
       const colN = Object.keys(p.collected).length;
       p.coins = Math.max(20, colN * 3 + (Number(p.feedings) || 0) * 2);

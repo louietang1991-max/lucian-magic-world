@@ -136,6 +136,14 @@ export function togglePlaceToy(toyId, defaultPos) {
   return !!p.islandPlaced[toyId];
 }
 
+export function setAnimalAcc(animalId, accId) {
+  if (!animalId) return;
+  const p = C.state.progress;
+  if (!p.animalAcc || typeof p.animalAcc !== 'object') p.animalAcc = {};
+  p.animalAcc[animalId] = accId || 'none';
+  notify();
+}
+
 export function cookRainbowMeal(name) {
   const p = C.state.progress;
   p.rainbowMeals = C.clamp((p.rainbowMeals || 0) + 1, 0, 99);
