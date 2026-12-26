@@ -129,6 +129,12 @@
     .badge.free {
       background: linear-gradient(180deg, #2b5491, #18325a);
     }
+    .badge.gemini {
+      background: linear-gradient(180deg, #1d6f5f, #0f443a);
+    }
+    .badge.eleven {
+      background: linear-gradient(180deg, #4f3a8f, #2e1f5e);
+    }
     .v-title {
       font-family: var(--font-display);
       font-size: 20px;
@@ -190,20 +196,31 @@
       <div class="eyebrow">✦ LUCIAN'S MAGIC ACADEMY · VOICE HALL ✦</div>
       <h1>粵語配音試聽室</h1>
       <p class="sub">
-        用同一組 4 句魔法學院對白，並排試聽 <strong>MiniMax Speech 2.8 HD（頂級自然香港廣東話）</strong>
-        同遊戲現時免費 <strong>EdgeTTS</strong> 基準聲！聽完話我知你最鍾意邊一號，我就幫你全套換聲 ✨
+        第 2 輪試聽室重點針對<strong>「純正地道香港廣東話、唔帶普通話腔」</strong>！
+        加入 <strong>Google Gemini 3.8 / 3.1 Flash TTS（指令控聲）</strong>
+        同 <strong>ElevenLabs v4 / v3（電影級聲線質感）</strong>，同上一輪 <strong>MiniMax Speech 2.8 HD</strong>
+        及免費 <strong>EdgeTTS</strong> 並排 A/B 比較 ✨
       </p>
       <a class="back-link" href="./">← 返回《Lucian 的魔法世界》</a>
     </header>
 
-    <div class="section-title">✨ MiniMax Speech 2.8 HD（自然度升級候選）</div>
+    <div class="section-title">🌟 Round 2 首推 · Google Gemini 3.8 Flash TTS（純正香港廣東話 · 指令控聲）</div>
+    <div class="grid" id="gemini38-grid"></div>
+
+    <div class="section-title">✨ Round 2 · Google Gemini 3.1 Flash TTS（另一代原生粵語對比）</div>
+    <div class="grid" id="gemini31-grid"></div>
+
+    <div class="section-title">🎙️ Round 2 · ElevenLabs v4 / v3（電影級聲線質感對比）</div>
+    <div class="grid" id="eleven-grid"></div>
+
+    <div class="section-title">📻 Round 1 · MiniMax Speech 2.8 HD（上一輪候選）</div>
     <div class="grid" id="minimax-grid"></div>
 
     <div class="section-title">📌 現有免費 EdgeTTS（對比基準）</div>
     <div class="grid" id="edge-grid"></div>
 
     <div class="tip">
-      💡 揀好之後只需要話我知編號（例如：<strong>「用 1 號溫柔姐姐」</strong> 或 <strong>「用 2 號精靈少女」</strong>），
+      💡 揀好之後只需要話我知編號（例如：<strong>「用 G1 溫柔魔法姐姐」</strong>、<strong>「用 E1 ElevenLabs v4」</strong> 或 <strong>「用 1 號溫柔姐姐」</strong>），
       我就會批量重製全套粵語配音（161 隻動物＋167 個詞彙＋短句＋644 句粵語冷知識），保留原有普通話同英文配音！
     </div>
   </div>
@@ -215,37 +232,59 @@
       { id: 'C', tag: '知識', text: '海龜游水好叻，但係喺沙灘行路就慢吞吞㗎！' },
       { id: 'D', tag: '單字', text: '大熊貓' },
     ];
+    const GEMINI38 = [
+      { key: 'g38_aoede', ext: 'wav', num: 'G1', title: '溫柔魔法姐姐', desc: 'Gemini 3.8 · Aoede · 幼稚園老師講繪本', badge: '首推 · 3.8', badgeClass: 'gemini' },
+      { key: 'g38_leda',  ext: 'wav', num: 'G2', title: '活潑小精靈',   desc: 'Gemini 3.8 · Leda · 輕快有童趣',       badge: '童趣 · 3.8', badgeClass: 'gemini' },
+      { key: 'g38_kore',  ext: 'wav', num: 'G3', title: '親切故事姐姐', desc: 'Gemini 3.8 · Kore · 清晰溫和講解',     badge: '清晰 · 3.8', badgeClass: 'gemini' },
+      { key: 'g38_puck',  ext: 'wav', num: 'G4', title: '鬼馬冒險哥哥', desc: 'Gemini 3.8 · Puck · 生動卡通男聲',     badge: '男聲 · 3.8', badgeClass: 'gemini' },
+    ];
+    const GEMINI31 = [
+      { key: 'g31_aoede',  ext: 'wav', num: 'G5', title: '溫柔姐姐 3.1', desc: 'Gemini 3.1 Flash · Aoede · 同聲跨代對比', badge: '3.1 對比', badgeClass: 'gemini' },
+      { key: 'g31_zephyr', ext: 'wav', num: 'G6', title: '輕快精靈 3.1', desc: 'Gemini 3.1 Flash · Zephyr · 活潑輕盈',    badge: '3.1 對比', badgeClass: 'gemini' },
+    ];
+    const ELEVEN = [
+      { key: 'el4_sarah', ext: 'mp3', num: 'E1', title: 'ElevenLabs v4 · Sarah', desc: 'eleven_v4 · 溫暖自然女聲',   badge: 'v4 旗艦', badgeClass: 'eleven' },
+      { key: 'el4_lily',  ext: 'mp3', num: 'E2', title: 'ElevenLabs v4 · Lily',  desc: 'eleven_v4 · 細膩物語女聲',   badge: 'v4 旗艦', badgeClass: 'eleven' },
+      { key: 'el3_sarah', ext: 'mp3', num: 'E3', title: 'ElevenLabs v3 · Sarah', desc: 'eleven_v3 · 與 v4 同聲對比', badge: 'v3 對比', badgeClass: 'eleven' },
+    ];
     const MINIMAX = [
-      { key: 'gentle_lady', num: '1 號', title: '溫柔姐姐', desc: '溫暖柔和 · 最似幼稚園老師陪讀', badge: '推薦 · 女聲' },
-      { key: 'cute_girl',   num: '2 號', title: '精靈少女', desc: '活潑輕快 · 最有卡通小精靈童趣', badge: '推薦 · 童趣' },
-      { key: 'kind_woman',  num: '3 號', title: '故事姨姨', desc: '親切穩重 · 講長篇冷知識好耐聽', badge: '女聲 · 溫婉' },
-      { key: 'playful_man', num: '4 號', title: '鬼馬哥哥', desc: '生動搞怪 · 好似卡通冒險拍檔', badge: '男聲 · 活潑' },
+      { key: 'gentle_lady', ext: 'mp3', num: '1 號', title: '溫柔姐姐', desc: '溫暖柔和 · 最似幼稚園老師陪讀', badge: 'Round 1' },
+      { key: 'cute_girl',   ext: 'mp3', num: '2 號', title: '精靈少女', desc: '活潑輕快 · 最有卡通小精靈童趣', badge: 'Round 1' },
+      { key: 'kind_woman',  ext: 'mp3', num: '3 號', title: '故事姨姨', desc: '親切穩重 · 講長篇冷知識好耐聽', badge: 'Round 1' },
+      { key: 'playful_man', ext: 'mp3', num: '4 號', title: '鬼馬哥哥', desc: '生動搞怪 · 好似卡通冒險拍檔', badge: 'Round 1' },
     ];
     const EDGE = [
-      { key: 'edge_hiaumaan', num: '基準 A', title: '曉曼（現時使用中）', desc: '免費 EdgeTTS 女聲（目前遊戲粵語）', badge: '現用基準', free: true },
-      { key: 'edge_wanlung',  num: '基準 B', title: '雲龍（免費男聲）', desc: '免費 EdgeTTS 男聲（講故事感覺）', badge: '免費男聲', free: true },
+      { key: 'edge_hiaumaan', ext: 'mp3', num: '基準 A', title: '曉曼（現時使用中）', desc: '免費 EdgeTTS 女聲（目前遊戲粵語）', badge: '現用基準', free: true },
+      { key: 'edge_wanlung',  ext: 'mp3', num: '基準 B', title: '雲龍（免費男聲）', desc: '免費 EdgeTTS 男聲（講故事感覺）', badge: '免費男聲', free: true },
     ];
 
     function renderList(el, list, isBase) {
-      el.innerHTML = list.map((v) => `
+      el.innerHTML = list.map((v) => {
+        const ext = v.ext || 'mp3';
+        const bCls = v.badgeClass || (v.free ? 'free' : '');
+        return `
         <section class="card${isBase ? ' baseline' : ''}">
           <div class="card-head">
             <div>
               <h2 class="v-title">${v.num} · ${v.title}</h2>
               <p class="v-desc">${v.desc}</p>
             </div>
-            <span class="badge${v.free ? ' free' : ''}">${v.badge}</span>
+            <span class="badge${bCls ? ' ' + bCls : ''}">${v.badge}</span>
           </div>
           ${LINES.map((l) => `
             <div class="line">
               <div class="line-meta"><span class="line-tag">${l.tag}</span><span>${l.text}</span></div>
-              <audio controls preload="none" src="assets/audio/audition/${v.key}_${l.id}.mp3"></audio>
+              <audio controls preload="none" src="assets/audio/audition/${v.key}_${l.id}.${ext}"></audio>
             </div>
           `).join('')}
         </section>
-      `).join('');
+      `;
+      }).join('');
     }
 
+    renderList(document.getElementById('gemini38-grid'), GEMINI38, false);
+    renderList(document.getElementById('gemini31-grid'), GEMINI31, false);
+    renderList(document.getElementById('eleven-grid'), ELEVEN, false);
     renderList(document.getElementById('minimax-grid'), MINIMAX, false);
     renderList(document.getElementById('edge-grid'), EDGE, true);
 

@@ -1,0 +1,409 @@
+{
+  "generatedAt": "2026-12-26T01:40:57.455Z",
+  "lines": [
+    {
+      "id": "A",
+      "label": "開場歡迎",
+      "text": "哈囉！我係魔法學院嘅小精靈，一齊去搵奇獸朋友啦！"
+    },
+    {
+      "id": "B",
+      "label": "讚賞慶祝",
+      "text": "嘩！好叻呀！佢好鍾意食呢個呀，一齊拍手慶祝啦！"
+    },
+    {
+      "id": "C",
+      "label": "動物知識",
+      "text": "海龜游水好叻，但係喺沙灘行路就慢吞吞㗎！"
+    },
+    {
+      "id": "D",
+      "label": "單字朗讀",
+      "text": "大熊貓"
+    }
+  ],
+  "gemini": [
+    {
+      "key": "g38_aoede",
+      "model": "gemini-3.8-flash-tts",
+      "requestedVoice": "Aoede",
+      "title": "溫柔魔法姐姐",
+      "ext": "wav",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "g38_aoede_A.wav",
+          "bytes": 346604,
+          "durationSec": 7.22,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede"
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "g38_aoede_B.wav",
+          "bytes": 298640,
+          "durationSec": 6.06,
+          "mimeType": "audio/wav",
+          "usedVoice": "Aoede"
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "g38_aoede_C.wav",
+          "bytes": 295724,
+          "durationSec": 6.16,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede"
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "g38_aoede_D.wav",
+          "bytes": 70124,
+          "durationSec": 1.46,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede",
+          "shortPromptFallback": 1
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "g38_leda",
+      "model": "gemini-3.8-flash-tts",
+      "requestedVoice": "Leda",
+      "title": "活潑小精靈",
+      "ext": "wav",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "g38_leda_A.wav",
+          "bytes": 233804,
+          "durationSec": 4.87,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Leda"
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "g38_leda_B.wav",
+          "bytes": 221804,
+          "durationSec": 4.62,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Leda"
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "g38_leda_C.wav",
+          "bytes": 255404,
+          "durationSec": 5.32,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Leda"
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "g38_leda_D.wav",
+          "bytes": 54284,
+          "durationSec": 1.13,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Leda",
+          "shortPromptFallback": 1
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "g38_kore",
+      "model": "gemini-3.8-flash-tts",
+      "requestedVoice": "Kore",
+      "title": "親切故事姐姐",
+      "ext": "wav",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "g38_kore_A.wav",
+          "bytes": 215084,
+          "durationSec": 4.48,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Kore"
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "g38_kore_B.wav",
+          "bytes": 292364,
+          "durationSec": 6.09,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Kore"
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "g38_kore_C.wav",
+          "bytes": 253964,
+          "durationSec": 5.29,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Kore"
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "g38_kore_D.wav",
+          "bytes": 61964,
+          "durationSec": 1.29,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Kore"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "g38_puck",
+      "model": "gemini-3.8-flash-tts",
+      "requestedVoice": "Puck",
+      "title": "鬼馬冒險哥哥",
+      "ext": "wav",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "g38_puck_A.wav",
+          "bytes": 224204,
+          "durationSec": 4.67,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Puck"
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "g38_puck_B.wav",
+          "bytes": 230924,
+          "durationSec": 4.81,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Puck"
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "g38_puck_C.wav",
+          "bytes": 298124,
+          "durationSec": 6.21,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Puck"
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "g38_puck_D.wav",
+          "bytes": 52844,
+          "durationSec": 1.1,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Puck"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "g31_aoede",
+      "model": "gemini-3.1-flash-tts-preview",
+      "requestedVoice": "Aoede",
+      "title": "溫柔姐姐 3.1",
+      "ext": "wav",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "g31_aoede_A.wav",
+          "bytes": 293804,
+          "durationSec": 6.12,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede"
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "g31_aoede_B.wav",
+          "bytes": 320684,
+          "durationSec": 6.68,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede"
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "g31_aoede_C.wav",
+          "bytes": 280364,
+          "durationSec": 5.84,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede"
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "g31_aoede_D.wav",
+          "bytes": 94124,
+          "durationSec": 1.96,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Aoede"
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "g31_zephyr",
+      "model": "gemini-3.1-flash-tts-preview",
+      "requestedVoice": "Zephyr",
+      "title": "輕快精靈 3.1",
+      "ext": "wav",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "g31_zephyr_A.wav",
+          "bytes": 261164,
+          "durationSec": 5.44,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Zephyr"
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "g31_zephyr_B.wav",
+          "bytes": 240044,
+          "durationSec": 5,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Zephyr"
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "g31_zephyr_C.wav",
+          "bytes": 307244,
+          "durationSec": 6.4,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Zephyr"
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "g31_zephyr_D.wav",
+          "bytes": 86444,
+          "durationSec": 1.8,
+          "mimeType": "audio/l16; rate=24000; channels=1",
+          "usedVoice": "Zephyr"
+        }
+      ],
+      "ok": true
+    }
+  ],
+  "eleven": [
+    {
+      "key": "el4_sarah",
+      "model": "eleven_v4",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "title": "ElevenLabs v4 · Sarah",
+      "ext": "mp3",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "el4_sarah_A.mp3",
+          "bytes": 76529
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "el4_sarah_B.mp3",
+          "bytes": 77783
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "el4_sarah_C.mp3",
+          "bytes": 85724
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "el4_sarah_D.mp3",
+          "bytes": 20105
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "el4_lily",
+      "model": "eleven_v4",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "title": "ElevenLabs v4 · Lily",
+      "ext": "mp3",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "el4_lily_A.mp3",
+          "bytes": 75275
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "el4_lily_B.mp3",
+          "bytes": 79037
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "el4_lily_C.mp3",
+          "bytes": 84470
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "el4_lily_D.mp3",
+          "bytes": 23030
+        }
+      ],
+      "ok": true
+    },
+    {
+      "key": "el3_sarah",
+      "model": "eleven_v3",
+      "voiceId": "EXAVITQu4vr4xnSDxMaL",
+      "title": "ElevenLabs v3 · Sarah",
+      "ext": "mp3",
+      "samples": [
+        {
+          "ok": true,
+          "id": "A",
+          "file": "el3_sarah_A.mp3",
+          "bytes": 82798
+        },
+        {
+          "ok": true,
+          "id": "B",
+          "file": "el3_sarah_B.mp3",
+          "bytes": 82798
+        },
+        {
+          "ok": true,
+          "id": "C",
+          "file": "el3_sarah_C.mp3",
+          "bytes": 74021
+        },
+        {
+          "ok": true,
+          "id": "D",
+          "file": "el3_sarah_D.mp3",
+          "bytes": 24284
+        }
+      ],
+      "ok": true
+    }
+  ]
+}
