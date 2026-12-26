@@ -1,7 +1,7 @@
 /* =========================================================================
  *  sw.js — 《Lucian 的魔法世界》v4.0 100% 離線 PWA Service Worker
  * ========================================================================= */
-const VERSION = 'lucian-magic-v5.2.0-eleven-v4-yue';
+const VERSION = 'lucian-magic-v5.3.0-hk-hybrid';
 
 const PRECACHE = [
   './',

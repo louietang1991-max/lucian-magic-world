@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@andresaya/edge-tts": "^1.9.1",
+    "@breezystack/lamejs": "^1.2.7",
     "jszip": "^3.10.2",
     "opencc-js": "^1.4.2",
     "puppeteer-core": "^23.11.1",
