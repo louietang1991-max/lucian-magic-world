@@ -12,7 +12,14 @@ export function mount(el, params = {}) {
   const zh = C.zh;
 
   el.innerHTML = `
+    <div class="boot-candles" aria-hidden="true">
+      <span class="candle c1"><i></i></span>
+      <span class="candle c2"><i></i></span>
+      <span class="candle c3"><i></i></span>
+      <span class="candle c4"><i></i></span>
+    </div>
     <div class="boot-badge"><img src="assets/img/icon.svg" alt="" draggable="false" /></div>
+    <div class="boot-crest-label">✦ LUCIAN'S MAGIC ACADEMY ✦</div>
     <h1 class="boot-title">${esc(zh('Lucian 的魔法世界'))}</h1>
     <p class="boot-sub">${esc(Data.ui('一齊學中英普、探索 10 大生態、餵飽 161 隻動物！', '一起學中英普、探索 10 大生態、餵飽 161 隻動物！'))}</p>
     <button type="button" class="candy-btn primary boot-start" id="btn-boot-start">${esc(Data.ui('開始遊戲 ▶', '開始遊戲 ▶'))}</button>

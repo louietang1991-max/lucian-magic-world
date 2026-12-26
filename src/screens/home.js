@@ -45,6 +45,46 @@ export function mount(el, params = {}) {
   const tod = todClassForHour(hour);
   el.classList.remove('tod-sunset', 'tod-evening');
   if (tod) el.classList.add(tod);
+/* Bespoke gold-filigree Hogwarts-style SVG emblems */
+const EMBLEM_VIVARIUM = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="true">
+  <defs><linearGradient id="eg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff0b3"/><stop offset="100%" stop-color="#c9932b"/></linearGradient></defs>
+  <path d="M26 10 h12 l3 6 H23 z" fill="url(#eg1)"/>
+  <path d="M20 18 h24 c3 0 5 2 5 5 v18 c0 6-6 12-17 15 c-11-3-17-9-17-15 V23 c0-3 2-5 5-5 z" fill="rgba(255,244,200,0.18)" stroke="url(#eg1)" stroke-width="3"/>
+  <path d="M32 24 c4 6 7 10 7 14 a7 7 0 0 1-14 0 c0-4 3-8 7-14 z" fill="#ffe184"/>
+  <path d="M32 30 c2 3 3 5 3 7 a3 3 0 0 1-6 0 c0-2 1-4 3-7 z" fill="#fffaf0"/>
+  <path d="M25 57 h14" stroke="url(#eg1)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="8" r="2.5" fill="url(#eg1)"/>
+</svg>`;
+
+const EMBLEM_MAP = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="true">
+  <defs><linearGradient id="eg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b2635"/><stop offset="100%" stop-color="#5e1520"/></linearGradient></defs>
+  <circle cx="32" cy="32" r="24" fill="rgba(251,244,226,0.9)" stroke="#9a6b1e" stroke-width="3.5"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#c9932b" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <polygon points="32,12 37,32 32,37 27,32" fill="url(#eg2)"/>
+  <polygon points="32,52 37,32 32,27 27,32" fill="#8f671e"/>
+  <polygon points="12,32 32,27 37,32 32,37" fill="#c9932b" opacity="0.65"/>
+  <polygon points="52,32 32,27 27,32 32,37" fill="#c9932b" opacity="0.65"/>
+  <circle cx="32" cy="32" r="3.5" fill="#fff2c2" stroke="#5e3d0a" stroke-width="1.5"/>
+</svg>`;
+
+const EMBLEM_SPELLBOOK = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="true">
+  <defs><linearGradient id="eg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff0b3"/><stop offset="100%" stop-color="#d4a64a"/></linearGradient></defs>
+  <path d="M12 18 c8-3 15-2 20 3 c5-5 12-6 20-3 v30 c-8-3-15-2-20 3 c-5-5-12-6-20-3 z" fill="rgba(251,244,226,0.2)" stroke="url(#eg3)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 21 v30" stroke="url(#eg3)" stroke-width="2.5"/>
+  <path d="M24 38 L46 12" stroke="#f0cc75" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M47 10 l1.8 4.4 4.7.3-3.6 3.1 1.1 4.6-4-2.4-4 2.4 1.1-4.6-3.6-3.1 4.7-.3z" fill="#fff4c4"/>
+  <circle cx="20" cy="31" r="2" fill="#ffe694"/>
+</svg>`;
+
+const EMBLEM_BESTIARY = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="true">
+  <defs><linearGradient id="eg4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff0b3"/><stop offset="100%" stop-color="#d4a64a"/></linearGradient></defs>
+  <rect x="14" y="10" width="36" height="44" rx="5" fill="rgba(251,244,226,0.16)" stroke="url(#eg4)" stroke-width="3"/>
+  <line x1="21" y1="10" x2="21" y2="54" stroke="url(#eg4)" stroke-width="2.2"/>
+  <circle cx="35" cy="29" r="9" fill="none" stroke="url(#eg4)" stroke-width="2.2"/>
+  <path d="M35 22 l1.8 4.2 4.6.4-3.5 3 1.1 4.4-4-2.3-4 2.3 1.1-4.4-3.5-3 4.6-.4z" fill="#ffe694"/>
+  <line x1="27" y1="44" x2="43" y2="44" stroke="url(#eg4)" stroke-width="2.2" stroke-linecap="round"/>
+</svg>`;
+
   function render() {
     const curLang = Data.lang();
     const isMan = curLang === 'man';
@@ -81,23 +121,23 @@ export function mount(el, params = {}) {
 
         <div class="home-grid">
           <button type="button" class="home-card hc-island" data-go="island">
-            <span class="hc-emoji">🏝️</span>
-            <span class="hc-title">${esc(Data.ui('動物島樂園', '動物島樂園'))}</span>
+            <span class="hc-emblem">${EMBLEM_VIVARIUM}</span>
+            <span class="hc-title">${esc(Data.ui('奇獸動物島', '奇獸動物島'))}</span>
             <span class="hc-sub" id="hc-island-sub">${esc(Data.ui(`${got} 隻朋友`, `${got} 位朋友`))}</span>
           </button>
           <button type="button" class="home-card hc-map" data-go="map">
-            <span class="hc-emoji">🗺️</span>
-            <span class="hc-title">${esc(Data.ui('探險地圖', '探險地圖'))}</span>
+            <span class="hc-emblem">${EMBLEM_MAP}</span>
+            <span class="hc-title">${esc(Data.ui('魔法活點地圖', '魔法活點地圖'))}</span>
             <span class="hc-sub">${esc(Data.ui('10 大生態尋寶', '10 大生態尋寶'))}</span>
           </button>
           <button type="button" class="home-card hc-learn" data-go="learn">
-            <span class="hc-emoji">🎮</span>
-            <span class="hc-title">${esc(Data.ui('學習小遊戲', '學習小遊戲'))}</span>
-            <span class="hc-sub">${esc(Data.ui('中英普 A–I + 小火車', '中英普 A–I + 小火車'))}</span>
+            <span class="hc-emblem">${EMBLEM_SPELLBOOK}</span>
+            <span class="hc-title">${esc(Data.ui('魔法咒語課堂', '魔法咒語課堂'))}</span>
+            <span class="hc-sub">${esc(Data.ui('中英普 A–I + 特快車', '中英普 A–I + 特快車'))}</span>
           </button>
           <button type="button" class="home-card hc-album" data-go="album">
-            <span class="hc-emoji">📖</span>
-            <span class="hc-title">${esc(Data.ui('動物圖鑑', '動物圖鑑'))}</span>
+            <span class="hc-emblem">${EMBLEM_BESTIARY}</span>
+            <span class="hc-title">${esc(Data.ui('奇獸圖鑑大典', '奇獸圖鑑大典'))}</span>
             <span class="hc-sub" id="hc-album-sub">${esc(zh(`${got}/${totalAnimals}`))}</span>
             <span class="hc-bar" aria-hidden="true"><i id="hc-album-fill" style="width:${pct}%"></i></span>
           </button>

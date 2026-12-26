@@ -12,6 +12,7 @@ const DIST = path.join(ROOT, 'dist');
 const ROOT_FILES = [
   'index.html',
   '字卡.html',
+  'voice-audition.html',
   'sw.js',
   'manifest.webmanifest',
   '_headers',

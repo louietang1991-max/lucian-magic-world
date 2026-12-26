@@ -1,0 +1,73 @@
+{
+  "strategy": "t2a-minimax",
+  "lines": [
+    {
+      "id": "A",
+      "label": "開場歡迎",
+      "text": "哈囉！我係魔法學院嘅小精靈，一齊去搵奇獸朋友啦！"
+    },
+    {
+      "id": "B",
+      "label": "讚賞慶祝",
+      "text": "嘩！好叻呀！佢好鍾意食呢個呀，一齊拍手慶祝啦！"
+    },
+    {
+      "id": "C",
+      "label": "動物知識",
+      "text": "海龜游水好叻，但係喺沙灘行路就慢吞吞㗎！"
+    },
+    {
+      "id": "D",
+      "label": "單字朗讀",
+      "text": "大熊貓"
+    }
+  ],
+  "minimax": [
+    {
+      "key": "gentle_lady",
+      "voiceId": "Cantonese_GentleLady",
+      "title": "溫柔姐姐",
+      "desc": "MiniMax Speech 2.8 HD · 溫暖柔和，最適合陪讀",
+      "usedVoiceId": "Cantonese_GentleLady"
+    },
+    {
+      "key": "cute_girl",
+      "voiceId": "Cantonese_CuteGirl",
+      "title": "精靈少女",
+      "desc": "MiniMax Speech 2.8 HD · 活潑輕快，最有童趣",
+      "usedVoiceId": "Cantonese_CuteGirl"
+    },
+    {
+      "key": "kind_woman",
+      "voiceId": "Cantonese_KindWoman",
+      "title": "故事姨姨",
+      "desc": "MiniMax Speech 2.8 HD · 親切穩重，聽好耐都唔攰",
+      "usedVoiceId": "Cantonese_KindWoman"
+    },
+    {
+      "key": "playful_man",
+      "voiceId": "Cantonese_PlayfulMan",
+      "title": "鬼馬哥哥",
+      "desc": "MiniMax Speech 2.8 HD · 生動搞怪，似卡通主角",
+      "usedVoiceId": "Cantonese_PlayfulMan"
+    }
+  ],
+  "edge": [
+    {
+      "key": "edge_hiaumaan",
+      "voice": "zh-HK-HiuMaanNeural",
+      "rate": "-8%",
+      "pitch": "+2Hz",
+      "title": "曉曼（現時使用中）",
+      "desc": "免費 EdgeTTS · 遊戲現正採用嘅女聲（對比基準）"
+    },
+    {
+      "key": "edge_wanlung",
+      "voice": "zh-HK-WanLungNeural",
+      "rate": "-6%",
+      "pitch": "+0Hz",
+      "title": "雲龍（免費男聲）",
+      "desc": "免費 EdgeTTS · 講故事男聲（對比基準）"
+    }
+  ]
+}

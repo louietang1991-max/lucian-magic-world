@@ -102,8 +102,8 @@ export function mount(el, params = {}) {
       <div class="island-fx-layer" id="island-fx-layer"></div>
     </div>
     <div class="island-bar">
-      <button type="button" class="candy-btn primary" id="btn-toy-shop">🛍️ ${esc(zh('玩具店'))}</button>
-      <button type="button" class="candy-btn pink" id="btn-kitchen">🍳 ${esc(zh('料理機'))}</button>
+      <button type="button" class="candy-btn primary" id="btn-toy-shop">🛍️ ${esc(zh('魔法商店'))}</button>
+      <button type="button" class="candy-btn pink" id="btn-kitchen">🧪 ${esc(zh('魔藥廚房'))}</button>
       <button type="button" class="candy-btn sky" id="btn-shuffle">🔄 ${esc(zh('換一批'))}</button>
     </div>`;
 
@@ -786,7 +786,7 @@ export function mount(el, params = {}) {
             : '🥣');
         card.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <span class="pill-title">🍳 ${esc(zh('小小魔法料理機'))}</span>
+            <span class="pill-title">🧪 ${esc(zh('魔法料理鍋'))}</span>
             <button type="button" class="icon-circle-btn" data-kitchen-close aria-label="${esc(zh('閂'))}">✕</button>
           </div>
           <div class="kit-pot" id="kit-pot" aria-live="polite">${esc(potEmoji)}</div>

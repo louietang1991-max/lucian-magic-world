@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>魔法學院粵語配音試聽室 · Lucian 的魔法世界</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/icon.svg" />
+  <style>
+    :root {
+      --font-display: "Georgia", "Palatino Linotype", "Songti TC", "Noto Serif TC", "PMingLiU", serif;
+      --font: "Nunito", "SF Pro Rounded", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+      --ink: #2a1c11;
+      --ink-soft: #5c4530;
+      --gold: #d4a64a;
+      --gold-bright: #f2d282;
+      --gold-dark: #8c6218;
+      --parchment: #fbf4e2;
+      --parchment-mid: #f0e0bc;
+      --hall-top: #101933;
+      --hall-low: #271f3e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: var(--font);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(242, 210, 130, 0.16), transparent 40%),
+        radial-gradient(circle at 82% 18%, rgba(242, 210, 130, 0.12), transparent 36%),
+        linear-gradient(180deg, var(--hall-top) 0%, #1c284a 45%, var(--hall-low) 100%);
+      padding: 20px 14px 48px;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      padding: 18px 16px 22px;
+      margin-bottom: 20px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(251, 244, 226, 0.96), rgba(240, 224, 188, 0.96));
+      border: 2px solid var(--gold);
+      box-shadow: inset 0 0 0 4px rgba(212, 166, 74, 0.2), 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+    .crest { width: 64px; height: 64px; margin: 0 auto 8px; display: block; }
+    .eyebrow {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--gold-dark);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-family: var(--font-display);
+      margin: 0 0 8px;
+      font-size: clamp(22px, 5vw, 30px);
+      color: var(--ink);
+    }
+    .sub {
+      margin: 0 auto 14px;
+      max-width: 620px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 14px;
+      color: #3f2806;
+      background: linear-gradient(180deg, #fae29b, #d4a64a);
+      border: 1.5px solid #8c6218;
+      box-shadow: 0 4px 0 #8c6218;
+    }
+    .back-link:active { transform: translateY(2px); box-shadow: 0 2px 0 #8c6218; }
+    .section-title {
+      font-family: var(--font-display);
+      color: var(--gold-bright);
+      font-size: 18px;
+      margin: 22px 4px 12px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, var(--parchment), var(--parchment-mid));
+      border: 2px solid rgba(212, 166, 74, 0.78);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: inset 0 0 0 3px rgba(212, 166, 74, 0.16), 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .card.baseline {
+      opacity: 0.94;
+      border-style: dashed;
+      border-color: rgba(140, 98, 24, 0.65);
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      color: #fdf5df;
+      background: linear-gradient(180deg, #8b2635, #5c1420);
+      border: 1px solid rgba(242, 210, 130, 0.55);
+    }
+    .badge.free {
+      background: linear-gradient(180deg, #2b5491, #18325a);
+    }
+    .v-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0;
+      color: var(--ink);
+    }
+    .v-desc {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+    .line {
+      border-top: 1px dashed rgba(140, 98, 24, 0.32);
+      padding: 10px 0 6px;
+    }
+    .line:first-of-type { margin-top: 6px; }
+    .line-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .line-tag {
+      font-size: 11px;
+      font-weight: 900;
+      color: #8b2635;
+      background: rgba(139, 38, 53, 0.1);
+      padding: 1px 7px;
+      border-radius: 999px;
+      flex: 0 0 auto;
+    }
+    audio {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+    .tip {
+      margin-top: 22px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(251, 244, 226, 0.94);
+      border: 1.5px solid var(--gold);
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-soft);
+      font-weight: 700;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img class="crest" src="assets/img/icon.svg" alt="Lucian 魔法學院徽章" />
+      <div class="eyebrow">✦ LUCIAN'S MAGIC ACADEMY · VOICE HALL ✦</div>
+      <h1>粵語配音試聽室</h1>
+      <p class="sub">
+        用同一組 4 句魔法學院對白，並排試聽 <strong>MiniMax Speech 2.8 HD（頂級自然香港廣東話）</strong>
+        同遊戲現時免費 <strong>EdgeTTS</strong> 基準聲！聽完話我知你最鍾意邊一號，我就幫你全套換聲 ✨
+      </p>
+      <a class="back-link" href="./">← 返回《Lucian 的魔法世界》</a>
+    </header>
+
+    <div class="section-title">✨ MiniMax Speech 2.8 HD（自然度升級候選）</div>
+    <div class="grid" id="minimax-grid"></div>
+
+    <div class="section-title">📌 現有免費 EdgeTTS（對比基準）</div>
+    <div class="grid" id="edge-grid"></div>
+
+    <div class="tip">
+      💡 揀好之後只需要話我知編號（例如：<strong>「用 1 號溫柔姐姐」</strong> 或 <strong>「用 2 號精靈少女」</strong>），
+      我就會批量重製全套粵語配音（161 隻動物＋167 個詞彙＋短句＋644 句粵語冷知識），保留原有普通話同英文配音！
+    </div>
+  </div>
+
+  <script>
+    const LINES = [
+      { id: 'A', tag: '開場', text: '哈囉！我係魔法學院嘅小精靈，一齊去搵奇獸朋友啦！' },
+      { id: 'B', tag: '讚賞', text: '嘩！好叻呀！佢好鍾意食呢個呀，一齊拍手慶祝啦！' },
+      { id: 'C', tag: '知識', text: '海龜游水好叻，但係喺沙灘行路就慢吞吞㗎！' },
+      { id: 'D', tag: '單字', text: '大熊貓' },
+    ];
+    const MINIMAX = [
+      { key: 'gentle_lady', num: '1 號', title: '溫柔姐姐', desc: '溫暖柔和 · 最似幼稚園老師陪讀', badge: '推薦 · 女聲' },
+      { key: 'cute_girl',   num: '2 號', title: '精靈少女', desc: '活潑輕快 · 最有卡通小精靈童趣', badge: '推薦 · 童趣' },
+      { key: 'kind_woman',  num: '3 號', title: '故事姨姨', desc: '親切穩重 · 講長篇冷知識好耐聽', badge: '女聲 · 溫婉' },
+      { key: 'playful_man', num: '4 號', title: '鬼馬哥哥', desc: '生動搞怪 · 好似卡通冒險拍檔', badge: '男聲 · 活潑' },
+    ];
+    const EDGE = [
+      { key: 'edge_hiaumaan', num: '基準 A', title: '曉曼（現時使用中）', desc: '免費 EdgeTTS 女聲（目前遊戲粵語）', badge: '現用基準', free: true },
+      { key: 'edge_wanlung',  num: '基準 B', title: '雲龍（免費男聲）', desc: '免費 EdgeTTS 男聲（講故事感覺）', badge: '免費男聲', free: true },
+    ];
+
+    function renderList(el, list, isBase) {
+      el.innerHTML = list.map((v) => `
+        <section class="card${isBase ? ' baseline' : ''}">
+          <div class="card-head">
+            <div>
+              <h2 class="v-title">${v.num} · ${v.title}</h2>
+              <p class="v-desc">${v.desc}</p>
+            </div>
+            <span class="badge${v.free ? ' free' : ''}">${v.badge}</span>
+          </div>
+          ${LINES.map((l) => `
+            <div class="line">
+              <div class="line-meta"><span class="line-tag">${l.tag}</span><span>${l.text}</span></div>
+              <audio controls preload="none" src="assets/audio/audition/${v.key}_${l.id}.mp3"></audio>
+            </div>
+          `).join('')}
+        </section>
+      `).join('');
+    }
+
+    renderList(document.getElementById('minimax-grid'), MINIMAX, false);
+    renderList(document.getElementById('edge-grid'), EDGE, true);
+
+    // 同時只播一段，避免撞聲
+    document.addEventListener('play', (ev) => {
+      if (ev.target && ev.target.tagName === 'AUDIO') {
+        document.querySelectorAll('audio').forEach((a) => {
+          if (a !== ev.target && !a.paused) a.pause();
+        });
+      }
+    }, true);
+  </script>
+</body>
+</html>
