@@ -11,6 +11,7 @@
     settings: {
       speakLang: 'yue',         // 'yue' 粵語 / 'man' 普通話 / 'en' English
       textLang: 'zh',           // 'zh' 繁體 / 'zhs' 簡體 / 'en' English
+      lastZhTextLang: 'zh',     // 切換返粵語／普通話時還原繁／簡偏好
       rate: 0.9,
       tempo: 88,
       topics: ['animal', 'fruit', 'veg', 'vehicle', 'color', 'shape', 'number', 'body', 'nature', 'adj', 'position', 'people', 'food', 'verb', 'item', 'measure'],
@@ -95,6 +96,9 @@
     const st = state.settings;
     if (!['yue', 'man', 'en'].includes(st.speakLang)) st.speakLang = 'yue';
     if (!['zh', 'zhs', 'en'].includes(st.textLang)) st.textLang = 'zh';
+    if (!['zh', 'zhs'].includes(st.lastZhTextLang)) {
+      st.lastZhTextLang = st.textLang === 'zhs' ? 'zhs' : 'zh';
+    }
     st.rate = clamp(Number(st.rate) || 0.9, 0.6, 1.2);
     st.tempo = clamp(Number(st.tempo) || 88, 60, 120);
     st.sleepTimerMin = [0, 10, 15, 20].includes(Number(st.sleepTimerMin)) ? Number(st.sleepTimerMin) : 0;

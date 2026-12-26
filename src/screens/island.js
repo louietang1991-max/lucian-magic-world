@@ -16,18 +16,25 @@ import * as Store from '../core/store.js';
 
 const C = window.Core;
 
-const MAX_VISIBLE = 10;
 const ROAM_MS = 3400;
 const FX_HEART_COUNT = 6;
 const STUNT_MS = 760;
 
-/* 池塘區域（'fav' 分頁嘅 island.jpg：左下角係池塘，x < 40, y > 58） */
-const POND = { xMin: 40, xMax: 40, yMin: 58, yMax: 86 };
-const POND_ROAM = { xMin: 10, xMax: 30, yMin: 58, yMax: 74 };
-const LAND_ROAM = { xMin: 18, xMax: 88, yMin: 48, yMax: 76 };
-const BIOME_ROAM = { xMin: 16, xMax: 84, yMin: 44, yMax: 84 };
+/* 池塘區域（'fav' 分頁嘅 island.jpg：左下角係池塘，x < 38, y > 64） */
+const POND = { xMin: 0, xMax: 38, yMin: 64, yMax: 96 };
+const POND_ROAM = { xMin: 11, xMax: 33, yMin: 70, yMax: 88 };
+const LAND_ROAM = { xMin: 14, xMax: 88, yMin: 36, yMax: 86 };
+const BIOME_ROAM = { xMin: 13, xMax: 87, yMin: 34, yMax: 88 };
 
 const AQUATIC_LOCS = ['sea', 'underwater', 'river'];
+
+function maxVisible() {
+  return window.innerWidth < 520 ? 7 : 9;
+}
+
+function maxPondAquatic() {
+  return window.innerWidth < 520 ? 2 : 3;
+}
 
 const esc = (s) => C.escapeHtml(s == null ? '' : String(s));
 const zh = (s) => C.zh(s == null ? '' : String(s));
@@ -38,22 +45,54 @@ const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
 
+function pointInPond(x, y, padX = 4, padY = 3) {
+  return x >= POND.xMin - padX && x <= POND.xMax + padX && y >= POND.yMin - padY && y <= POND.yMax + padY;
+}
+
 /* 兩點之間嘅線段有冇掂到池塘（百分比座標） */
 function segmentHitsPond(x1, y1, x2, y2) {
-  const padX = 5;
-  const padY = 4;
-  const px1 = POND.xMin - padX;
-  const px2 = POND.xMax + padX;
-  const py1 = POND.yMin - padY;
-  const py2 = POND.yMax + padY;
   const steps = 14;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const x = x1 + (x2 - x1) * t;
     const y = y1 + (y2 - y1) * t;
-    if (x >= px1 && x <= px2 && y >= py1 && y <= py2) return true;
+    if (pointInPond(x, y, 4, 3)) return true;
   }
   return false;
+}
+
+function ellipticalDist(ax, ay, bx, by, minDx, minDy) {
+  return Math.hypot((ax - bx) / minDx, (ay - by) / minDy);
+}
+
+/* 在合法區域內挑選與現有動物／玩具保持足夠距離嘅位置 */
+function pickSeparatedPos(zone, existingPoints, isFav) {
+  const r = zone.roam;
+  const minDx = zone.aquatic ? 14 : (window.innerWidth < 520 ? 21 : 17);
+  const minDy = zone.aquatic ? 10 : 15;
+  let best = null;
+  let bestScore = -1;
+
+  for (let i = 0; i < 60; i++) {
+    const cx = rand(r.xMin, r.xMax);
+    const cy = rand(r.yMin, r.yMax);
+    if (!zone.aquatic && isFav && pointInPond(cx, cy, 4, 3)) continue;
+    let minRatio = Infinity;
+    for (const pt of existingPoints) {
+      const rx = pt.isToy ? 12 : minDx;
+      const ry = pt.isToy ? 9 : minDy;
+      const ratio = ellipticalDist(cx, cy, pt.x, pt.y, rx, ry);
+      if (ratio < minRatio) minRatio = ratio;
+    }
+    if (minRatio >= 1.0) {
+      return { x: clamp(cx, r.xMin, r.xMax), y: clamp(cy, r.yMin, r.yMax) };
+    }
+    if (minRatio > bestScore) {
+      bestScore = minRatio;
+      best = { x: clamp(cx, r.xMin, r.xMax), y: clamp(cy, r.yMin, r.yMax) };
+    }
+  }
+  return best || { x: clamp((r.xMin + r.xMax) / 2, r.xMin, r.xMax), y: clamp((r.yMin + r.yMax) / 2, r.yMin, r.yMax) };
 }
 
 function tokenFor(diet, id) {
@@ -88,10 +127,10 @@ export function mount(el, params = {}) {
   el.innerHTML = `
     <header class="topbar">
       <div class="topbar-left">
-        <button type="button" class="icon-circle-btn" id="island-back" aria-label="${esc(zh('返回'))}">‹</button>
+        <button type="button" class="icon-circle-btn" id="island-back" aria-label="${esc(Data.ui('返回', '返回', 'Back'))}">‹</button>
       </div>
       <div class="topbar-center">
-        <span class="pill-title">🏝️ ${esc(zh('我的動物島'))}</span>
+        <span class="pill-title">🏝️ ${esc(Data.ui('我的動物島', '我的動物島', 'Animal Island'))}</span>
       </div>
       <div class="topbar-right">
         <span class="stat-pill gold" id="island-coins">🪙 0</span>
@@ -102,9 +141,9 @@ export function mount(el, params = {}) {
       <div class="island-fx-layer" id="island-fx-layer"></div>
     </div>
     <div class="island-bar">
-      <button type="button" class="candy-btn primary" id="btn-toy-shop">🛍️ ${esc(zh('魔法商店'))}</button>
-      <button type="button" class="candy-btn pink" id="btn-kitchen">🧪 ${esc(zh('魔藥廚房'))}</button>
-      <button type="button" class="candy-btn sky" id="btn-shuffle">🔄 ${esc(zh('換一批'))}</button>
+      <button type="button" class="candy-btn primary" id="btn-toy-shop">🛍️ ${esc(Data.ui('魔法商店', '魔法商店', 'Toy Shop'))}</button>
+      <button type="button" class="candy-btn pink" id="btn-kitchen">🧪 ${esc(Data.ui('魔藥廚房', '魔藥廚房', 'Magic Pot'))}</button>
+      <button type="button" class="candy-btn sky" id="btn-shuffle">🔄 ${esc(Data.ui('換一批', '換一批', 'Shuffle'))}</button>
     </div>`;
 
   const tabsEl = el.querySelector('#island-tabs');
@@ -185,15 +224,15 @@ export function mount(el, params = {}) {
   function renderTabs() {
     if (!tabsEl) return;
     const locs = Data.getLocations();
-    const rows = [{ id: 'fav', zh: '精選最愛', emoji: '⭐' }, ...locs.map((l) => ({
-      id: l.id, zh: l.zh, emoji: l.emoji || '🌟',
+    const rows = [{ id: 'fav', label: Data.ui('精選最愛', '精選最愛', 'Favorites'), emoji: '⭐' }, ...locs.map((l) => ({
+      id: l.id, label: Data.locName(l), emoji: l.emoji || '🌟',
     }))];
     tabsEl.innerHTML = rows.map((r) => {
       const on = st.tab === r.id;
       const n = countFor(r.id);
       return `<button type="button" class="it-btn${on ? ' on' : ''}" data-tab="${esc(r.id)}" aria-pressed="${on}">
         <span aria-hidden="true">${esc(r.emoji)}</span>
-        <span>${esc(zh(r.zh))}</span>
+        <span>${esc(r.label)}</span>
         <span>${n}</span>
       </button>`;
     }).join('');
@@ -230,10 +269,28 @@ export function mount(el, params = {}) {
   function rosterForTab() {
     const pool = poolForTab();
     if (!pool.length) return [];
-    const pages = Math.max(1, Math.ceil(pool.length / MAX_VISIBLE));
+    const vis = maxVisible();
+    const pages = Math.max(1, Math.ceil(pool.length / vis));
     if (st.page >= pages) st.page = 0;
-    const start = st.page * MAX_VISIBLE;
-    return pool.slice(start, start + MAX_VISIBLE);
+    const start = st.page * vis;
+    let slice = pool.slice(start, start + vis);
+
+    if (st.tab === 'fav') {
+      const aqCap = maxPondAquatic();
+      const aqList = slice.filter((a) => AQUATIC_LOCS.includes(a.loc));
+      if (aqList.length > aqCap) {
+        const landPicked = slice.filter((a) => !AQUATIC_LOCS.includes(a.loc));
+        const usedIds = new Set([...landPicked.map((a) => a.id), ...aqList.slice(0, aqCap).map((a) => a.id)]);
+        const extraLand = pool.filter((a) => !AQUATIC_LOCS.includes(a.loc) && !usedIds.has(a.id));
+        const balanced = [...landPicked, ...aqList.slice(0, aqCap)];
+        for (const cand of extraLand) {
+          if (balanced.length >= vis) break;
+          balanced.push(cand);
+        }
+        slice = balanced;
+      }
+    }
+    return slice;
   }
 
   /* ---------- 地形分區 ---------- */
@@ -285,8 +342,8 @@ export function mount(el, params = {}) {
     card.className = 'island-empty-card';
     card.innerHTML = `
       <div style="font-size:52px;line-height:1" aria-hidden="true">🏝️</div>
-      <div style="font-size:17px;font-weight:900">${esc(Data.ui('仲未有動物住喺呢度呀～', '還沒有小動物住在這裡喔～'))}</div>
-      <button type="button" class="candy-btn primary" id="btn-find-animals">🔍 ${esc(zh('去尋找動物'))}</button>`;
+      <div style="font-size:17px;font-weight:900">${esc(Data.ui('仲未有動物住喺呢度呀～', '還沒有小動物住在這裡喔～', 'No animals live here yet~'))}</div>
+      <button type="button" class="candy-btn primary" id="btn-find-animals">🔍 ${esc(Data.ui('去尋找動物', '去尋找動物', 'Find Animals'))}</button>`;
     worldEl.appendChild(card);
     const go = card.querySelector('#btn-find-animals');
     if (go) {
@@ -301,14 +358,24 @@ export function mount(el, params = {}) {
 
   function renderAnimals() {
     const roster = rosterForTab();
+    const placedPoints = [];
+    const placed = prog().islandPlaced || {};
+    Data.getIslandToys().forEach((t) => {
+      if (!placed[t.id]) return;
+      const pos = placed[t.id];
+      placedPoints.push({ x: clamp(num(pos.x, 50), 8, 92), y: clamp(num(pos.y, 60), 26, 82), isToy: true });
+    });
+
     roster.forEach((a) => {
       const zone = zoneFor(a);
       const bond = bondOf(a);
       const diet = dietOf(a);
       const lv = clamp(num(bond.lv, 1), 1, 3);
       const acc = lv >= 2 ? ACC_EMOJI[tokenFor(diet, a.id)] : '';
-      const ex = clamp(rand(zone.roam.xMin, zone.roam.xMax), zone.roam.xMin, zone.roam.xMax);
-      const ey = clamp(rand(zone.roam.yMin, zone.roam.yMax), zone.roam.yMin, zone.roam.yMax);
+      const pos = pickSeparatedPos(zone, placedPoints, st.tab === 'fav');
+      const ex = pos.x;
+      const ey = pos.y;
+      placedPoints.push({ x: ex, y: ey, isToy: false });
 
       const node = document.createElement('button');
       node.type = 'button';
@@ -338,7 +405,7 @@ export function mount(el, params = {}) {
     });
   }
 
-  /* ---------- 漫遊：每 3.4 秒喺各自嘅合法區域郁一下 ---------- */
+  /* ---------- 漫遊：每 3.4 秒喺各自嘅合法區域郁一下（避開池塘同其他動物） ---------- */
   function startRoaming() {
     const tick = () => {
       if (st.done) return;
@@ -348,14 +415,21 @@ export function mount(el, params = {}) {
         if (now < rec.busyUntil) return;
         if (now - rec.bornAt < 1500) return;
         const r = rec.zone.roam;
+        const minDx = rec.zone.aquatic ? 14 : (window.innerWidth < 520 ? 20 : 16);
+        const minDy = rec.zone.aquatic ? 10 : 14;
         let nx = 0;
         let ny = 0;
         let ok = false;
-        for (let tries = 0; tries < 8; tries++) {
-          nx = clamp(rec.x + rand(-14, 14), r.xMin, r.xMax);
-          ny = clamp(rec.y + rand(-7, 7), r.yMin, r.yMax);
-          if (!rec.zone.aquatic && st.tab === 'fav' && segmentHitsPond(rec.x, rec.y, nx, ny)) continue;
-          if (dist(rec.x, rec.y, nx, ny) < 2.2 && tries < 6) continue;
+        for (let tries = 0; tries < 14; tries++) {
+          nx = clamp(rec.x + rand(-16, 16), r.xMin, r.xMax);
+          ny = clamp(rec.y + rand(-9, 9), r.yMin, r.yMax);
+          if (!rec.zone.aquatic && st.tab === 'fav' && (pointInPond(nx, ny, 4, 3) || segmentHitsPond(rec.x, rec.y, nx, ny))) continue;
+          if (dist(rec.x, rec.y, nx, ny) < 3.0) continue;
+          const hitsOther = st.animals.some((other) => (
+            other !== rec && other.el && other.el.isConnected
+            && ellipticalDist(nx, ny, other.x, other.y, minDx, minDy) < 0.92
+          ));
+          if (hitsOther) continue;
           ok = true;
           break;
         }
@@ -418,7 +492,10 @@ export function mount(el, params = {}) {
       later(() => h.remove(), 1020);
     }
 
-    Router.toast(`${animalDisplay(rec.a)} ${pickOne(['好開心！', '跳舞啦！', '❤️'])}`, 1200);
+    const cheer = Data.isEn()
+      ? pickOne(['is so happy!', 'is dancing!', '❤️'])
+      : pickOne(['好開心！', '跳舞啦！', '❤️']);
+    Router.toast(`${animalDisplay(rec.a)} ${cheer}`, 1200);
   }
 
   /* ======================================================================
@@ -436,10 +513,10 @@ export function mount(el, params = {}) {
       btn.type = 'button';
       btn.className = 'isl-toy';
       btn.setAttribute('data-toy', t.id);
-      btn.setAttribute('aria-label', zh(t.zh || t.id));
+      btn.setAttribute('aria-label', Data.toyName(t));
       btn.style.left = `${x}%`;
       btn.style.top = `${y}%`;
-      btn.innerHTML = `<img src="${esc(Data.toyUrl(t.id))}" alt="${esc(zh(t.zh || t.id))}" draggable="false" />`;
+      btn.innerHTML = `<img src="${esc(Data.toyUrl(t.id))}" alt="${esc(Data.toyName(t))}" draggable="false" />`;
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -576,10 +653,10 @@ export function mount(el, params = {}) {
     if (st.lights) {
       Data.sfx('star');
       later(() => Data.sfx('fanfare'), 240);
-      Router.toast('星星燈串亮起嚟啦 ✨', 1500);
+      Router.toast(Data.ui('星星燈串亮起嚟啦 ✨', '星星燈串亮起來啦 ✨', 'Starry lights are on! ✨'), 1500);
     } else {
       Data.sfx('pop');
-      Router.toast('熄咗星星燈串～', 1400);
+      Router.toast(Data.ui('熄咗星星燈串～', '關掉星星燈串～', 'Starry lights turned off~'), 1400);
     }
   }
 
@@ -675,9 +752,13 @@ export function mount(el, params = {}) {
       if (!rec.el || !rec.el.isConnected || rec.zone.aquatic) return;
       const r = rec.zone.roam;
       const ang = (Math.PI * 2 * i) / Math.max(1, near.length) + 0.5;
-      const nx = clamp(pos.x + Math.cos(ang) * 14, r.xMin, r.xMax);
-      const ny = clamp(pos.y + Math.sin(ang) * 9, r.yMin, r.yMax);
-      if (st.tab === 'fav' && segmentHitsPond(rec.x, rec.y, nx, ny)) return;
+      const nx = clamp(pos.x + Math.cos(ang) * 18, r.xMin, r.xMax);
+      const ny = clamp(pos.y + Math.sin(ang) * 11, r.yMin, r.yMax);
+      if (st.tab === 'fav' && (pointInPond(nx, ny, 4, 3) || segmentHitsPond(rec.x, rec.y, nx, ny))) return;
+      const hitsOther = st.animals.some((other) => (
+        other !== rec && other.el && other.el.isConnected && dist(nx, ny, other.x, other.y) < 14
+      ));
+      if (hitsOther) return;
       rec.x = nx;
       rec.y = ny;
       rec.el.style.left = `${nx.toFixed(2)}%`;
@@ -698,9 +779,9 @@ export function mount(el, params = {}) {
         const owned = p.islandToys;
         card.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
-            <span class="pill-title">🛍️ ${esc(zh('動物島玩具店'))}</span>
+            <span class="pill-title">🛍️ ${esc(Data.ui('動物島玩具店', '動物島玩具店', 'Island Toy Shop'))}</span>
             <span class="stat-pill gold">🪙 ${num(p.coins, 0)}</span>
-            <button type="button" class="icon-circle-btn" data-shop-close aria-label="${esc(zh('閂'))}">✕</button>
+            <button type="button" class="icon-circle-btn" data-shop-close aria-label="${esc(Data.ui('閂', '關', 'Close'))}">✕</button>
           </div>
           <div class="shop-grid">
             ${Data.getIslandToys().map((t) => {
@@ -708,13 +789,13 @@ export function mount(el, params = {}) {
               const placed = !!p.islandPlaced[t.id];
               const can = num(p.coins, 0) >= num(t.cost, 0);
               const btnHtml = has
-                ? `<button type="button" class="candy-btn ${placed ? 'soft' : 'mint'}" data-toy-toggle="${esc(t.id)}">${esc(zh(placed ? '收起' : '擺出'))}</button>`
+                ? `<button type="button" class="candy-btn ${placed ? 'soft' : 'mint'}" data-toy-toggle="${esc(t.id)}">${esc(placed ? Data.ui('收起', '收起', 'Hide') : Data.ui('擺出', '擺出', 'Place'))}</button>`
                 : `<button type="button" class="candy-btn primary" data-toy-buy="${esc(t.id)}" ${can ? '' : 'disabled'}>🪙 ${num(t.cost, 0)}</button>`;
               return `
                 <div class="shop-card">
-                  <img src="${esc(Data.toyUrl(t.id))}" alt="${esc(zh(t.zh || t.id))}" draggable="false" />
-                  <div class="sc-name">${esc(zh(t.zh || t.id))}</div>
-                  <div class="sc-desc">${esc(Data.ui(t.desc || '', t.descMan || t.desc || ''))}</div>
+                  <img src="${esc(Data.toyUrl(t.id))}" alt="${esc(Data.toyName(t))}" draggable="false" />
+                  <div class="sc-name">${esc(Data.toyName(t))}</div>
+                  <div class="sc-desc">${esc(Data.toyDesc(t))}</div>
                   ${btnHtml}
                 </div>`;
             }).join('')}
@@ -736,14 +817,14 @@ export function mount(el, params = {}) {
         const ok = Store.buyToy(id, num(t.cost, 0), t.defaultPos || { x: 50, y: 60 });
         if (!ok) {
           Data.sfx('wrong');
-          Router.toast('金幣唔夠呀～去餵多啲動物同拍手跳舞賺金幣啦！🪙', 2000);
+          Router.toast(Data.ui('金幣唔夠呀～去餵多啲動物同拍手跳舞賺金幣啦！🪙', '金幣不夠喔～去餵更多動物賺金幣吧！🪙', 'Not enough coins! Feed animals & play games to earn more! 🪙'), 2000);
           return;
         }
         Data.sfx('coin');
         later(() => Data.sfx('fanfare'), 180);
         refreshCoins();
         renderToys();
-        Router.toast(`買到啦！${zh(t.zh || '')} 🎉`, 1600);
+        Router.toast(Data.ui(`買到啦！${Data.toyName(t)} 🎉`, `買到啦！${Data.toyName(t)} 🎉`, `Bought ${Data.toyName(t)}! 🎉`), 1600);
         render();
       };
 
@@ -775,7 +856,7 @@ export function mount(el, params = {}) {
       let cooking = false;
 
       const render = (result) => {
-        const nameOf = (it) => Data.ui(it.yue || it.zh || '', it.zh || it.yue || '');
+        const nameOf = (it) => Data.ui(it.yue || it.zh || '', it.zh || it.yue || '', it.en || it.zh || '');
         const potEmoji = result
           ? `${result.emoji || '🌈'} ${nameOf(result)}`
           : (picked.size
@@ -786,11 +867,11 @@ export function mount(el, params = {}) {
             : '🥣');
         card.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
-            <span class="pill-title">🧪 ${esc(zh('魔法料理鍋'))}</span>
-            <button type="button" class="icon-circle-btn" data-kitchen-close aria-label="${esc(zh('閂'))}">✕</button>
+            <span class="pill-title">🧪 ${esc(Data.ui('魔法料理鍋', '魔法料理鍋', 'Magic Pot'))}</span>
+            <button type="button" class="icon-circle-btn" data-kitchen-close aria-label="${esc(Data.ui('閂', '關', 'Close'))}">✕</button>
           </div>
           <div class="kit-pot" id="kit-pot" aria-live="polite">${esc(potEmoji)}</div>
-          <p style="margin:0 0 6px;text-align:center;font-size:13px;font-weight:800;color:var(--ink-soft)">${esc(Data.ui('揀 2 樣食材一齊攪拌！', '選 2 種食材一起攪拌！'))}</p>
+          <p style="margin:0 0 6px;text-align:center;font-size:13px;font-weight:800;color:var(--ink-soft)">${esc(Data.ui('揀 2 樣食材一齊攪拌！', '選 2 種食材一起攪拌！', 'Pick 2 ingredients to mix!'))}</p>
           <div class="kitchen-grid">
             ${ings.map((it) => `
               <button type="button" class="kit-ing${picked.has(it.id) ? ' sel' : ''}" data-ing="${esc(it.id)}">
@@ -800,7 +881,7 @@ export function mount(el, params = {}) {
           </div>
           <div class="choice-row">
             <button type="button" class="candy-btn pink" id="btn-cook" ${picked.size === 2 && !cooking ? '' : 'disabled'}>
-              ${esc(zh(cooking ? '攪拌中…' : '攪拌合成！'))}
+              ${esc(cooking ? Data.ui('攪拌中…', '攪拌中…', 'Mixing…') : Data.ui('攪拌合成！', '攪拌合成！', 'Mix & Cook!'))}
             </button>
           </div>`;
 
@@ -838,13 +919,13 @@ export function mount(el, params = {}) {
           if (pot) pot.classList.remove('shake');
           if (st.done) return;
           const recipe = Data.cookRecipe(a, b) || { emoji: '🌈', zh: '超級彩虹大餐', yue: '超級彩虹大餐', en: 'Super Rainbow Feast' };
-          const rName = Data.ui(recipe.yue || recipe.zh, recipe.zh || recipe.yue);
+          const rName = Data.ui(recipe.yue || recipe.zh, recipe.zh || recipe.yue, recipe.en || recipe.zh);
           Store.cookRainbowMeal(rName);
           const total = num(Store.getState().progress.rainbowMeals, 0);
           Data.sfx('fanfare');
           render(recipe);
           refreshCoins();
-          Router.toast(Data.ui(`煮好咗 ${rName} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`, `做好了 ${rName} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`), 2000);
+          Router.toast(Data.ui(`煮好咗 ${rName} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`, `做好了 ${rName} ${recipe.emoji || '🌈'}！彩虹大餐 ×${total}`, `Cooked ${rName} ${recipe.emoji || '🌈'}! Rainbow Meals ×${total}`), 2000);
         }, 900);
       };
 
@@ -859,18 +940,18 @@ export function mount(el, params = {}) {
     Data.sfx('pop');
     const pool = poolForTab();
     if (!pool.length) {
-      Router.toast('呢度仲未有動物呀～');
+      Router.toast(Data.ui('呢度仲未有動物呀～', '這裡還沒有小動物喔～', 'No animals here yet~'));
       return;
     }
-    const pages = Math.max(1, Math.ceil(pool.length / MAX_VISIBLE));
+    const pages = Math.max(1, Math.ceil(pool.length / maxVisible()));
     if (pages <= 1) {
       renderWorld();
-      Router.toast('動物仔換咗位置啦 🔄', 1200);
+      Router.toast(Data.ui('動物仔換咗位置啦 🔄', '小動物換位置啦 🔄', 'Animals shuffled! 🔄'), 1200);
       return;
     }
     st.page = (st.page + 1) % pages;
     renderWorld();
-    Router.toast(`第 ${st.page + 1} / ${pages} 批動物 🐾`, 1200);
+    Router.toast(Data.ui(`第 ${st.page + 1} / ${pages} 批動物 🐾`, `第 ${st.page + 1} / ${pages} 批動物 🐾`, `Group ${st.page + 1} / ${pages} 🐾`), 1200);
   }
 
   /* ---------- 事件 ---------- */

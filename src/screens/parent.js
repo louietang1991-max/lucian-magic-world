@@ -9,9 +9,9 @@ import * as Store from '../core/store.js';
 const C = window.Core;
 
 const TABS = [
-  { id: 'settings', label: '設定' },
-  { id: 'report', label: '學習報告' },
-  { id: 'family', label: '屋企字卡' },
+  { id: 'settings', label: () => Data.ui('設定', '設定', 'Settings') },
+  { id: 'report', label: () => Data.ui('學習報告', '學習報告', 'Report') },
+  { id: 'family', label: () => Data.ui('屋企字卡', '家庭字卡', 'Family Cards') },
 ];
 
 export function mount(el, params = {}) {
@@ -47,21 +47,21 @@ export function mount(el, params = {}) {
   const progress = () => C.state.progress;
 
   /* ------------------------------------------------------------------ topbar */
-  const topbarHtml = `
+  const topbarHtml = () => `
     <div class="topbar">
       <div class="topbar-left">
-        <button type="button" class="icon-circle-btn" data-act="back" aria-label="返回">⬅️</button>
+        <button type="button" class="icon-circle-btn" data-act="back" aria-label="${cleanRaw(Data.ui('返回', '返回', 'Back'))}">⬅️</button>
       </div>
-      <div class="topbar-center"><span class="pill-title">🔒 家長專區</span></div>
+      <div class="topbar-center"><span class="pill-title">${cleanRaw(Data.ui('🔒 家長專區', '🔒 家長專區', '🔒 Parent Zone'))}</span></div>
       <div class="topbar-right"></div>
     </div>
   `;
 
   function tabsHtml() {
     return `
-      <div class="par-tabs" role="tablist" aria-label="家長專區分頁">
+      <div class="par-tabs" role="tablist" aria-label="${cleanRaw(Data.ui('家長專區分頁', '家長專區分頁', 'Parent tabs'))}">
         ${TABS.map((t) => `
-          <button type="button" class="par-tab ${S.tab === t.id ? 'on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${S.tab === t.id}">${clean(t.label)}</button>
+          <button type="button" class="par-tab ${S.tab === t.id ? 'on' : ''}" data-tab="${t.id}" role="tab" aria-selected="${S.tab === t.id}">${cleanRaw(t.label())}</button>
         `).join('')}
       </div>
     `;
@@ -70,7 +70,7 @@ export function mount(el, params = {}) {
   /* ------------------------------------------------------------------ generic render */
   function render() {
     el.innerHTML = `
-      ${topbarHtml}
+      ${topbarHtml()}
       ${tabsHtml()}
       <div class="par-scroll" data-role="scroll"></div>
     `;
@@ -96,7 +96,7 @@ export function mount(el, params = {}) {
     return `
       <div class="seg-row">
         ${options.map((o) => `
-          <button type="button" class="seg-btn ${String(current) === String(o.v) ? 'on' : ''}" data-group="${group}" data-v="${cleanRaw(o.v)}">${clean(o.l)}</button>
+          <button type="button" class="seg-btn ${String(current) === String(o.v) ? 'on' : ''}" data-group="${group}" data-v="${cleanRaw(o.v)}">${cleanRaw(o.l)}</button>
         `).join('')}
       </div>
     `;
@@ -105,9 +105,9 @@ export function mount(el, params = {}) {
   function toggleRow(label, checked, group) {
     return `
       <div class="par-row">
-        <span style="font-size:15px;font-weight:800">${clean(label)}</span>
+        <span style="font-size:15px;font-weight:800">${cleanRaw(label)}</span>
         <button type="button" class="candy-btn ${checked ? 'mint' : 'soft'}" data-toggle="${group}" aria-pressed="${checked}" style="min-height:42px;padding:6px 16px;font-size:14px">
-          ${checked ? '✅ 開' : '⬜ 關'}
+          ${checked ? Data.ui('✅ 開', '✅ 開', '✅ On') : Data.ui('⬜ 關', '⬜ 關', '⬜ Off')}
         </button>
       </div>
     `;
@@ -117,22 +117,22 @@ export function mount(el, params = {}) {
     const st = settings();
     const sleepMin = Number(st.sleepTimerMin) || 0;
     const sleepOpts = [
-      { v: 0, l: '關閉' },
-      { v: 10, l: '10 分鐘' },
-      { v: 15, l: '15 分鐘' },
-      { v: 20, l: '20 分鐘' },
+      { v: 0, l: Data.ui('關閉', '關閉', 'Off') },
+      { v: 10, l: Data.ui('10 分鐘', '10 分鐘', '10 min') },
+      { v: 15, l: Data.ui('15 分鐘', '15 分鐘', '15 min') },
+      { v: 20, l: Data.ui('20 分鐘', '20 分鐘', '20 min') },
     ];
 
     scroll.innerHTML = `
       <div class="par-card">
-        <h3>語音語言</h3>
+        <h3>${cleanRaw(Data.ui('語音語言', '語音語言', 'Voice Language'))}</h3>
         ${segHtml('speakLang', [
           { v: 'yue', l: '粵語' },
           { v: 'man', l: '普通話' },
           { v: 'en', l: 'English' },
         ], st.speakLang || 'yue')}
         <div class="par-row">
-          <span style="font-size:13px;font-weight:700;color:var(--ink-soft)">文字顯示</span>
+          <span style="font-size:13px;font-weight:700;color:var(--ink-soft)">${cleanRaw(Data.ui('文字顯示', '文字顯示', 'Text Display'))}</span>
         </div>
         ${segHtml('textLang', [
           { v: 'zh', l: '繁體' },
@@ -142,29 +142,29 @@ export function mount(el, params = {}) {
       </div>
 
       <div class="par-card">
-        <h3>遊戲體驗</h3>
-        ${toggleRow('🎵 背景音樂', !!st.music, 'music')}
-        ${toggleRow('🔔 音效', !!st.sfx, 'sfx')}
-        ${toggleRow('🧸 輕鬆模式', !!st.easyMode, 'easyMode')}
-        ${toggleRow('👏 拍手慶祝舞', st.celebrationDance !== false, 'celebrationDance')}
+        <h3>${cleanRaw(Data.ui('遊戲體驗', '遊戲體驗', 'Preferences'))}</h3>
+        ${toggleRow(Data.ui('🎵 背景音樂', '🎵 背景音樂', '🎵 Music'), !!st.music, 'music')}
+        ${toggleRow(Data.ui('🔔 音效', '🔔 音效', '🔔 Sound FX'), !!st.sfx, 'sfx')}
+        ${toggleRow(Data.ui('🧸 輕鬆模式', '🧸 輕鬆模式', '🧸 Easy Mode'), !!st.easyMode, 'easyMode')}
+        ${toggleRow(Data.ui('👏 拍手慶祝舞', '👏 拍手慶祝舞', '👏 Clap Dance'), st.celebrationDance !== false, 'celebrationDance')}
       </div>
 
       <div class="par-card">
-        <h3>🌙 ${clean(Data.ui('動物瞓覺啦計時器', '動物睡覺啦計時器'))}</h3>
-        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">${clean(Data.ui('時間到會自動顯示晚安畫面，提醒 Lucian 休息。', '時間到會自動顯示晚安畫面，提醒 Lucian 休息。'))}</p>
+        <h3>🌙 ${cleanRaw(Data.ui('動物瞓覺啦計時器', '動物睡覺啦計時器', 'Bedtime Timer'))}</h3>
+        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">${cleanRaw(Data.ui('時間到會自動顯示晚安畫面，提醒 Lucian 休息。', '時間到會自動顯示晚安畫面，提醒 Lucian 休息。', 'Shows a gentle goodnight screen when time is up.'))}</p>
         ${segHtml('sleep', sleepOpts, sleepMin)}
-        <button type="button" class="candy-btn purple" data-act="try-sleep">🌙 ${clean(Data.ui('立即試睇晚安畫面', '立即預覽晚安畫面'))}</button>
+        <button type="button" class="candy-btn purple" data-act="try-sleep">🌙 ${cleanRaw(Data.ui('立即試睇晚安畫面', '立即預覽晚安畫面', 'Preview Goodnight Screen'))}</button>
       </div>
 
       <div class="par-card">
-        <h3>🖨️ 列印字卡</h3>
-        <a class="candy-btn ghost" href="字卡.html" target="_blank" rel="noopener">🖨️ 開啟列印字卡頁</a>
+        <h3>🖨️ ${cleanRaw(Data.ui('列印字卡', '列印字卡', 'Printable Cards'))}</h3>
+        <a class="candy-btn ghost" href="字卡.html" target="_blank" rel="noopener">🖨️ ${cleanRaw(Data.ui('開啟列印字卡頁', '開啟列印字卡頁', 'Open Flashcards'))}</a>
       </div>
 
       <div class="par-card">
-        <h3>♻️ 重設進度</h3>
-        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">會清空所有動物收集、金幣、水果同學習紀錄，無法復原。</p>
-        <button type="button" class="candy-btn danger" data-act="reset">🗑️ 重設全部進度</button>
+        <h3>♻️ ${cleanRaw(Data.ui('重設進度', '重設進度', 'Reset Progress'))}</h3>
+        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">${cleanRaw(Data.ui('會清空所有動物收集、金幣、水果同學習紀錄，無法復原。', '會清空所有動物收集、金幣、水果和學習紀錄，無法復原。', 'Clears all animals, coins, fruit & progress permanently.'))}</p>
+        <button type="button" class="candy-btn danger" data-act="reset">🗑️ ${cleanRaw(Data.ui('重設全部進度', '重設全部進度', 'Reset All Progress'))}</button>
       </div>
     `;
 
@@ -175,10 +175,13 @@ export function mount(el, params = {}) {
         const v = btn.dataset.v;
         Data.sfx('tick');
         if (g === 'speakLang') {
-          Store.updateSettings({ speakLang: v });
-          try { window.AudioKit?.preloadCommon?.(); } catch {}
+          Data.setLanguage(v);
         }
-        else if (g === 'textLang') Store.updateSettings({ textLang: v });
+        else if (g === 'textLang') {
+          const patch = { textLang: v };
+          if (v === 'zh' || v === 'zhs') patch.lastZhTextLang = v;
+          Store.updateSettings(patch);
+        }
         else if (g === 'sleep') Store.updateSettings({ sleepTimerMin: Number(v) || 0 });
         render();
       });
@@ -215,11 +218,11 @@ export function mount(el, params = {}) {
       card.innerHTML = `
         <div class="gate-box">
           <div class="gate-icon">⚠️</div>
-          <h3 class="gate-title">確定重設全部進度？</h3>
-          <p style="margin:0;font-size:14px;font-weight:700;color:var(--ink-soft)">所有收集、金幣、水果同學習紀錄都會清空，無法復原。</p>
+          <h3 class="gate-title">${cleanRaw(Data.ui('確定重設全部進度？', '確定重設全部進度？', 'Reset all progress?'))}</h3>
+          <p style="margin:0;font-size:14px;font-weight:700;color:var(--ink-soft)">${cleanRaw(Data.ui('所有收集、金幣、水果同學習紀錄都會清空，無法復原。', '所有收集、金幣、水果和學習紀錄都會清空，無法復原。', 'All animals, coins, fruit & history will be cleared.'))}</p>
           <div class="gate-opts" style="grid-template-columns:repeat(2,1fr)">
-            <button type="button" class="candy-btn danger" data-act="yes">確定重設</button>
-            <button type="button" class="candy-btn soft" data-act="no">取消</button>
+            <button type="button" class="candy-btn danger" data-act="yes">${cleanRaw(Data.ui('確定重設', '確定重設', 'Reset'))}</button>
+            <button type="button" class="candy-btn soft" data-act="no">${cleanRaw(Data.ui('取消', '取消', 'Cancel'))}</button>
           </div>
         </div>
       `;
@@ -282,41 +285,41 @@ export function mount(el, params = {}) {
       <div class="stat-grid">
         <div class="stat-box">
           <div class="sb-v">${collectedCount}/${animals.length || 161}</div>
-          <div class="sb-l">已收集動物</div>
+          <div class="sb-l">${cleanRaw(Data.ui('已收集動物', '已收集動物', 'Collected'))}</div>
         </div>
         <div class="stat-box">
           <div class="sb-v">${feedings}</div>
-          <div class="sb-l">總餵食次數</div>
+          <div class="sb-l">${cleanRaw(Data.ui('總餵食次數', '總餵食次數', 'Feedings'))}</div>
         </div>
         <div class="stat-box">
           <div class="sb-v">${quizzes}</div>
-          <div class="sb-l">總答題數</div>
+          <div class="sb-l">${cleanRaw(Data.ui('總答題數', '總答題數', 'Quizzes'))}</div>
         </div>
         <div class="stat-box">
           <div class="sb-v">${acc}%</div>
-          <div class="sb-l">答對率</div>
+          <div class="sb-l">${cleanRaw(Data.ui('答對率', '答對率', 'Accuracy'))}</div>
         </div>
       </div>
 
       <div class="par-card">
-        <h3>🧩 最常答錯嘅字詞</h3>
+        <h3>${cleanRaw(Data.ui('🧩 最常答錯嘅字詞', '🧩 最常答錯的字詞', '🧩 Tricky Words'))}</h3>
         ${mistakeEntries.length
           ? `<div class="fam-list">
               ${mistakeEntries.map(([key, n]) => `
                 <div class="fam-item">
-                  <span class="fam-meta">${clean(labelFor(key))}</span>
-                  <span class="stat-pill" style="background:#ffe6ec;color:#7d1935">錯 ${Number(n)} 次</span>
+                  <span class="fam-meta">${cleanRaw(labelFor(key))}</span>
+                  <span class="stat-pill" style="background:#ffe6ec;color:#7d1935">${cleanRaw(Data.ui(`錯 ${Number(n)} 次`, `錯 ${Number(n)} 次`, `${Number(n)} misses`))}</span>
                 </div>
               `).join('')}
             </div>`
-          : `<p style="margin:0;font-size:14px;font-weight:700;color:var(--ink-soft)">暫時仲未答錯過字詞，好叻呀！👏</p>`}
+          : `<p style="margin:0;font-size:14px;font-weight:700;color:var(--ink-soft)">${cleanRaw(Data.ui('暫時仲未答錯過字詞，好叻呀！👏', '暫時還沒答錯過字詞，好棒呀！👏', 'No tricky words yet — great job! 👏'))}</p>`}
         <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">
-          💡 小貼士：每天陪 Lucian 玩 10 分鐘學習小遊戲，答錯嘅字詞會自動多啲出現，多啲讚佢就學得更快！
+          ${cleanRaw(Data.ui('💡 小貼士：每天陪 Lucian 玩 10 分鐘學習小遊戲，答錯嘅字詞會自動多啲出現，多啲讚佢就學得更快！', '💡 小貼士：每天陪 Lucian 玩 10 分鐘學習小遊戲，答錯的字詞會自動多出現，多鼓勵就學得更快！', '💡 Tip: Missed words appear more often automatically so Lucian learns gently!'))}
         </p>
       </div>
 
       <div class="par-card">
-        <h3>📅 近 7 日活動</h3>
+        <h3>${cleanRaw(Data.ui('📅 近 7 日活動', '📅 近 7 日活動', '📅 Past 7 Days'))}</h3>
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:110px">
           ${dayKeys.map((d) => {
             const total = (Number(d.rec.quiz) || 0) + (Number(d.rec.feed) || 0);
@@ -365,34 +368,34 @@ export function mount(el, params = {}) {
 
     scroll.innerHTML = `
       <div class="par-card">
-        <h3>🏠 屋企專屬主題</h3>
-        ${toggleRow('啟用屋企專屬主題', st.familyTopicEnabled !== false, 'familyTopicEnabled')}
-        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">開咗之後，家庭字卡會出現喺學習小遊戲嘅「屋企專屬」主題入面。</p>
+        <h3>${cleanRaw(Data.ui('🏠 屋企專屬主題', '🏠 家庭專屬主題', '🏠 Family Topic'))}</h3>
+        ${toggleRow(Data.ui('啟用屋企專屬主題', '啟用家庭專屬主題', 'Enable Family Cards'), st.familyTopicEnabled !== false, 'familyTopicEnabled')}
+        <p style="margin:0;font-size:13px;font-weight:700;color:var(--ink-soft)">${cleanRaw(Data.ui('開咗之後，家庭字卡會出現喺學習小遊戲嘅「屋企專屬」主題入面。', '開啟後，家庭字卡會出現在學習小遊戲的「家庭專屬」主題中。', 'When on, custom family cards appear inside Magic Class.'))}</p>
       </div>
 
       <div class="par-card">
-        <h3>➕ 新增屋企字卡</h3>
-        <input class="par-input" type="text" data-field="zh" placeholder="中文名稱（例如：婆婆）" />
-        <input class="par-input" type="text" data-field="en" placeholder="English name（例如：Grandma）" />
+        <h3>${cleanRaw(Data.ui('➕ 新增屋企字卡', '➕ 新增家庭字卡', '➕ Add Family Card'))}</h3>
+        <input class="par-input" type="text" data-field="zh" placeholder="${cleanRaw(Data.ui('中文名稱（例如：婆婆）', '中文名稱（例如：外婆）', 'Chinese name (e.g. 婆婆)'))}" />
+        <input class="par-input" type="text" data-field="en" placeholder="${cleanRaw(Data.ui('English name（例如：Grandma）', 'English name（例如：Grandma）', 'English name (e.g. Grandma)'))}" />
         <div class="par-row">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
             <div data-role="photo-preview" style="width:52px;height:52px;border-radius:12px;background:#f2eefb;display:grid;place-items:center;font-size:22px;overflow:hidden;flex:0 0 auto">📷</div>
             <label class="candy-btn ghost" style="min-height:44px;padding:6px 14px;font-size:14px">
-              📷 揀相片
+              ${cleanRaw(Data.ui('📷 揀相片', '📷 選照片', '📷 Pick Photo'))}
               <input type="file" accept="image/*" data-field="photo" style="display:none" />
             </label>
           </div>
         </div>
         <div class="par-row">
-          <button type="button" class="candy-btn sky" data-act="record" style="min-height:44px;padding:6px 16px;font-size:14px">🎙️ 錄音 3 秒</button>
+          <button type="button" class="candy-btn sky" data-act="record" style="min-height:44px;padding:6px 16px;font-size:14px">${cleanRaw(Data.ui('🎙️ 錄音 3 秒', '🎙️ 錄音 3 秒', '🎙️ Record 3s'))}</button>
           <audio data-role="voice-preview" controls style="display:none;max-width:180px;height:36px"></audio>
-          <button type="button" class="candy-btn ghost" data-act="clear-voice" style="display:none;min-height:40px;padding:6px 12px;font-size:13px">✖ 清除錄音</button>
+          <button type="button" class="candy-btn ghost" data-act="clear-voice" style="display:none;min-height:40px;padding:6px 12px;font-size:13px">${cleanRaw(Data.ui('✖ 清除錄音', '✖ 清除錄音', '✖ Clear'))}</button>
         </div>
-        <button type="button" class="candy-btn primary" data-act="save-card">💾 儲存字卡</button>
+        <button type="button" class="candy-btn primary" data-act="save-card">${cleanRaw(Data.ui('💾 儲存字卡', '💾 儲存字卡', '💾 Save Card'))}</button>
       </div>
 
       <div class="par-card">
-        <h3>📚 已儲存字卡</h3>
+        <h3>${cleanRaw(Data.ui('📚 已儲存字卡', '📚 已儲存字卡', '📚 Saved Cards'))}</h3>
         <div class="fam-list" data-role="fam-list"></div>
       </div>
     `;

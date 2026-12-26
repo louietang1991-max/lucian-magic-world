@@ -9,8 +9,13 @@ import * as Store from '../core/store.js';
 import * as Data from '../core/data.js';
 
 /* 聯絡人：按小時揀問候語 */
-function greetForHour(h, man) {
-  if (man) {
+function greetForHour(h, lang) {
+  if (lang === 'en') {
+    if (h >= 5 && h < 12) return 'Good morning!';
+    if (h >= 12 && h < 18) return 'Good afternoon!';
+    return 'Good evening!';
+  }
+  if (lang === 'man') {
     if (h >= 5 && h < 11) return '早上好！';
     if (h >= 11 && h < 17) return '午安！';
     if (h >= 17 && h < 19) return '傍晚好！';
@@ -87,8 +92,8 @@ const EMBLEM_BESTIARY = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="tr
 
   function render() {
     const curLang = Data.lang();
-    const isMan = curLang === 'man';
-    const greet = zh(greetForHour(hour, isMan));
+    const isEn = Data.isEn();
+    const greet = isEn ? greetForHour(hour, 'en') : zh(greetForHour(hour, curLang));
     const fruits = Number(Store.getState().progress.fruits) || 0;
     const coins = Number(Store.getState().progress.coins) || 0;
     const got = collectedCount();
@@ -101,12 +106,12 @@ const EMBLEM_BESTIARY = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="tr
           <span class="stat-pill gold" id="home-pill-coins">🪙 ${coins}</span>
         </div>
         <div class="topbar-right">
-          <div class="lang-switch" role="group" aria-label="${esc(Data.ui('切換語言', '切換語言'))}">
-            <button type="button" class="lang-pill${curLang === 'yue' ? ' on' : ''}" data-set-lang="yue" aria-pressed="${curLang === 'yue'}">粵</button>
-            <button type="button" class="lang-pill${curLang === 'man' ? ' on' : ''}" data-set-lang="man" aria-pressed="${curLang === 'man'}">普</button>
-            <button type="button" class="lang-pill${curLang === 'en' ? ' on' : ''}" data-set-lang="en" aria-pressed="${curLang === 'en'}">EN</button>
+          <div class="lang-switch" role="group" aria-label="${esc(Data.ui('切換語言', '切換語言', 'Switch language'))}">
+            <button type="button" class="lang-pill${curLang === 'yue' && !isEn ? ' on' : ''}" data-set-lang="yue" aria-pressed="${curLang === 'yue' && !isEn}">粵</button>
+            <button type="button" class="lang-pill${curLang === 'man' && !isEn ? ' on' : ''}" data-set-lang="man" aria-pressed="${curLang === 'man' && !isEn}">普</button>
+            <button type="button" class="lang-pill${curLang === 'en' || isEn ? ' on' : ''}" data-set-lang="en" aria-pressed="${curLang === 'en' || isEn}">EN</button>
           </div>
-          <button type="button" class="icon-circle-btn" id="btn-home-gear" aria-label="${esc(Data.ui('家長設定', '家長設置'))}" title="${esc(Data.ui('家長設定', '家長設置'))}">⚙️</button>
+          <button type="button" class="icon-circle-btn" id="btn-home-gear" aria-label="${esc(Data.ui('家長設定', '家長設置', 'Parent Settings'))}" title="${esc(Data.ui('家長設定', '家長設置', 'Parent Settings'))}">⚙️</button>
         </div>
       </div>
 
@@ -114,42 +119,42 @@ const EMBLEM_BESTIARY = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="tr
         <div class="home-hero">
           <div class="home-logo"><img src="assets/img/icon.svg" alt="" draggable="false" /></div>
           <div class="home-hero-text">
-            <h1 class="home-title">${esc(zh('Lucian 的魔法世界'))}</h1>
-            <p class="home-greet">${esc(greet)} ${esc(Data.ui('一齊學中英普、餵飽動物朋友！', '一起學中英普、餵飽動物朋友！'))}</p>
+            <h1 class="home-title">${esc(Data.ui('Lucian 的魔法世界', 'Lucian 的魔法世界', "Lucian's Magic World"))}</h1>
+            <p class="home-greet">${esc(greet)} ${esc(Data.ui('一齊學中英普、餵飽動物朋友！', '一起學中英普、餵飽動物朋友！', 'Let\'s learn & feed animal friends!'))}</p>
           </div>
         </div>
 
         <div class="home-grid">
           <button type="button" class="home-card hc-island" data-go="island">
             <span class="hc-emblem">${EMBLEM_VIVARIUM}</span>
-            <span class="hc-title">${esc(Data.ui('奇獸動物島', '奇獸動物島'))}</span>
-            <span class="hc-sub" id="hc-island-sub">${esc(Data.ui(`${got} 隻朋友`, `${got} 位朋友`))}</span>
+            <span class="hc-title">${esc(Data.ui('奇獸動物島', '奇獸動物島', 'Animal Island'))}</span>
+            <span class="hc-sub" id="hc-island-sub">${esc(Data.ui(`${got} 隻朋友`, `${got} 位朋友`, `${got} Friends`))}</span>
           </button>
           <button type="button" class="home-card hc-map" data-go="map">
             <span class="hc-emblem">${EMBLEM_MAP}</span>
-            <span class="hc-title">${esc(Data.ui('魔法活點地圖', '魔法活點地圖'))}</span>
-            <span class="hc-sub">${esc(Data.ui('10 大生態尋寶', '10 大生態尋寶'))}</span>
+            <span class="hc-title">${esc(Data.ui('魔法活點地圖', '魔法活點地圖', 'Magic Map'))}</span>
+            <span class="hc-sub">${esc(Data.ui('10 大生態尋寶', '10 大生態尋寶', '10 Magic Biomes'))}</span>
           </button>
           <button type="button" class="home-card hc-learn" data-go="learn">
             <span class="hc-emblem">${EMBLEM_SPELLBOOK}</span>
-            <span class="hc-title">${esc(Data.ui('魔法咒語課堂', '魔法咒語課堂'))}</span>
-            <span class="hc-sub">${esc(Data.ui('中英普 A–I + 特快車', '中英普 A–I + 特快車'))}</span>
+            <span class="hc-title">${esc(Data.ui('魔法咒語課堂', '魔法咒語課堂', 'Magic Class'))}</span>
+            <span class="hc-sub">${esc(Data.ui('中英普 A–I + 特快車', '中英普 A–I + 特快車', 'Games A–I & Express'))}</span>
           </button>
           <button type="button" class="home-card hc-album" data-go="album">
             <span class="hc-emblem">${EMBLEM_BESTIARY}</span>
-            <span class="hc-title">${esc(Data.ui('奇獸圖鑑大典', '奇獸圖鑑大典'))}</span>
+            <span class="hc-title">${esc(Data.ui('奇獸圖鑑大典', '奇獸圖鑑大典', 'Creature Album'))}</span>
             <span class="hc-sub" id="hc-album-sub">${esc(zh(`${got}/${totalAnimals}`))}</span>
             <span class="hc-bar" aria-hidden="true"><i id="hc-album-fill" style="width:${pct}%"></i></span>
           </button>
         </div>
 
         <div class="home-ribbon-wrap">
-          <div class="ribbon-label">${esc(Data.ui('一撳直飛 10 大生態', '一點直飛 10 大生態'))}</div>
+          <div class="ribbon-label">${esc(Data.ui('一撳直飛 10 大生態', '一點直飛 10 大生態', 'Fly to 10 Magic Biomes'))}</div>
           <div class="biome-ribbon" id="home-biome-ribbon">
             ${locs.map((loc) => `
               <button type="button" class="biome-chip" data-loc="${esc(loc.id)}">
                 <span class="bc-em">${esc(loc.emoji)}</span>
-                <span class="bc-zh">${esc(zh(loc.zh))}</span>
+                <span class="bc-zh">${esc(Data.locName(loc))}</span>
               </button>
             `).join('')}
           </div>
@@ -173,10 +178,9 @@ const EMBLEM_BESTIARY = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="tr
     const langBtn = t.closest('[data-set-lang]');
     if (langBtn && el.contains(langBtn)) {
       const next = langBtn.dataset.setLang;
-      if (next && next !== Data.lang()) {
+      if (next && (next !== Data.lang() || (next === 'en' && !Data.isEn()) || (next !== 'en' && Data.isEn()))) {
         Data.sfx('tick');
-        Store.updateSettings({ speakLang: next });
-        try { window.AudioKit?.preloadCommon?.(); } catch {}
+        Data.setLanguage(next);
         render();
         const msg = next === 'man' ? '已切換為普通話 🎙️' : next === 'en' ? 'Switched to English 🎙️' : '已切換為粵語 🎙️';
         Router.toast(msg, 1600);
@@ -214,7 +218,7 @@ const EMBLEM_BESTIARY = `<svg viewBox="0 0 64 64" class="hc-svg" aria-hidden="tr
     const p = totalAnimals ? Math.round((n / totalAnimals) * 100) : 0;
     if (fruitEl) fruitEl.textContent = `🍎 ${f}`;
     if (coinEl) coinEl.textContent = `🪙 ${c}`;
-    if (islandSub) islandSub.textContent = Data.ui(`${n} 隻朋友`, `${n} 位朋友`);
+    if (islandSub) islandSub.textContent = Data.ui(`${n} 隻朋友`, `${n} 位朋友`, `${n} Friends`);
     if (albumSub) albumSub.textContent = zh(`${n}/${totalAnimals}`);
     if (albumFill) albumFill.style.width = `${p}%`;
   }

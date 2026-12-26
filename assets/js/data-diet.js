@@ -327,12 +327,12 @@
 
   /* ---------------- 動物島 6 款互動玩具商店 ---------------- */
   const ISLAND_TOYS = [
-    { id: 'picnic',   emoji: '🧺', img: 'assets/img/toys/picnic.webp',   zh: '野餐墊',   en: 'Picnic Mat',       cost: 10, desc: '請動物過嚟一齊開茶會！', descMan: '請小動物過來一起開茶會！', defaultPos: { x: 24, y: 74 } },
-    { id: 'slide',    emoji: '🛝', img: 'assets/img/toys/slide.webp',    zh: '彩虹滑梯', en: 'Rainbow Slide',    cost: 15, desc: '瀡滑梯啦，動物開心跳起！', descMan: '滑滑梯囉，小動物開心跳起！', defaultPos: { x: 76, y: 54 } },
-    { id: 'bubbles',  emoji: '🫧', img: 'assets/img/toys/bubbles.webp',  zh: '泡泡機',   en: 'Bubble Machine',   cost: 15, desc: '噴成個畫面都係嘅彩虹泡泡！', descMan: '噴滿屏可以戳破的彩虹泡泡！', defaultPos: { x: 22, y: 48 } },
-    { id: 'lights',   emoji: '✨', img: 'assets/img/toys/lights.webp',   zh: '星星燈串', en: 'Starry Lights',    cost: 20, desc: '點亮成座島嘅閃閃星星燈！', descMan: '點亮整座島的閃閃星星燈！', defaultPos: { x: 50, y: 30 } },
-    { id: 'train',    emoji: '🚂', img: 'assets/img/toys/train.webp',    zh: '小火車',   en: 'Mini Train',       cost: 25, desc: '嘟嘟！小火車繞住動物島開！', descMan: '嘟嘟！小火車繞著動物島開！', defaultPos: { x: 74, y: 76 } },
-    { id: 'fountain', emoji: '⛲', img: 'assets/img/toys/fountain.webp', zh: '彩虹噴泉', en: 'Rainbow Fountain', cost: 25, desc: '噴出閃亮亮嘅七彩水花！', descMan: '噴出閃亮亮的七彩水花！', defaultPos: { x: 50, y: 58 } },
+    { id: 'picnic',   emoji: '🧺', img: 'assets/img/toys/picnic.webp',   zh: '野餐墊',   en: 'Picnic Mat',       cost: 10, desc: '請動物過嚟一齊開茶會！', descMan: '請小動物過來一起開茶會！', descEn: 'Invite animals over for a tea party!', defaultPos: { x: 24, y: 74 } },
+    { id: 'slide',    emoji: '🛝', img: 'assets/img/toys/slide.webp',    zh: '彩虹滑梯', en: 'Rainbow Slide',    cost: 15, desc: '瀡滑梯啦，動物開心跳起！', descMan: '滑滑梯囉，小動物開心跳起！', descEn: 'Slide down and watch everyone jump!', defaultPos: { x: 76, y: 54 } },
+    { id: 'bubbles',  emoji: '🫧', img: 'assets/img/toys/bubbles.webp',  zh: '泡泡機',   en: 'Bubble Machine',   cost: 15, desc: '噴成個畫面都係嘅彩虹泡泡！', descMan: '噴滿屏可以戳破的彩虹泡泡！', descEn: 'Pop rainbow bubbles all over the island!', defaultPos: { x: 22, y: 48 } },
+    { id: 'lights',   emoji: '✨', img: 'assets/img/toys/lights.webp',   zh: '星星燈串', en: 'Starry Lights',    cost: 20, desc: '點亮成座島嘅閃閃星星燈！', descMan: '點亮整座島的閃閃星星燈！', descEn: 'Light up the island with starry fairy lights!', defaultPos: { x: 50, y: 30 } },
+    { id: 'train',    emoji: '🚂', img: 'assets/img/toys/train.webp',    zh: '小火車',   en: 'Mini Train',       cost: 25, desc: '嘟嘟！小火車繞住動物島開！', descMan: '嘟嘟！小火車繞著動物島開！', descEn: 'Choo-choo! Mini train rides around the island!', defaultPos: { x: 74, y: 76 } },
+    { id: 'fountain', emoji: '⛲', img: 'assets/img/toys/fountain.webp', zh: '彩虹噴泉', en: 'Rainbow Fountain', cost: 25, desc: '噴出閃亮亮嘅七彩水花！', descMan: '噴出閃亮亮的七彩水花！', descEn: 'Splash sparkling rainbow water drops!', defaultPos: { x: 50, y: 58 } },
   ];
 
   /* ---------------- Mode F 量詞／短句小火車題庫 ---------------- */

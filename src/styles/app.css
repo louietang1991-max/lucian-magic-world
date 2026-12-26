@@ -297,6 +297,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 @media (max-width: 420px) {
   .topbar { gap: 5px; }
   .topbar-left, .topbar-right { gap: 5px; }
+  .pill-title { padding: 6px 10px; font-size: 14px; }
   .stat-pill { padding: 6px 9px; font-size: 13px; }
   .lang-pill { min-width: 30px; height: 32px; padding: 0 7px; font-size: 12px; }
   .icon-circle-btn { width: 42px; height: 42px; font-size: 19px; }
@@ -1534,8 +1535,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 }
 .sc-island .isl-animal {
   position: absolute;
-  width: clamp(78px, 21vw, 108px);
-  height: clamp(78px, 21vw, 108px);
+  width: clamp(72px, 18.5vw, 100px);
+  height: clamp(72px, 18.5vw, 100px);
   transform: translate(-50%, -100%);
   display: flex;
   align-items: flex-end;

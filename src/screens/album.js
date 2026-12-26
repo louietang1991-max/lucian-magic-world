@@ -9,11 +9,11 @@ import * as Store from '../core/store.js';
 const C = window.Core;
 
 const FILTERS = [
-  { id: 'all', label: '全部' },
-  { id: 'collected', label: '已收集' },
-  { id: 'legend', label: '傳說 ★★★★' },
-  { id: 'rare', label: '稀有 ★★★' },
-  { id: 'sort', label: '已收集置前' },
+  { id: 'all', label: () => Data.ui('全部', '全部', 'All') },
+  { id: 'collected', label: () => Data.ui('已收集', '已收集', 'Collected') },
+  { id: 'legend', label: () => Data.ui('傳說 ★★★★', '傳說 ★★★★', 'Legend ★★★★') },
+  { id: 'rare', label: () => Data.ui('稀有 ★★★', '稀有 ★★★', 'Rare ★★★') },
+  { id: 'sort', label: () => Data.ui('已收集置前', '已收集置前', 'Collected First') },
 ];
 
 export function mount(el, params = {}) {
@@ -41,9 +41,9 @@ export function mount(el, params = {}) {
     return `
       <div class="topbar">
         <div class="topbar-left">
-          <button type="button" class="icon-circle-btn" data-act="back" aria-label="返回">⬅️</button>
+          <button type="button" class="icon-circle-btn" data-act="back" aria-label="${cleanRaw(Data.ui('返回', '返回', 'Back'))}">⬅️</button>
         </div>
-        <div class="topbar-center"><span class="pill-title">📖 動物圖鑑</span></div>
+        <div class="topbar-center"><span class="pill-title">${cleanRaw(Data.ui('📖 動物圖鑑', '📖 動物圖鑑', '📖 Creature Album'))}</span></div>
         <div class="topbar-right"><span class="stat-pill" data-role="count">${collectedCount}/${total}</span></div>
       </div>
     `;
@@ -52,11 +52,11 @@ export function mount(el, params = {}) {
   function biomeTabsHtml() {
     const locs = Data.getLocations();
     return `
-      <div class="album-tabs" role="tablist" aria-label="生態地區">
-        <button type="button" class="al-tab ${S.loc === 'all' ? 'on' : ''}" data-loc="all" role="tab" aria-selected="${S.loc === 'all'}">全部</button>
+      <div class="album-tabs" role="tablist" aria-label="${cleanRaw(Data.ui('生態地區', '生態地區', 'Biomes'))}">
+        <button type="button" class="al-tab ${S.loc === 'all' ? 'on' : ''}" data-loc="all" role="tab" aria-selected="${S.loc === 'all'}">${cleanRaw(Data.ui('全部', '全部', 'All'))}</button>
         ${locs.map((l) => `
           <button type="button" class="al-tab ${S.loc === l.id ? 'on' : ''}" data-loc="${cleanRaw(l.id)}" role="tab" aria-selected="${S.loc === l.id}">
-            ${l.emoji || '🏝️'} ${clean(l.zh)}
+            ${l.emoji || '🏝️'} ${cleanRaw(Data.locName(l))}
           </button>
         `).join('')}
       </div>
@@ -65,9 +65,9 @@ export function mount(el, params = {}) {
 
   function filterTabsHtml() {
     return `
-      <div class="album-tabs" role="group" aria-label="篩選">
+      <div class="album-tabs" role="group" aria-label="${cleanRaw(Data.ui('篩選', '篩選', 'Filter'))}">
         ${FILTERS.map((f) => `
-          <button type="button" class="al-tab ${S.filter === f.id ? 'on' : ''}" data-filter="${f.id}" aria-pressed="${S.filter === f.id}">${f.label}</button>
+          <button type="button" class="al-tab ${S.filter === f.id ? 'on' : ''}" data-filter="${f.id}" aria-pressed="${S.filter === f.id}">${cleanRaw(f.label())}</button>
         `).join('')}
       </div>
     `;
@@ -112,8 +112,8 @@ export function mount(el, params = {}) {
     if (!list.length) {
       grid.innerHTML = `
         <div class="prompt-card" style="grid-column:1/-1;margin:24px auto">
-          <div class="word-big" style="font-size:20px">呢度暫時未有動物</div>
-          <div class="word-sub">試下揀第個地區或者篩選啦～</div>
+          <div class="word-big" style="font-size:20px">${cleanRaw(Data.ui('呢度暫時未有動物', '這裡暫時沒有動物', 'No animals here yet'))}</div>
+          <div class="word-sub">${cleanRaw(Data.ui('試下揀第個地區或者篩選啦～', '試試選別的地區或篩選吧～', 'Try another biome or filter!'))}</div>
         </div>
       `;
       return;
@@ -164,7 +164,7 @@ export function mount(el, params = {}) {
         card.classList.add('wobble');
         setTimeout(() => card.classList.remove('wobble'), 440);
       }
-      Router.toast(Data.ui('去探險餵飽佢就會解鎖啦 🔒', '去探險餵飽牠就會解鎖啦 🔒'));
+      Router.toast(Data.ui('去探險餵飽佢就會解鎖啦 🔒', '去探險餵飽牠就會解鎖啦 🔒', 'Explore & feed to unlock! 🔒'));
       return;
     }
     Data.sfx('tap');
@@ -188,22 +188,22 @@ export function mount(el, params = {}) {
       card.innerHTML = `
         <div class="al-detail">
           <div class="ad-hero">
-            <img src="${Data.animalHeroUrl(a.id)}" alt="${clean(name)}" draggable="false" />
+            <img src="${Data.animalHeroUrl(a.id)}" alt="${cleanRaw(name)}" draggable="false" />
           </div>
           <div class="row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center">
             <span class="stat-pill" style="background:linear-gradient(180deg,#fff3c2,#ffe07a);color:#6e4500">
-              ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 4 - stars))} ${clean(rar.zh || '')}
+              ${'★'.repeat(stars)}${'☆'.repeat(Math.max(0, 4 - stars))} ${cleanRaw(Data.rarityLabel(a.rarity))}
             </span>
-            <span class="stat-pill">💖 ${clean(bond.title || '新朋友')} Lv.${bond.lv}</span>
+            <span class="stat-pill">💖 ${cleanRaw(Data.bondTitle(bond.lv))} Lv.${bond.lv}</span>
           </div>
           <div class="bond-bar" style="width:100%;height:12px;border-radius:999px;background:#ece6fa;overflow:hidden" aria-hidden="true">
             <div style="height:100%;width:${Math.max(0, Math.min(100, bond.pct || 0))}%;border-radius:999px;background:linear-gradient(90deg,#ff7eb3,#ffc93c,#49d89c)"></div>
           </div>
-          <h3 class="ad-name">${clean(name)}</h3>
+          <h3 class="ad-name">${cleanRaw(name)}</h3>
           ${py ? `<p class="ad-py">${cleanRaw(py)}</p>` : ''}
-          <p class="ad-en">${cleanRaw(a.en || '')}</p>
-          <button type="button" class="ad-fact" style="border:0;cursor:pointer;color:var(--ink)" data-act="fact" aria-label="${Data.ui('聽小知識', '聽小知識')}">
-            🍬 ${clean(factRaw)} <span style="white-space:nowrap">🔊 ${Data.ui('聽一聽', '聽一聽')}</span>
+          <p class="ad-en">${cleanRaw(Data.isEn() ? C.zh(a.yue || a.zh || '') : (a.en || ''))}</p>
+          <button type="button" class="ad-fact" style="border:0;cursor:pointer;color:var(--ink)" data-act="fact" aria-label="${cleanRaw(Data.ui('聽小知識', '聽小知識', 'Hear Fun Fact'))}">
+            🍬 ${cleanRaw(Data.isEn() ? (a.yue || a.zh || '') + ' · ' + factRaw : factRaw)} <span style="white-space:nowrap">🔊 ${cleanRaw(Data.ui('聽一聽', '聽一聽', 'Listen'))}</span>
           </button>
           <div class="ad-voices">
             <button type="button" class="candy-btn ghost${activeLang === 'yue' ? ' on' : ''}" data-voice="yue">粵語</button>
@@ -211,9 +211,9 @@ export function mount(el, params = {}) {
             <button type="button" class="candy-btn ghost${activeLang === 'en' ? ' on' : ''}" data-voice="en">English</button>
           </div>
           <div class="ad-actions">
-            <button type="button" class="candy-btn primary" data-act="feed">🍎 ${Data.ui('去餵佢', '去餵牠')}</button>
-            <button type="button" class="candy-btn sky" data-act="island">🏝️ 動物島</button>
-            <button type="button" class="candy-btn soft" data-act="close">關閉</button>
+            <button type="button" class="candy-btn primary" data-act="feed">${cleanRaw(Data.ui('🍎 去餵佢', '🍎 去餵牠', '🍎 Feed'))}</button>
+            <button type="button" class="candy-btn sky" data-act="island">${cleanRaw(Data.ui('🏝️ 動物島', '🏝️ 動物島', '🏝️ Island'))}</button>
+            <button type="button" class="candy-btn soft" data-act="close">${cleanRaw(Data.ui('關閉', '關閉', 'Close'))}</button>
           </div>
         </div>
       `;

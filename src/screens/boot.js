@@ -20,9 +20,9 @@ export function mount(el, params = {}) {
     </div>
     <div class="boot-badge"><img src="assets/img/icon.svg" alt="" draggable="false" /></div>
     <div class="boot-crest-label">✦ LUCIAN'S MAGIC ACADEMY ✦</div>
-    <h1 class="boot-title">${esc(zh('Lucian 的魔法世界'))}</h1>
-    <p class="boot-sub">${esc(Data.ui('一齊學中英普、探索 10 大生態、餵飽 161 隻動物！', '一起學中英普、探索 10 大生態、餵飽 161 隻動物！'))}</p>
-    <button type="button" class="candy-btn primary boot-start" id="btn-boot-start">${esc(Data.ui('開始遊戲 ▶', '開始遊戲 ▶'))}</button>
+    <h1 class="boot-title">${esc(Data.ui('Lucian 的魔法世界', 'Lucian 的魔法世界', "Lucian's Magic World"))}</h1>
+    <p class="boot-sub">${esc(Data.ui('一齊學中英普、探索 10 大生態、餵飽 161 隻動物！', '一起學中英普、探索 10 大生態、餵飽 161 隻動物！', 'Learn words, explore 10 magic biomes & feed 161 animals!'))}</p>
+    <button type="button" class="candy-btn primary boot-start" id="btn-boot-start">${esc(Data.ui('開始遊戲 ▶', '開始遊戲 ▶', 'Start Adventure ▶'))}</button>
   `;
 
   const btn = el.querySelector('#btn-boot-start');

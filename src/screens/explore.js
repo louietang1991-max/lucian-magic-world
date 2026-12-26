@@ -35,12 +35,12 @@ const MODE = {
 };
 
 const MODE_HINT = {
-  dig: () => Data.ui('用手指撥開沙，見到動物就撳佢！', '用手指撥開沙子，看到小動物就點牠！'),
-  egg: () => Data.ui('輕輕敲恐龍蛋 3 下，孵出恐龍朋友！', '輕輕敲恐龍蛋 3 下，孵出恐龍朋友！'),
-  ice: () => Data.ui('敲冰塊 3 下，救出冰入面嘅朋友！❄️', '敲冰塊 3 下，救出冰裡面的朋友！❄️'),
-  shake: () => Data.ui('搖一搖草叢／草堆，睇下邊個匿埋咗！', '搖一搖草叢／草堆，看看誰躲在裡面！'),
-  flashlight: () => Data.ui('拖動小手電筒照住海底，搵出海洋朋友！🔦', '拖動小手電筒照照海底，找出海洋朋友！🔦'),
-  float: () => Data.ui('戳破泡泡，叫動物朋友浮上嚟！🫧', '戳破泡泡，叫動物朋友浮上來！🫧'),
+  dig: () => Data.ui('用手指撥開沙，見到動物就撳佢！', '用手指撥開沙子，看到小動物就點牠！', 'Wipe the sand to find animals!'),
+  egg: () => Data.ui('輕輕敲恐龍蛋 3 下，孵出恐龍朋友！', '輕輕敲恐龍蛋 3 下，孵出恐龍朋友！', 'Tap the dino egg 3 times to hatch!'),
+  ice: () => Data.ui('敲冰塊 3 下，救出冰入面嘅朋友！❄️', '敲冰塊 3 下，救出冰裡面的朋友！❄️', 'Tap the ice 3 times to break it! ❄️'),
+  shake: () => Data.ui('搖一搖草叢／草堆，睇下邊個匿埋咗！', '搖一搖草叢／草堆，看看誰躲在裡面！', 'Shake the bush to see who hides inside!'),
+  flashlight: () => Data.ui('拖動小手電筒照住海底，搵出海洋朋友！🔦', '拖動小手電筒照照海底，找出海洋朋友！🔦', 'Drag the flashlight to spot sea friends! 🔦'),
+  float: () => Data.ui('戳破泡泡，叫動物朋友浮上嚟！🫧', '戳破泡泡，叫動物朋友浮上來！🫧', 'Pop bubbles to meet water friends! 🫧'),
 };
 
 const MODE_VOICE_KEY = {
@@ -53,10 +53,10 @@ const MODE_VOICE_KEY = {
 };
 
 const VOICE_TEXT = {
-  'dig-hint': () => Data.ui('用手指撥開沙，見到動物就撳佢！', '用手指撥開沙子，看到小動物就點牠！'),
-  'peek-grass': () => Data.ui('搖一搖草叢，睇下邊個匿埋咗！', '搖一搖草叢，看看誰躲在裡面！'),
-  'peek-water': () => Data.ui('拖動小手電筒，搵出海洋朋友！', '拖動小手電筒，找出海洋朋友！'),
-  'found-animal': () => Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！'),
+  'dig-hint': () => Data.ui('用手指撥開沙，見到動物就撳佢！', '用手指撥開沙子，看到小動物就點牠！', 'Wipe the sand to find animals!'),
+  'peek-grass': () => Data.ui('搖一搖草叢，睇下邊個匿埋咗！', '搖一搖草叢，看看誰躲在裡面！', 'Shake the bush to peek inside!'),
+  'peek-water': () => Data.ui('拖動小手電筒，搵出海洋朋友！', '拖動小手電筒，找出海洋朋友！', 'Find the sea friends!'),
+  'found-animal': () => Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！', 'Found one! Tap to feed!'),
 };
 
 /* 三下撳開（蛋／冰）共用設定 */
@@ -65,17 +65,19 @@ const TAP_CONFIG = {
     prop: 'dino-egg',
     aria: '敲恐龍蛋',
     labels: ['敲 3 下', '再敲 2 下', '最後 1 下！'],
+    labelsEn: ['Tap 3x', 'Tap 2x', 'Last tap!'],
     cracks: ['⚡', '💥', '✨'],
     bursts: [['🥚', '✨'], ['💥', '🥚'], ['🥚', '✨', '🎉']],
-    hintDone: () => Data.ui('孵出嚟啦！撳佢餵嘢食！', '孵出來啦！點牠餵東西吃！'),
+    hintDone: () => Data.ui('孵出嚟啦！撳佢餵嘢食！', '孵出來啦！點牠餵東西吃！', 'Hatched! Tap to feed!'),
   },
   ice: {
     prop: 'ice-block',
     aria: '敲冰塊',
     labels: ['破冰 3 下', '再敲 2 下', '最後 1 下！'],
+    labelsEn: ['Tap 3x', 'Tap 2x', 'Last tap!'],
     cracks: ['❄️', '💥', '✨'],
     bursts: [['🧊', '❄️'], ['💥', '🧊'], ['🧊', '❄️', '✨']],
-    hintDone: () => Data.ui('敲碎咗啦！撳佢餵嘢食！', '敲碎啦！點牠餵東西吃！'),
+    hintDone: () => Data.ui('敲碎咗啦！撳佢餵嘢食！', '敲碎啦！點牠餵東西吃！', 'Cracked! Tap to feed!'),
   },
 };
 
@@ -86,6 +88,7 @@ const SHAKE_LABELS = {
   grass: ['搖草 2 下', '再搖 1 下！'],
   farm: ['搖草 2 下', '再搖 1 下！'],
 };
+const SHAKE_LABELS_EN = ['Shake 2x', 'Shake 1 more!'];
 const SHAKE_BURST = {
   forest: ['🍃', '🌿', '✨'],
   grass: ['🌿', '🌾', '✨'],
@@ -269,14 +272,14 @@ export function mount(el, params = {}) {
   el.innerHTML = `
     <div class="topbar">
       <div class="topbar-left">
-        <button type="button" class="icon-circle-btn" id="btn-explore-back" aria-label="${esc(zh('返回地圖'))}">⬅️</button>
+        <button type="button" class="icon-circle-btn" id="btn-explore-back" aria-label="${esc(Data.ui('返回地圖', '返回地圖', 'Back to Map'))}">⬅️</button>
       </div>
       <div class="topbar-center">
-        <div class="pill-title">${esc(`${loc.emoji} ${zh(loc.zh)}`)}</div>
+        <div class="pill-title">${esc(`${loc.emoji} ${Data.locName(loc)}`)}</div>
       </div>
       <div class="topbar-right">
         <span class="stat-pill" id="explore-count">0/${BATCH_SIZE}</span>
-        <button type="button" class="icon-circle-btn" id="btn-explore-refresh" aria-label="${esc(zh('換一批動物'))}">🔄</button>
+        <button type="button" class="icon-circle-btn" id="btn-explore-refresh" aria-label="${esc(Data.ui('換一批動物', '換一批動物', 'Next'))}">🔄</button>
       </div>
     </div>
 
@@ -285,7 +288,7 @@ export function mount(el, params = {}) {
     </div>
 
     <div class="hint-bar">
-      <div class="hint-pill" id="explore-hint">${esc(MODE_HINT[mode] ? MODE_HINT[mode]() : Data.ui('搵下動物朋友啦！', '找找動物朋友吧！'))}</div>
+      <div class="hint-pill" id="explore-hint">${esc(MODE_HINT[mode] ? MODE_HINT[mode]() : Data.ui('搵下動物朋友啦！', '找找動物朋友吧！', 'Find animal friends!'))}</div>
     </div>
   `;
 
@@ -352,10 +355,10 @@ export function mount(el, params = {}) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'exp-animal-btn';
-      btn.setAttribute('aria-label', zh(a.zh || a.id));
+      btn.setAttribute('aria-label', Data.animalDisplayName(a));
       btn.innerHTML = `
-        <img src="${esc(Data.animalCutoutUrl(a.id))}" alt="${esc(a.zh || '')}" draggable="false" decoding="async" />
-        ${isNew ? `<span class="exp-new-tag">${esc(zh('NEW'))}</span>` : ''}
+        <img src="${esc(Data.animalCutoutUrl(a.id))}" alt="${esc(Data.animalDisplayName(a))}" draggable="false" decoding="async" />
+        ${isNew ? `<span class="exp-new-tag">${esc(Data.ui('NEW', 'NEW', 'NEW'))}</span>` : ''}
       `;
 
       const spot = {
@@ -416,7 +419,7 @@ export function mount(el, params = {}) {
     burstEmoji(spot, opts.burst || ['✨', '⭐']);
     burstAt(spot, opts.confetti == null ? 14 : opts.confetti);
     sfx(opts.sfx || 'star');
-    if (!opts.silentHint) setHint(Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！'));
+    if (!opts.silentHint) setHint(Data.ui('搵到啦！撳佢餵嘢食！', '找到啦！點牠餵東西吃！', 'Found one! Tap to feed!'));
   }
 
   function onAnimalTap(spot) {
@@ -424,7 +427,7 @@ export function mount(el, params = {}) {
     if (!spot.revealed) {
       /* 未揭開：俾個溫柔提示（例如盲撳） */
       sfx('tick');
-      setHint(MODE_HINT[mode] ? MODE_HINT[mode]() : Data.ui('搵下動物朋友啦！', '找找動物朋友吧！'));
+      setHint(MODE_HINT[mode] ? MODE_HINT[mode]() : Data.ui('搵下動物朋友啦！', '找找動物朋友吧！', 'Find animal friends!'));
       return;
     }
     spot.found = true;
@@ -436,7 +439,7 @@ export function mount(el, params = {}) {
     sfx('star');
     try { Data.speakAnimal(spot.animal.id); } catch (e) {}
     burstAt(spot, 18);
-    setHint(Data.ui('餵飽佢啦！', '餵飽牠吧！'));
+    setHint(Data.ui('餵飽佢啦！', '餵飽牠吧！', 'Let\'s feed it!'));
 
     if (pendingFeed) clearTimeout(pendingFeed);
     pendingFeed = timers.later(() => {
@@ -681,15 +684,16 @@ export function mount(el, params = {}) {
   /* ============================================================ 2. EGG / 3. ICE（3 下撳） ============================================================ */
   function setupTapReveal(kind) {
     const cfg = TAP_CONFIG[kind] || TAP_CONFIG.egg;
+    const lbls = Data.isEn() && cfg.labelsEn ? cfg.labelsEn : cfg.labels;
     spots.forEach((spot) => {
       const propBtn = document.createElement('button');
       propBtn.type = 'button';
       propBtn.className = 'exp-prop-btn';
-      propBtn.setAttribute('aria-label', zh(cfg.aria));
+      propBtn.setAttribute('aria-label', Data.isEn() ? lbls[0] : zh(cfg.aria));
       propBtn.innerHTML = `
         <img src="${esc(Data.propUrl(`${cfg.prop}.webp`))}" alt="" draggable="false" decoding="async" />
         <span class="exp-prop-crack" aria-hidden="true"></span>
-        <span class="exp-tap-count">${esc(zh(cfg.labels[0]))}</span>
+        <span class="exp-tap-count">${esc(Data.isEn() ? lbls[0] : zh(lbls[0]))}</span>
       `;
       propBtn.addEventListener('click', (ev) => {
         ev.stopPropagation();
@@ -708,23 +712,24 @@ export function mount(el, params = {}) {
     spot.taps++;
     const btn = spot.propBtn;
     if (!btn) return;
+    const lbls = Data.isEn() && cfg.labelsEn ? cfg.labelsEn : cfg.labels;
 
     if (spot.taps < 3) {
       btn.classList.remove('crack-1', 'crack-2');
       btn.classList.add(`crack-${spot.taps}`);
       if (spot.crackEl) spot.crackEl.textContent = cfg.cracks[spot.taps - 1] || '';
-      if (spot.tapLabel) spot.tapLabel.textContent = zh(cfg.labels[spot.taps]);
+      if (spot.tapLabel) spot.tapLabel.textContent = Data.isEn() ? lbls[spot.taps] : zh(lbls[spot.taps]);
       sfx('crunch');
       burstEmoji(spot, cfg.bursts[spot.taps - 1] || ['✨']);
       setHint(spot.taps === 1
-        ? Data.ui('好叻呀！再撳多兩下！', '好棒呀！再點兩下！')
-        : Data.ui('差少少咋！最後一下！', '差一點點！最後一下！'));
+        ? Data.ui('好叻呀！再撳多兩下！', '好棒呀！再點兩下！', 'Nice! Tap 2 more times!')
+        : Data.ui('差少少咋！最後一下！', '差一點點！最後一下！', 'Almost! One last tap!'));
       return;
     }
 
     /* 第 3 下：搞掂 */
     if (spot.crackEl) spot.crackEl.textContent = cfg.cracks[2] || '✨';
-    if (spot.tapLabel) spot.tapLabel.textContent = zh('啪啪！');
+    if (spot.tapLabel) spot.tapLabel.textContent = Data.ui('啪啪！', '啪啪！', 'Pop!');
     revealSpot(spot, { burst: cfg.bursts[2], sfx: 'star', silentHint: true });
     setHint(cfg.hintDone);
   }
@@ -732,15 +737,15 @@ export function mount(el, params = {}) {
   /* ============================================================ 4. SHAKE（forest / grass / farm） ============================================================ */
   function setupShake() {
     const prop = SHAKE_PROP[loc.id] || 'bush';
-    const labels = SHAKE_LABELS[loc.id] || SHAKE_LABELS.grass;
+    const labels = Data.isEn() ? SHAKE_LABELS_EN : (SHAKE_LABELS[loc.id] || SHAKE_LABELS.grass);
     spots.forEach((spot) => {
       const propBtn = document.createElement('button');
       propBtn.type = 'button';
       propBtn.className = 'exp-prop-btn';
-      propBtn.setAttribute('aria-label', zh('搖一搖'));
+      propBtn.setAttribute('aria-label', Data.ui('搖一搖', '搖一搖', 'Shake'));
       propBtn.innerHTML = `
         <img src="${esc(Data.propUrl(`${prop}.webp`))}" alt="" draggable="false" decoding="async" />
-        <span class="exp-tap-count">${esc(zh(labels[0]))}</span>
+        <span class="exp-tap-count">${esc(Data.isEn() ? labels[0] : zh(labels[0]))}</span>
       `;
       let isDown = false;
       let swiped = false;
@@ -781,7 +786,7 @@ export function mount(el, params = {}) {
     if (!btn) return;
     sfx('whoosh');
     burstEmoji(spot, SHAKE_BURST[loc.id] || ['🍃', '✨']);
-    if (spot.tapLabel) spot.tapLabel.textContent = zh(labels[Math.min(spot.taps, labels.length - 1)]);
+    if (spot.tapLabel) spot.tapLabel.textContent = Data.isEn() ? labels[Math.min(spot.taps, labels.length - 1)] : zh(labels[Math.min(spot.taps, labels.length - 1)]);
 
     if (typeof btn.animate === 'function') {
       try {
@@ -799,11 +804,11 @@ export function mount(el, params = {}) {
     }
 
     if (spot.taps < 2) {
-      setHint(Data.ui('再搖多一下，睇下有咩彈出嚟！', '再搖一下，看看有什麼跳出來！'));
+      setHint(Data.ui('再搖多一下，睇下有咩彈出嚟！', '再搖一下，看看有什麼跳出來！', 'Shake one more time!'));
       return;
     }
     revealSpot(spot, { burst: SHAKE_BURST[loc.id] || ['🍃', '✨'], sfx: 'pop', silentHint: true });
-    setHint(Data.ui('彈出嚟啦！撳佢餵嘢食！', '跳出來啦！點牠餵東西吃！'));
+    setHint(Data.ui('彈出嚟啦！撳佢餵嘢食！', '跳出來啦！點牠餵東西吃！', 'Peek-a-boo! Tap to feed!'));
   }
 
   /* ============================================================ 5. FLASHLIGHT（underwater） ============================================================ */

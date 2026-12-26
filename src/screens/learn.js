@@ -9,19 +9,19 @@ import * as Store from '../core/store.js';
 const C = window.Core;
 
 const MODES = [
-  { id: 'A', emoji: '🖼️', title: '睇圖揀字', titleMan: '看圖選字', sub: '睇圖認詞彙', subMan: '看圖認詞彙' },
-  { id: 'B', emoji: '👂', title: '聽聲搵圖', titleMan: '聽聲找圖', sub: '聽讀音揀圖', subMan: '聽讀音選圖' },
-  { id: 'C', emoji: '🔤', title: '聽聲揀字', titleMan: '聽聲選字', sub: '聽讀音認字', subMan: '聽讀音認字' },
-  { id: 'D', emoji: '📖', title: '睇字揀圖', titleMan: '看字找圖', sub: '睇字搵啱圖', subMan: '看字找對圖' },
-  { id: 'E', emoji: '🐾', title: '認識動物', titleMan: '認識動物', sub: '161 隻動物大挑戰', subMan: '161 種動物大挑戰' },
-  { id: 'F', emoji: '🚂', title: '量詞小火車', titleMan: '量詞小火車', sub: '一架巴士・一隻貓', subMan: '一輛巴士・一隻貓' },
-  { id: 'G', emoji: '🫧', title: '戳泡泡認字', titleMan: '戳泡泡認字', sub: '戳中目標彩虹泡', subMan: '戳中目標彩虹泡' },
-  { id: 'H', emoji: '🃏', title: '記憶翻牌', titleMan: '記憶翻牌', sub: '搵出一樣嘅一對', subMan: '找出一樣的一對' },
-  { id: 'I', emoji: '🎈', title: '開口吹氣球', titleMan: '開口吹氣球', sub: '讀出字詞吹大氣球', subMan: '讀出字詞吹大氣球' },
+  { id: 'A', emoji: '🖼️', title: '睇圖揀字', titleMan: '看圖選字', titleEn: 'Look & Pick', sub: '睇圖認詞彙', subMan: '看圖認詞彙', subEn: 'See picture, pick word' },
+  { id: 'B', emoji: '👂', title: '聽聲搵圖', titleMan: '聽聲找圖', titleEn: 'Listen & Find', sub: '聽讀音揀圖', subMan: '聽讀音選圖', subEn: 'Hear word, pick picture' },
+  { id: 'C', emoji: '🔤', title: '聽聲揀字', titleMan: '聽聲選字', titleEn: 'Listen & Read', sub: '聽讀音認字', subMan: '聽讀音認字', subEn: 'Hear word, pick text' },
+  { id: 'D', emoji: '📖', title: '睇字揀圖', titleMan: '看字找圖', titleEn: 'Read & Find', sub: '睇字搵啱圖', subMan: '看字找對圖', subEn: 'Read word, pick picture' },
+  { id: 'E', emoji: '🐾', title: '認識動物', titleMan: '認識動物', titleEn: 'Animal Quiz', sub: '161 隻動物大挑戰', subMan: '161 種動物大挑戰', subEn: '161 animal challenge' },
+  { id: 'F', emoji: '🚂', title: '量詞小火車', titleMan: '量詞小火車', titleEn: 'Phrase Express', sub: '一架巴士・一隻貓', subMan: '一輛巴士・一隻貓', subEn: 'a bus · an apple' },
+  { id: 'G', emoji: '🫧', title: '戳泡泡認字', titleMan: '戳泡泡認字', titleEn: 'Bubble Pop', sub: '戳中目標彩虹泡', subMan: '戳中目標彩虹泡', subEn: 'Pop the right bubble' },
+  { id: 'H', emoji: '🃏', title: '記憶翻牌', titleMan: '記憶翻牌', titleEn: 'Memory Match', sub: '搵出一樣嘅一對', subMan: '找出一樣的一對', subEn: 'Find matching pairs' },
+  { id: 'I', emoji: '🎈', title: '開口吹氣球', titleMan: '開口吹氣球', titleEn: 'Balloon Blow', sub: '讀出字詞吹大氣球', subMan: '讀出字詞吹大氣球', subEn: 'Say word to blow it up' },
 ];
 
-const modeTitle = (m) => Data.ui(m.title, m.titleMan || m.title);
-const modeSub = (m) => Data.ui(m.sub, m.subMan || m.sub);
+const modeTitle = (m) => Data.ui(m.title, m.titleMan || m.title, m.titleEn || m.title);
+const modeSub = (m) => Data.ui(m.sub, m.subMan || m.sub, m.subEn || m.sub);
 
 const MODE_BY_ID = Object.fromEntries(MODES.map((m) => [m.id, m]));
 const ROUNDS = 5;
@@ -88,18 +88,19 @@ export function mount(el, params = {}) {
   /* ------------------------------------------------------------------ topbar */
   function topbarHtml(title, { showLang = false } = {}) {
     const curLang = Data.lang();
+    const isEn = Data.isEn();
     const langHtml = showLang ? `
-      <div class="lang-switch" role="group" aria-label="切換語言">
-        <button type="button" class="lang-pill${curLang === 'yue' ? ' on' : ''}" data-set-lang="yue" aria-pressed="${curLang === 'yue'}">粵</button>
-        <button type="button" class="lang-pill${curLang === 'man' ? ' on' : ''}" data-set-lang="man" aria-pressed="${curLang === 'man'}">普</button>
-        <button type="button" class="lang-pill${curLang === 'en' ? ' on' : ''}" data-set-lang="en" aria-pressed="${curLang === 'en'}">EN</button>
+      <div class="lang-switch" role="group" aria-label="${cleanRaw(Data.ui('切換語言', '切換語言', 'Switch language'))}">
+        <button type="button" class="lang-pill${curLang === 'yue' && !isEn ? ' on' : ''}" data-set-lang="yue" aria-pressed="${curLang === 'yue' && !isEn}">粵</button>
+        <button type="button" class="lang-pill${curLang === 'man' && !isEn ? ' on' : ''}" data-set-lang="man" aria-pressed="${curLang === 'man' && !isEn}">普</button>
+        <button type="button" class="lang-pill${curLang === 'en' || isEn ? ' on' : ''}" data-set-lang="en" aria-pressed="${curLang === 'en' || isEn}">EN</button>
       </div>` : '';
     return `
       <div class="topbar">
         <div class="topbar-left">
-          <button type="button" class="icon-circle-btn" data-act="back" aria-label="返回">⬅️</button>
+          <button type="button" class="icon-circle-btn" data-act="back" aria-label="${cleanRaw(Data.ui('返回', '返回', 'Back'))}">⬅️</button>
         </div>
-        <div class="topbar-center"><span class="pill-title">${clean(title)}</span></div>
+        <div class="topbar-center"><span class="pill-title">${cleanRaw(title)}</span></div>
         <div class="topbar-right">${langHtml}<span class="stat-pill gold" data-role="coins">🪙 ${coins()}</span></div>
       </div>
     `;
@@ -212,21 +213,21 @@ export function mount(el, params = {}) {
     const isOn = (t) => t.isFamily || enabled.has(t.id);
 
     el.innerHTML = `
-      ${topbarHtml('🎮 學習小遊戲', { showLang: true })}
+      ${topbarHtml(Data.ui('🎮 學習小遊戲', '🎮 學習小遊戲', '🎮 Games'), { showLang: true })}
       <div class="learn-scroll">
         <div class="mode-grid">
           ${MODES.map((m) => `
-            <button type="button" class="mode-card" data-mode="${m.id}" aria-label="${clean(modeTitle(m))}">
+            <button type="button" class="mode-card" data-mode="${m.id}" aria-label="${cleanRaw(modeTitle(m))}">
               <span class="mc-em">${m.emoji}</span>
-              <span class="mc-t">${clean(modeTitle(m))}</span>
-              <span class="mc-s">${clean(modeSub(m))}</span>
+              <span class="mc-t">${cleanRaw(modeTitle(m))}</span>
+              <span class="mc-s">${cleanRaw(modeSub(m))}</span>
             </button>
           `).join('')}
         </div>
-        <div class="topic-chips" role="group" aria-label="題目主題">
+        <div class="topic-chips" role="group" aria-label="${cleanRaw(Data.ui('題目主題', '題目主題', 'Topics'))}">
           ${topics.map((t) => `
             <button type="button" class="topic-chip ${isOn(t) ? 'on' : ''}" data-topic="${cleanRaw(t.id)}" ${t.isFamily ? 'data-family="1"' : ''} aria-pressed="${isOn(t)}">
-              ${t.emoji || '📚'} ${clean(t.zh)}${t.isFamily ? ' 🏠' : ''}
+              ${t.emoji || '📚'} ${cleanRaw(Data.topicName(t))}${t.isFamily ? ' 🏠' : ''}
             </button>
           `).join('')}
         </div>
@@ -239,10 +240,9 @@ export function mount(el, params = {}) {
     el.querySelectorAll('[data-set-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = btn.dataset.setLang;
-        if (next && next !== Data.lang()) {
+        if (next && (next !== Data.lang() || (next === 'en' && !Data.isEn()) || (next !== 'en' && Data.isEn()))) {
           Data.sfx('tick');
-          Store.updateSettings({ speakLang: next });
-          try { window.AudioKit?.preloadCommon?.(); } catch {}
+          Data.setLanguage(next);
           renderHub();
           const msg = next === 'man' ? '已切換為普通話 🎙️' : next === 'en' ? 'Switched to English 🎙️' : '已切換為粵語 🎙️';
           Router.toast(msg, 1400);
@@ -262,7 +262,7 @@ export function mount(el, params = {}) {
     el.querySelectorAll('.topic-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         if (chip.dataset.family === '1') {
-          Router.toast('屋企字卡主題喺家長專區控制 🏠');
+          Router.toast(Data.ui('屋企字卡主題喺家長專區控制 🏠', '家庭字卡主題在家長專區控制 🏠', 'Control Family Cards in Parent Zone 🏠'));
           return;
         }
         const id = chip.dataset.topic;
@@ -327,7 +327,7 @@ export function mount(el, params = {}) {
     const pool = S.sessionPool;
 
     if (!pool.length) {
-      Router.toast('揀一個主題先開始啦～');
+      Router.toast(Data.ui('揀一個主題先開始啦～', '選一個主題再開始吧～', 'Pick a topic to start!'));
       renderHub();
       return;
     }
@@ -407,15 +407,15 @@ export function mount(el, params = {}) {
       // audio prompt
       return `
         <div class="art-frame"><span class="vocab-emoji">${S.mode === 'E' ? '🐾' : '🔊'}</span></div>
-        ${speakerHtml('🔊 再聽一次')}
+        ${speakerHtml(Data.ui('🔊 再聽一次', '🔊 再聽一次', '🔊 Listen Again'))}
       `;
     })();
 
     const optHtml = choices.map((ch, idx) => {
       const face = cfg.answer === 'image'
         ? vocabArt(ch.item)
-        : wordHtml(ch.item, { showSub: Data.lang() === 'man' });
-      const aria = cfg.answer === 'image' ? Data.ui('揀圖', '選圖') : cleanRaw(Data.formatWord(ch.item).main);
+        : wordHtml(ch.item, { showSub: Data.lang() === 'man' && !Data.isEn() });
+      const aria = cfg.answer === 'image' ? Data.ui('揀圖', '選圖', 'Pick picture') : cleanRaw(Data.formatWord(ch.item).main);
       return `
         <button type="button" class="opt-card" data-idx="${idx}" aria-label="${aria}">
           ${face}
@@ -504,14 +504,14 @@ export function mount(el, params = {}) {
       ${topbarHtml(MODE_BY_ID[S.mode].emoji + ' ' + modeTitle(MODE_BY_ID[S.mode]))}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
-        <div class="prompt-card" role="group" aria-label="完成">
+        <div class="prompt-card" role="group" aria-label="${cleanRaw(Data.ui('完成', '完成', 'Done'))}">
           <div class="art-frame"><span class="vocab-emoji">🎉</span></div>
-          <div class="word-big">${clean(Data.ui('好叻呀！完成咗一局！', '好棒呀！完成了一局！'))}</div>
-          <div class="word-sub">${clean(modeTitle(MODE_BY_ID[S.mode]))} · 5 / 5</div>
-          <div class="word-sub">🍎 +${fruitGain} 水果　🪙 +${coinGain} 金幣</div>
+          <div class="word-big">${cleanRaw(Data.ui('好叻呀！完成咗一局！', '好棒呀！完成了一局！', 'Awesome! Round Complete!'))}</div>
+          <div class="word-sub">${cleanRaw(modeTitle(MODE_BY_ID[S.mode]))} · 5 / 5</div>
+          <div class="word-sub">${cleanRaw(Data.ui(`🍎 +${fruitGain} 水果　🪙 +${coinGain} 金幣`, `🍎 +${fruitGain} 水果　🪙 +${coinGain} 金幣`, `🍎 +${fruitGain} Fruit · 🪙 +${coinGain} Coins`))}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%">
-            <button type="button" class="candy-btn primary" data-act="again">🔁 再玩一局</button>
-            <button type="button" class="candy-btn soft" data-act="hub">🏠 ${clean(Data.ui('返去揀遊戲', '回去選遊戲'))}</button>
+            <button type="button" class="candy-btn primary" data-act="again">${cleanRaw(Data.ui('🔁 再玩一局', '🔁 再玩一局', '🔁 Play Again'))}</button>
+            <button type="button" class="candy-btn soft" data-act="hub">${cleanRaw(Data.ui('🏠 返去揀遊戲', '🏠 回去選遊戲', '🏠 Back to Games'))}</button>
           </div>
         </div>
       </div>
@@ -522,14 +522,44 @@ export function mount(el, params = {}) {
   }
 
   /* ==================================================================
-   *  MODE F — 量詞小火車
+   *  MODE F — 量詞小火車 / English Phrase Express
    * ================================================================== */
   function measureInfo(pair) {
     const lang = Data.lang();
+    if (Data.isEn() || lang === 'en') {
+      const enFull = String(pair.en || '').trim();
+      const sliceMatch = enFull.match(/^(a slice of)\s+(.+)$/i);
+      if (sliceMatch) {
+        return {
+          lang: 'en',
+          isEnTrain: true,
+          num: '',
+          mw: sliceMatch[1].toLowerCase(),
+          shown: sliceMatch[1].toLowerCase(),
+          noun: sliceMatch[2],
+          distractPool: ['an', 'two'],
+        };
+      }
+      const artMatch = enFull.match(/^(an|a)\s+(.+)$/i);
+      if (artMatch) {
+        const mw = artMatch[1].toLowerCase();
+        const noun = artMatch[2];
+        const other = mw === 'an' ? 'a' : 'an';
+        return {
+          lang: 'en',
+          isEnTrain: true,
+          num: '',
+          mw,
+          shown: mw,
+          noun,
+          distractPool: [other, 'two'],
+        };
+      }
+    }
     const mw = lang === 'yue' ? (pair.yueMw || pair.mw) : pair.mw;
     const noun = lang === 'man' ? (pair.manNoun || pair.noun) : pair.noun;
     const distractPool = lang === 'yue' ? (pair.yueDistract || pair.distract || []) : (pair.distract || []);
-    return { lang, mw, shown: mw, noun, distractPool };
+    return { lang, isEnTrain: false, num: pair.num || '一', mw, shown: mw, noun, distractPool };
   }
 
   function trainNounItem(pair) {
@@ -551,7 +581,7 @@ export function mount(el, params = {}) {
       S.round = 0;
     }
     if (!S.trainDeck.length) {
-      Router.toast(Data.ui('量詞題目暫時準備緊…', '量詞題目準備中…'));
+      Router.toast(Data.ui('量詞題目暫時準備緊…', '量詞題目準備中…', 'Loading train cards…'));
       renderHub();
       return;
     }
@@ -570,23 +600,23 @@ export function mount(el, params = {}) {
     const nounLabel = info.noun;
 
     el.innerHTML = `
-      ${topbarHtml('🚂 量詞小火車')}
+      ${topbarHtml('🚂 ' + modeTitle(MODE_BY_ID.F))}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
-        <div class="prompt-card" role="group" aria-label="火車題目">
-          <div class="word-big" style="font-size:20px">${clean(Data.ui('幫小火車揀啱量詞！', '幫小火車選對量詞！'))}</div>
+        <div class="prompt-card" role="group" aria-label="${cleanRaw(Data.ui('火車題目', '火車題目', 'Train question'))}">
+          <div class="word-big" style="font-size:20px">${cleanRaw(Data.ui('幫小火車揀啱量詞！', '幫小火車選對量詞！', 'Pick the right word for the train!'))}</div>
           <div class="train-track">
             <div class="train-row" data-role="train-row">
               <div class="train-car loco">🚂</div>
-              <div class="train-car">${cleanRaw(pair.num || '一')}</div>
+              ${info.isEnTrain ? '' : `<div class="train-car">${cleanRaw(info.num)}</div>`}
               <div class="train-car slot" data-role="slot">?</div>
               <div class="train-car">${cleanRaw(nounLabel)}${thumb ? `<span class="art-mini" style="width:34px;height:34px;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center">${thumb}</span>` : ''}</div>
             </div>
             <div class="train-rail"></div>
           </div>
-          <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">🔊 聽名詞</button>
+          <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">${cleanRaw(Data.ui('🔊 聽名詞', '🔊 聽名詞', '🔊 Hear Noun'))}</button>
         </div>
-        <div class="opt-grid" data-role="opts" role="group" aria-label="量詞選擇">
+        <div class="opt-grid" data-role="opts" role="group" aria-label="${cleanRaw(Data.ui('量詞選擇', '量詞選擇', 'Word choices'))}">
           ${opts.map((mw, i) => `
             <button type="button" class="opt-card" data-idx="${i}" data-mw="${cleanRaw(mw)}" aria-label="${cleanRaw(mw)}">
               <div class="word-big">${cleanRaw(mw)}</div>
@@ -687,12 +717,12 @@ export function mount(el, params = {}) {
     S.locked = false;
 
     el.innerHTML = `
-      ${topbarHtml('🫧 戳泡泡認字')}
+      ${topbarHtml('🫧 ' + modeTitle(MODE_BY_ID.G))}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
-        <div class="prompt-card" role="group" aria-label="戳泡泡題目">
-          <div class="word-big" style="font-size:20px">${clean(Data.ui(`戳中「${Data.formatWord(target).main}」嘅泡泡！`, `戳中「${Data.formatWord(target).main}」的泡泡！`))}</div>
-          <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">🔊 再聽一次</button>
+        <div class="prompt-card" role="group" aria-label="${cleanRaw(Data.ui('戳泡泡題目', '戳泡泡題目', 'Bubble prompt'))}">
+          <div class="word-big" style="font-size:20px">${cleanRaw(Data.ui(`戳中「${Data.formatWord(target).main}」嘅泡泡！`, `戳中「${Data.formatWord(target).main}」的泡泡！`, `Pop the "${Data.formatWord(target).main}" bubble!`))}</div>
+          <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">${cleanRaw(Data.ui('🔊 再聽一次', '🔊 再聽一次', '🔊 Listen Again'))}</button>
         </div>
         <div class="bubble-field">
           ${choices.map((it, i) => {
@@ -786,12 +816,12 @@ export function mount(el, params = {}) {
     S.locked = false;
 
     el.innerHTML = `
-      ${topbarHtml('🃏 記憶翻牌')}
+      ${topbarHtml('🃏 ' + modeTitle(MODE_BY_ID.H))}
       <div class="learn-scroll">
         ${progDotsHtml(MEM_PAIRS.length)}
-        <div class="prompt-card" role="group" aria-label="記憶翻牌">
-          <div class="word-big" style="font-size:19px">${clean(Data.ui(`第 ${round + 1} 關 · 搵出一樣嘅一對！`, `第 ${round + 1} 關 · 找出一樣的一對！`))}</div>
-          <div class="word-sub">配對 ${0} / ${pairCount}</div>
+        <div class="prompt-card" role="group" aria-label="${cleanRaw(modeTitle(MODE_BY_ID.H))}">
+          <div class="word-big" style="font-size:19px">${cleanRaw(Data.ui(`第 ${round + 1} 關 · 搵出一樣嘅一對！`, `第 ${round + 1} 關 · 找出一樣的一對！`, `Level ${round + 1} · Find the matching pairs!`))}</div>
+          <div class="word-sub">${cleanRaw(Data.ui(`配對 0 / ${pairCount}`, `配對 0 / ${pairCount}`, `Matched 0 / ${pairCount}`))}</div>
         </div>
         <div class="mem-grid cols-${Math.min(3, Math.max(2, pairCount))}" data-role="mem-grid">
           ${shuffled.map((c, i) => `
@@ -838,7 +868,7 @@ export function mount(el, params = {}) {
         M.matched += 1;
         M.lock = false;
         const prog = el.querySelector('.word-sub');
-        if (prog) prog.textContent = `配對 ${M.matched} / ${M.pairCount}`;
+        if (prog) prog.textContent = Data.ui(`配對 ${M.matched} / ${M.pairCount}`, `配對 ${M.matched} / ${M.pairCount}`, `Matched ${M.matched} / ${M.pairCount}`);
         if (M.matched >= M.pairCount) {
           S.locked = true;
           later(() => memRoundComplete(), 520);
@@ -870,17 +900,17 @@ export function mount(el, params = {}) {
       Data.sfx('fanfare');
       confetti(null, null, 26);
       el.innerHTML = `
-        ${topbarHtml('🃏 記憶翻牌')}
+        ${topbarHtml('🃏 ' + modeTitle(MODE_BY_ID.H))}
         <div class="learn-scroll">
           ${progDotsHtml(MEM_PAIRS.length)}
-          <div class="prompt-card" role="group" aria-label="完成">
+          <div class="prompt-card" role="group" aria-label="${cleanRaw(Data.ui('完成', '完成', 'Done'))}">
             <div class="art-frame"><span class="vocab-emoji">🎉</span></div>
-            <div class="word-big">${clean(Data.ui('記憶力好叻呀！', '記憶力好棒呀！'))}</div>
-            <div class="word-sub">全部配對成功！</div>
-            <div class="word-sub">🍎 +${MEM_REWARD_FRUIT} 水果　🪙 +${MEM_REWARD_COINS} 金幣</div>
+            <div class="word-big">${cleanRaw(Data.ui('記憶力好叻呀！', '記憶力好棒呀！', 'Great Memory!'))}</div>
+            <div class="word-sub">${cleanRaw(Data.ui('全部配對成功！', '全部配對成功！', 'All pairs matched!'))}</div>
+            <div class="word-sub">${cleanRaw(Data.ui(`🍎 +${MEM_REWARD_FRUIT} 水果　🪙 +${MEM_REWARD_COINS} 金幣`, `🍎 +${MEM_REWARD_FRUIT} 水果　🪙 +${MEM_REWARD_COINS} 金幣`, `🍎 +${MEM_REWARD_FRUIT} Fruit · 🪙 +${MEM_REWARD_COINS} Coins`))}</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%">
-              <button type="button" class="candy-btn primary" data-act="again">🔁 再玩一局</button>
-              <button type="button" class="candy-btn soft" data-act="hub">🏠 ${clean(Data.ui('返去揀遊戲', '回去選遊戲'))}</button>
+              <button type="button" class="candy-btn primary" data-act="again">${cleanRaw(Data.ui('🔁 再玩一局', '🔁 再玩一局', '🔁 Play Again'))}</button>
+              <button type="button" class="candy-btn soft" data-act="hub">${cleanRaw(Data.ui('🏠 返去揀遊戲', '🏠 回去選遊戲', '🏠 Back to Games'))}</button>
             </div>
           </div>
         </div>
@@ -917,14 +947,14 @@ export function mount(el, params = {}) {
 
     const f = Data.formatWord(target);
     el.innerHTML = `
-      ${topbarHtml('🎈 開口吹氣球')}
+      ${topbarHtml('🎈 ' + modeTitle(MODE_BY_ID.I))}
       <div class="learn-scroll">
         ${progDotsHtml(ROUNDS)}
-        <div class="prompt-card" role="group" aria-label="吹氣球題目">
+        <div class="prompt-card" role="group" aria-label="${cleanRaw(modeTitle(MODE_BY_ID.I))}">
           ${vocabArt(target)}
           <div class="word-big">${cleanRaw(f.main)}</div>
           ${f.sub ? `<div class="word-sub">${cleanRaw(f.sub)}</div>` : ''}
-          <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">🔊 再聽一次</button>
+          <button type="button" class="candy-btn ghost" data-act="replay" style="min-height:44px;padding:6px 16px;font-size:14px">${cleanRaw(Data.ui('🔊 再聽一次', '🔊 再聽一次', '🔊 Listen Again'))}</button>
         </div>
         <div class="balloon-stage">
           <div class="balloon-orb" data-role="orb" aria-hidden="true"></div>
@@ -932,7 +962,7 @@ export function mount(el, params = {}) {
             <div class="air-fill" data-role="fill" style="width:0%"></div>
             <div class="air-pct" data-role="pct">0%</div>
           </div>
-          <button type="button" class="candy-btn sky" data-act="blow" style="margin-top:12px;min-height:58px;padding:10px 30px;font-size:19px">💨 ${clean(Data.ui('幫手吹！', '幫忙吹！'))}</button>
+          <button type="button" class="candy-btn sky" data-act="blow" style="margin-top:12px;min-height:58px;padding:10px 30px;font-size:19px">${cleanRaw(Data.ui('💨 幫手吹！', '💨 幫忙吹！', '💨 Blow!'))}</button>
         </div>
       </div>
     `;

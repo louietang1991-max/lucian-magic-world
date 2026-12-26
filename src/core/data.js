@@ -190,11 +190,67 @@ export function lang() {
   return C.state.settings.speakLang || 'yue';
 }
 
+export function isEn() {
+  return C.state.settings.textLang === 'en';
+}
+
+export function setLanguage(nextLang) {
+  const st = C.state.settings;
+  const target = ['yue', 'man', 'en'].includes(nextLang) ? nextLang : 'yue';
+  if (target === 'en') {
+    if (st.textLang === 'zh' || st.textLang === 'zhs') {
+      st.lastZhTextLang = st.textLang;
+    }
+    st.speakLang = 'en';
+    st.textLang = 'en';
+  } else {
+    st.speakLang = target;
+    st.textLang = (st.lastZhTextLang === 'zhs' || st.lastZhTextLang === 'zh') ? st.lastZhTextLang : 'zh';
+  }
+  C.save();
+  try { C.bus.emit('state:changed', C.state); } catch {}
+  try { window.AudioKit?.preloadCommon?.(); } catch {}
+}
+
 export function ui(yueText, manText, enText) {
-  const tl = C.state.settings.textLang || 'zh';
-  if (tl === 'en' && enText) return enText;
+  if (isEn() && enText != null && enText !== '') return enText;
   if (lang() === 'man') return C.zh(manText != null ? manText : yueText);
   return C.zh(yueText);
+}
+
+export function locName(loc) {
+  if (!loc) return '';
+  return isEn() ? (loc.en || loc.zh || '') : C.zh(loc.zh || '');
+}
+
+export function topicName(t) {
+  if (!t) return '';
+  return isEn() ? (t.en || t.zh || '') : C.zh(t.zh || '');
+}
+
+export function toyName(t) {
+  if (!t) return '';
+  return isEn() ? (t.en || t.zh || '') : C.zh(t.zh || '');
+}
+
+export function toyDesc(t) {
+  if (!t) return '';
+  return ui(t.desc || '', t.descMan || t.desc || '', t.descEn || t.en || '');
+}
+
+export function rarityLabel(tier) {
+  const n = Number(tier) || 1;
+  if (n >= 4) return ui('傳說', '傳說', 'Legend');
+  if (n === 3) return ui('稀有', '稀有', 'Rare');
+  if (n === 2) return ui('特別', '特別', 'Special');
+  return ui('普通', '普通', 'Common');
+}
+
+export function bondTitle(lv) {
+  const n = Number(lv) || 1;
+  if (n >= 3) return ui('超級死黨', '超級好朋友', 'Bestie');
+  if (n >= 2) return ui('好朋友', '好朋友', 'Good Pal');
+  return ui('新朋友', '新朋友', 'New Pal');
 }
 
 export function getAnimalFacts(animal) {
