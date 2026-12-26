@@ -24,7 +24,7 @@
     /* ------------------------------------------------------------- manifest */
     async init() {
       try {
-        const res = await fetch(MANIFEST_URL, { cache: 'force-cache' });
+        const res = await fetch(MANIFEST_URL, { cache: 'no-cache' });
         if (!res.ok) throw new Error('manifest ' + res.status);
         const json = await res.json();
         this.manifest = {};
