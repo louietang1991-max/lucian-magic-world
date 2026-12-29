@@ -97,14 +97,19 @@ html, body {
   background: radial-gradient(ellipse at 50% 0%, #1d284b 0%, #101933 55%, #0a0f20 100%);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
-button, input, select { font-family: inherit; }
-button { cursor: pointer; border: 0; background: none; color: inherit; }
-img { display: block; -webkit-user-drag: none; user-select: none; }
+button, input, select, textarea { font-family: inherit; }
+button, a { cursor: pointer; border: 0; background: none; color: inherit; touch-action: manipulation; -webkit-touch-callout: none; }
+input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+img { display: block; -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
 
-#app { position: relative; width: 100%; height: 100dvh; overflow: hidden; }
+#app { position: relative; width: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; }
 #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
 
 /* ---- Overlay roots: z-index contract (do not change) ---- */

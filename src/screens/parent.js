@@ -156,6 +156,26 @@ export function mount(el, params = {}) {
         <button type="button" class="candy-btn purple" data-act="try-sleep">🌙 ${cleanRaw(Data.ui('立即試睇晚安畫面', '立即預覽晚安畫面', 'Preview Goodnight Screen'))}</button>
       </div>
 
+      ${(() => {
+        const isStandalone = (window.navigator && window.navigator.standalone === true)
+          || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        return `
+      <div class="par-card" id="par-ios-card">
+        <h3>📱 ${cleanRaw(Data.ui('變成全螢幕 iPhone App', '變成全螢幕 iPhone App', 'Full-Screen iPhone App'))}</h3>
+        <div class="par-row">
+          <span class="stat-pill ${isStandalone ? 'mint' : 'gold'}" style="font-size:12.5px">
+            ${cleanRaw(isStandalone
+              ? Data.ui('✅ 已啟用全螢幕 App 模式', '✅ 已啟用全螢幕 App 模式', '✅ Running as Full-Screen App')
+              : Data.ui('💡 目前在瀏覽器內開啟', '💡 目前在瀏覽器內開啟', '💡 Opened in Browser'))}
+          </span>
+        </div>
+        <div style="margin:0;font-size:13px;line-height:1.55;font-weight:700;color:var(--ink-soft);display:flex;flex-direction:column;gap:6px">
+          <div>1. ${cleanRaw(Data.ui('Safari 底部「分享 ⬆️」→「加入主畫面」→ 隱藏網址列＋100% 離線玩。', 'Safari 底部「分享 ⬆️」→「加入主畫面」→ 隱藏網址列＋100% 離線玩。', 'Safari Share ⬆️ → Add to Home Screen → hides URL bar & plays offline.'))}</div>
+          <div>2. ${cleanRaw(Data.ui('iPhone「設定 → 輔助使用 → 引導使用模式」→ 入遊戲後連按 3 下電源鍵徹底鎖機防誤觸。', 'iPhone「設定 → 輔助使用 → 引導使用模式」→ 進遊戲後連按 3 下電源鍵鎖定防誤觸。', 'iPhone Settings → Accessibility → Guided Access → triple-click side button to lock app.'))}</div>
+        </div>
+      </div>`;
+      })()}
+
       <div class="par-card">
         <h3>🖨️ ${cleanRaw(Data.ui('列印字卡', '列印字卡', 'Printable Cards'))}</h3>
         <a class="candy-btn ghost" href="字卡.html" target="_blank" rel="noopener">🖨️ ${cleanRaw(Data.ui('開啟列印字卡頁', '開啟列印字卡頁', 'Open Flashcards'))}</a>

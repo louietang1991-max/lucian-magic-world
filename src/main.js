@@ -62,7 +62,50 @@ window.LucianSleep = {
   },
 };
 
+function installIosToddlerGuard() {
+  const prevent = (e) => {
+    try { e.preventDefault(); } catch {}
+  };
+
+  // Block iOS Safari pinch-to-zoom gestures
+  document.addEventListener('gesturestart', prevent, { passive: false });
+  document.addEventListener('gesturechange', prevent, { passive: false });
+  document.addEventListener('gestureend', prevent, { passive: false });
+
+  // Block multi-touch pinch zoom
+  const blockMultiTouch = (e) => {
+    if (e.touches && e.touches.length > 1) prevent(e);
+  };
+  document.addEventListener('touchstart', blockMultiTouch, { passive: false });
+  document.addEventListener('touchmove', blockMultiTouch, { passive: false });
+
+  // Block double-tap zoom on non-interactive background (keep rapid taps on buttons/eggs/bubbles snappy!)
+  let lastBgTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (t && t.closest('button, a, input, select, textarea, label, audio, canvas, .exp-spot, .fx-bubble, .food-btn, .opt-card, .mode-card, .home-card, .map-card, .al-card')) {
+      return;
+    }
+    const now = Date.now();
+    if (now - lastBgTouchEnd <= 320) prevent(e);
+    lastBgTouchEnd = now;
+  }, { passive: false });
+
+  // Block long-press image callout / context menu (allow inside text inputs for parents)
+  document.addEventListener('contextmenu', (e) => {
+    const t = e.target instanceof Element ? e.target : null;
+    if (t && t.closest('input, textarea')) return;
+    prevent(e);
+  });
+
+  // Block Ctrl/Cmd + wheel zoom on iPad/desktop trackpads
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) prevent(e);
+  }, { passive: false });
+}
+
 function init() {
+  installIosToddlerGuard();
   Router.register('boot', Boot);
   Router.register('home', Home);
   Router.register('map', ExploreMap);
